@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Lista de Compras</string>
+    <string name="scan_hint">Leia um código de barras…</string>
+    <string name="empty_cart">Carrinho vazio</string>
+    <string name="clear">Limpar</string>
+    <string name="total_format">Itens: %1$d   Total: R$ %2$.2f</string>
+</resources>
