@@ -1,0 +1,230 @@
+[
+  {
+    "rank": 1,
+    "barcode": "7898215151692",
+    "name": "Leite UHT semidesnatado - Piracanjuba - 1 litro",
+    "price_cents": 0
+  },
+  {
+    "rank": 2,
+    "barcode": "7891193010074",
+    "name": "Pão de forma - Seven Boys - Pacote 450 g",
+    "price_cents": 0
+  },
+  {
+    "rank": 3,
+    "barcode": "7894900702071",
+    "name": "Coca-Cola Zero - Coca-Cola - Garrafa PET 1,5 litro",
+    "price_cents": 0
+  },
+  {
+    "rank": 4,
+    "barcode": "7896005801826",
+    "name": "Café torrado e moído extraforte a vácuo - 3 Corações - Pacote 500 g",
+    "price_cents": 0
+  },
+  {
+    "rank": 5,
+    "barcode": "INT:ALFACE",
+    "name": "Alface - 1 pé",
+    "price_cents": 0
+  },
+  {
+    "rank": 6,
+    "barcode": "7896304000012",
+    "name": "Maçã Turma da Mônica - Turma da Mônica - Pacote 1 kg",
+    "price_cents": 0
+  },
+  {
+    "rank": 7,
+    "barcode": "7896982100202",
+    "name": "Ovos jumbo brancos - Mantiqueira - Caixa 10 unidades",
+    "price_cents": 0
+  },
+  {
+    "rank": 8,
+    "barcode": "5601216120152",
+    "name": "Azeite de oliva extravirgem Clássicos - Andorinha - Vidro 500 ml",
+    "price_cents": 0
+  },
+  {
+    "rank": 9,
+    "barcode": "7896098902424",
+    "name": "Amaciante de roupas Essência de Carinho - Ypê - Garrafa 2 litros",
+    "price_cents": 0
+  },
+  {
+    "rank": 10,
+    "barcode": "3228020355741",
+    "name": "Manteiga extra com sal Gastronomique - Président - 200 g",
+    "price_cents": 0
+  },
+  {
+    "rank": 11,
+    "barcode": "7891035285042",
+    "name": "Limpador multiuso tradicional - Veja - Garrafa 500 ml",
+    "price_cents": 0
+  },
+  {
+    "rank": 12,
+    "barcode": "7896083800155",
+    "name": "Água sanitária Super Cândida - Super Cândida - Frasco 2 litros",
+    "price_cents": 0
+  },
+  {
+    "rank": 13,
+    "barcode": "7891528030142",
+    "name": "Creme dental Dentes Brancos - Sorriso - Caixa 90 g",
+    "price_cents": 0
+  },
+  {
+    "rank": 14,
+    "barcode": "INT:ALCATRA",
+    "name": "Alcatra Maturatta - Friboi - Produto vendido por peso",
+    "price_cents": 0
+  },
+  {
+    "rank": 15,
+    "barcode": "7896090100101",
+    "name": "Lã de aço - Assolan - Pacote 45 g, 8 unidades",
+    "price_cents": 0
+  },
+  {
+    "rank": 16,
+    "barcode": "7891172432026",
+    "name": "Papel higiênico folha dupla neutro Toque da Seda 30 m - Neve - Pacote leve 16, pague 15 unidades",
+    "price_cents": 0
+  },
+  {
+    "rank": 17,
+    "barcode": "7891021002127",
+    "name": "Filtro de papel 103 - Brigitta - Caixa 30 unidades",
+    "price_cents": 0
+  },
+  {
+    "rank": 18,
+    "barcode": "7891035990601",
+    "name": "Limpador perfumado Frescor Veja Aroma Sense - Veja - Frasco 2 litros",
+    "price_cents": 0
+  },
+  {
+    "rank": 19,
+    "barcode": "INT:CEBOLA",
+    "name": "Cebola - Produto vendido por peso",
+    "price_cents": 0
+  },
+  {
+    "rank": 20,
+    "barcode": "7891150086555",
+    "name": "Lava-roupas em pó Limpeza Total - Brilhante - Caixa 1,6 kg",
+    "price_cents": 0
+  },
+  {
+    "rank": 21,
+    "barcode": "7893500020158",
+    "name": "Arroz 100% Grãos Nobres tipo 1, longo fino - Tio João - Pacote 5 kg",
+    "price_cents": 0
+  },
+  {
+    "rank": 22,
+    "barcode": "7791293014838",
+    "name": "Antitranspirante aerossol sem perfume - Dove Men+Care - Spray 150 ml",
+    "price_cents": 0
+  },
+  {
+    "rank": 23,
+    "barcode": "7896200115025",
+    "name": "Feijão rajado tipo 1 - Broto Legal - Pacote 500 g",
+    "price_cents": 0
+  },
+  {
+    "rank": 24,
+    "barcode": "7900001009640",
+    "name": "Detergente líquido - Ypê - Frasco 500 ml",
+    "price_cents": 0
+  },
+  {
+    "rank": 25,
+    "barcode": "INT:ALHO",
+    "name": "Alho - Produto vendido por peso",
+    "price_cents": 0
+  },
+  {
+    "rank": 26,
+    "barcode": "7891022867831",
+    "name": "Esponja multiuso - Bombril - Pacote 4 unidades",
+    "price_cents": 0
+  },
+  {
+    "rank": 27,
+    "barcode": "7896035210001",
+    "name": "Sal refinado iodado - Cisne - Pacote 1 kg",
+    "price_cents": 0
+  },
+  {
+    "rank": 28,
+    "barcode": "7898951850064",
+    "name": "Macarrão com ovos espaguete nº 8 - Barilla - Pacote 500 g",
+    "price_cents": 0
+  },
+  {
+    "rank": 29,
+    "barcode": "7891150059849",
+    "name": "Sabonete em barra Botanicals Buquê de Jasmim - Lux - Unidade 85 g",
+    "price_cents": 0
+  },
+  {
+    "rank": 30,
+    "barcode": "7896085087240",
+    "name": "Biscoito Água e Sal - Adria - Pacote 170 g",
+    "price_cents": 0
+  },
+  {
+    "rank": 31,
+    "barcode": "7898228068949",
+    "name": "Filé de peito de frango IQF congelado - Pioneiro - Pacote 1 kg",
+    "price_cents": 0
+  },
+  {
+    "rank": 32,
+    "barcode": "7896075301080",
+    "name": "Papel toalha folha dupla - Yuri - Pacote com 2 rolos, 100 folhas",
+    "price_cents": 0
+  },
+  {
+    "rank": 33,
+    "barcode": "7898910095376",
+    "name": "Álcool líquido com fragrância de eucalipto - Tupi - Frasco 1 litro",
+    "price_cents": 0
+  },
+  {
+    "rank": 34,
+    "barcode": "7896048258038",
+    "name": "Vinagre de vinho branco Clássico - Castelo - Frasco 750 ml",
+    "price_cents": 0
+  },
+  {
+    "rank": 35,
+    "barcode": "7896098902639",
+    "name": "Detergente em pó para máquina de lavar louças com ação secante - Ypê - Pote 450 g",
+    "price_cents": 0
+  },
+  {
+    "rank": 36,
+    "barcode": "7896045506873",
+    "name": "Cerveja lager puro malte - Heineken - Lata Sleek 350 ml",
+    "price_cents": 0
+  },
+  {
+    "rank": 37,
+    "barcode": "7891910000197",
+    "name": "Açúcar refinado especial - União - Pacote 1 kg",
+    "price_cents": 0
+  },
+  {
+    "rank": 38,
+    "barcode": "7891000243725",
+    "name": "Café em cápsula Espresso Intenso - Nescafé Dolce Gusto - Caixa 80 g, 10 cápsulas",
+    "price_cents": 0
+  }
+]

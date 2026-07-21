@@ -1,0 +1,342 @@
+[
+  {
+    "rank": 1,
+    "categoria": "Leite",
+    "produto": "Leite UHT semidesnatado",
+    "marca": "Piracanjuba",
+    "embalagem": "1 litro",
+    "gtin": "7898215151692",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7898215151692"
+  },
+  {
+    "rank": 2,
+    "categoria": "Pão",
+    "produto": "Pão de forma",
+    "marca": "Seven Boys",
+    "embalagem": "Pacote 450 g",
+    "gtin": "7891193010074",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7891193010074"
+  },
+  {
+    "rank": 3,
+    "categoria": "Refrigerante",
+    "produto": "Coca-Cola Zero",
+    "marca": "Coca-Cola",
+    "embalagem": "Garrafa PET 1,5 litro",
+    "gtin": "7894900702071",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7894900702071"
+  },
+  {
+    "rank": 4,
+    "categoria": "Café",
+    "produto": "Café torrado e moído extraforte a vácuo",
+    "marca": "3 Corações",
+    "embalagem": "Pacote 500 g",
+    "gtin": "7896005801826",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7896005801826"
+  },
+  {
+    "rank": 9,
+    "categoria": "Amaciante",
+    "produto": "Amaciante de roupas Essência de Carinho",
+    "marca": "Ypê",
+    "embalagem": "Garrafa 2 litros",
+    "gtin": "7896098902424",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7896098902424"
+  },
+  {
+    "rank": 10,
+    "categoria": "Manteiga",
+    "produto": "Manteiga extra com sal Gastronomique",
+    "marca": "Président",
+    "embalagem": "200 g",
+    "gtin": "3228020355741",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/3228020355741"
+  },
+  {
+    "rank": 11,
+    "categoria": "Limpador multiuso",
+    "produto": "Limpador multiuso tradicional",
+    "marca": "Veja",
+    "embalagem": "Garrafa 500 ml",
+    "gtin": "7891035285042",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7891035285042"
+  },
+  {
+    "rank": 6,
+    "categoria": "Frutas",
+    "produto": "Maçã Turma da Mônica",
+    "marca": "Turma da Mônica",
+    "embalagem": "Pacote 1 kg",
+    "gtin": "7896304000012",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido no Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7896304000012"
+  },
+  {
+    "rank": 8,
+    "categoria": "Azeite",
+    "produto": "Azeite de oliva extravirgem Clássicos",
+    "marca": "Andorinha",
+    "embalagem": "Vidro 500 ml",
+    "gtin": "5601216120152",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido no Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/5601216120152"
+  },
+  {
+    "rank": 7,
+    "categoria": "Ovo",
+    "produto": "Ovos jumbo brancos",
+    "marca": "Mantiqueira",
+    "embalagem": "Caixa 10 unidades",
+    "gtin": "7896982100202",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido no Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7896982100202"
+  },
+  {
+    "rank": 15,
+    "categoria": "Palha de aço",
+    "produto": "Lã de aço",
+    "marca": "Assolan",
+    "embalagem": "Pacote 45 g, 8 unidades",
+    "gtin": "7896090100101",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido no Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7896090100101"
+  },
+  {
+    "rank": 12,
+    "categoria": "Água sanitária",
+    "produto": "Água sanitária Super Cândida",
+    "marca": "Super Cândida",
+    "embalagem": "Frasco 2 litros",
+    "gtin": "7896083800155",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido em fontes de varejo",
+    "url_fonte": "https://www.atacadao.com.br/agua-sanitaria-super-candida-89723/p"
+  },
+  {
+    "rank": 13,
+    "categoria": "Pasta de dente",
+    "produto": "Creme dental Dentes Brancos",
+    "marca": "Sorriso",
+    "embalagem": "Caixa 90 g",
+    "gtin": "7891528030142",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido no Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7891528030142"
+  },
+  {
+    "rank": 16,
+    "categoria": "Papel higiênico",
+    "produto": "Papel higiênico folha dupla neutro Toque da Seda 30 m",
+    "marca": "Neve",
+    "embalagem": "Pacote leve 16, pague 15 unidades",
+    "gtin": "7891172432026",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido no Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7891172432026"
+  },
+  {
+    "rank": 17,
+    "categoria": "Filtro de café",
+    "produto": "Filtro de papel 103",
+    "marca": "Brigitta",
+    "embalagem": "Caixa 30 unidades",
+    "gtin": "7891021002127",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7891021002127"
+  },
+  {
+    "rank": 18,
+    "categoria": "Desinfetante",
+    "produto": "Limpador perfumado Frescor Veja Aroma Sense",
+    "marca": "Veja",
+    "embalagem": "Frasco 2 litros",
+    "gtin": "7891035990601",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7891035990601"
+  },
+  {
+    "rank": 20,
+    "categoria": "Sabão em pó",
+    "produto": "Lava-roupas em pó Limpeza Total",
+    "marca": "Brilhante",
+    "embalagem": "Caixa 1,6 kg",
+    "gtin": "7891150086555",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido no Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7891150086555"
+  },
+  {
+    "rank": 21,
+    "categoria": "Arroz",
+    "produto": "Arroz 100% Grãos Nobres tipo 1, longo fino",
+    "marca": "Tio João",
+    "embalagem": "Pacote 5 kg",
+    "gtin": "7893500020158",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido no Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7893500020158"
+  },
+  {
+    "rank": 22,
+    "categoria": "Desodorante",
+    "produto": "Antitranspirante aerossol sem perfume",
+    "marca": "Dove Men+Care",
+    "embalagem": "Spray 150 ml",
+    "gtin": "7791293014838",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7791293014838"
+  },
+  {
+    "rank": 23,
+    "categoria": "Feijão",
+    "produto": "Feijão rajado tipo 1",
+    "marca": "Broto Legal",
+    "embalagem": "Pacote 500 g",
+    "gtin": "7896200115025",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7896200115025"
+  },
+  {
+    "rank": 24,
+    "categoria": "Detergente",
+    "produto": "Detergente líquido",
+    "marca": "Ypê",
+    "embalagem": "Frasco 500 ml",
+    "gtin": "7900001009640",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7900001009640"
+  },
+  {
+    "rank": 26,
+    "categoria": "Bucha de louça",
+    "produto": "Esponja multiuso",
+    "marca": "Bombril",
+    "embalagem": "Pacote 4 unidades",
+    "gtin": "7891022867831",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7891022867831"
+  },
+  {
+    "rank": 27,
+    "categoria": "Sal",
+    "produto": "Sal refinado iodado",
+    "marca": "Cisne",
+    "embalagem": "Pacote 1 kg",
+    "gtin": "7896035210001",
+    "fonte_gtin": "Código fornecido pelo usuário",
+    "url_fonte": ""
+  },
+  {
+    "rank": 28,
+    "categoria": "Macarrão",
+    "produto": "Macarrão com ovos espaguete nº 8",
+    "marca": "Barilla",
+    "embalagem": "Pacote 500 g",
+    "gtin": "7898951850064",
+    "fonte_gtin": "Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7898951850064"
+  },
+  {
+    "rank": 29,
+    "categoria": "Sabonete",
+    "produto": "Sabonete em barra Botanicals Buquê de Jasmim",
+    "marca": "Lux",
+    "embalagem": "Unidade 85 g",
+    "gtin": "7891150059849",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido em fontes de varejo",
+    "url_fonte": "https://www.vilanova.com.br/sabonete-em-barra-lux-buque-de-jasmim-85g-107300/p"
+  },
+  {
+    "rank": 30,
+    "categoria": "Bolacha",
+    "produto": "Biscoito Água e Sal",
+    "marca": "Adria",
+    "embalagem": "Pacote 170 g",
+    "gtin": "7896085087240",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido em fontes de varejo",
+    "url_fonte": "https://www.varanda.com.br/biscoito-agua-e-sal-adria-170g-7896085087240/p"
+  },
+  {
+    "rank": 33,
+    "categoria": "Álcool",
+    "produto": "Álcool líquido com fragrância de eucalipto",
+    "marca": "Tupi",
+    "embalagem": "Frasco 1 litro",
+    "gtin": "7898910095376",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido em fonte de varejo",
+    "url_fonte": "https://www.covabra.com.br/alcool-tupi-eucalipto-1l/p"
+  },
+  {
+    "rank": 35,
+    "categoria": "Sabão para máquina",
+    "produto": "Detergente em pó para máquina de lavar louças com ação secante",
+    "marca": "Ypê",
+    "embalagem": "Pote 450 g",
+    "gtin": "7896098902639",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido em fonte de varejo",
+    "url_fonte": "https://www.martinsatacado.com.br/produto/detergente-po-lava-loucas-ype-para-maquina-com-secante-pote-450g-martins_1704443"
+  },
+  {
+    "rank": 36,
+    "categoria": "Cerveja",
+    "produto": "Cerveja lager puro malte",
+    "marca": "Heineken",
+    "embalagem": "Lata Sleek 350 ml",
+    "gtin": "7896045506873",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido em fonte de varejo",
+    "url_fonte": "https://www.jauserve.com.br/7896045506873.html"
+  },
+  {
+    "rank": 38,
+    "categoria": "Café em cápsula",
+    "produto": "Café em cápsula Espresso Intenso",
+    "marca": "Nescafé Dolce Gusto",
+    "embalagem": "Caixa 80 g, 10 cápsulas",
+    "gtin": "7891000243725",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido em fonte de varejo",
+    "url_fonte": "https://www.covabra.com.br/cafe-dolce-gusto-com-10-capsulas-intenso-80g/p"
+  },
+  {
+    "rank": 31,
+    "categoria": "Frango",
+    "produto": "Filé de peito de frango IQF congelado",
+    "marca": "Pioneiro",
+    "embalagem": "Pacote 1 kg",
+    "gtin": "7898228068949",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido no site do fabricante",
+    "url_fonte": "https://www.frangospioneiro.com.br/produto/file-de-peito-iqf-1kg/"
+  },
+  {
+    "rank": 32,
+    "categoria": "Papel toalha",
+    "produto": "Papel toalha folha dupla",
+    "marca": "Yuri",
+    "embalagem": "Pacote com 2 rolos, 100 folhas",
+    "gtin": "7896075301080",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido em fonte de varejo",
+    "url_fonte": "https://www.perolaon.com.br/papel-toalha-yuri-folha-dupla-100-fls-85884-1"
+  },
+  {
+    "rank": 34,
+    "categoria": "Vinagre",
+    "produto": "Vinagre de vinho branco Clássico",
+    "marca": "Castelo",
+    "embalagem": "Frasco 750 ml",
+    "gtin": "7896048258038",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido em fonte de varejo",
+    "url_fonte": "https://www.covabra.com.br/vinagre-castelo-classico-vinho-branco-750ml/p"
+  },
+  {
+    "rank": 37,
+    "categoria": "Açúcar",
+    "produto": "Açúcar refinado especial",
+    "marca": "União",
+    "embalagem": "Pacote 1 kg",
+    "gtin": "7891910000197",
+    "fonte_gtin": "Código fornecido pelo usuário, conferido no Bluesoft Cosmos",
+    "url_fonte": "https://api.cosmos.bluesoft.com.br/produtos/7891910000197-acucar-refinado-uniao-1kgs"
+  }
+]

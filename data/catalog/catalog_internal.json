@@ -1,0 +1,34 @@
+[
+  {
+    "rank": 14,
+    "categoria": "Carne",
+    "produto": "Alcatra Maturatta",
+    "marca": "Friboi",
+    "embalagem": "Produto vendido por peso",
+    "codigo_interno": "INT:ALCATRA"
+  },
+  {
+    "rank": 5,
+    "categoria": "Salada",
+    "produto": "Alface",
+    "marca": "",
+    "embalagem": "1 pé",
+    "codigo_interno": "INT:ALFACE"
+  },
+  {
+    "rank": 19,
+    "categoria": "Cebola",
+    "produto": "Cebola",
+    "marca": "",
+    "embalagem": "Produto vendido por peso",
+    "codigo_interno": "INT:CEBOLA"
+  },
+  {
+    "rank": 25,
+    "categoria": "Alho",
+    "produto": "Alho",
+    "marca": "",
+    "embalagem": "Produto vendido por peso",
+    "codigo_interno": "INT:ALHO"
+  }
+]

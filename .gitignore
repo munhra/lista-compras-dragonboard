@@ -4,3 +4,7 @@ local.properties
 **/build/
 *.iml
 tmp/
+.env
+data/cache/
+data/catalog/cosmos_responses/
+data/catalog/cnova_responses/

@@ -1,0 +1,902 @@
+[
+  {
+    "rank": 1,
+    "categoria": "Leite",
+    "preferencia": "Leite Semi Desnatado Piracanjuba 1 litro",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "60004178",
+        "descricao_cosmos": "LEITE PIRACANJUBA A2A2 SEMI DESNATADO 1L DATA",
+        "score_local": 1.0353,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/60004178"
+      },
+      {
+        "gtin": "7898215151913",
+        "descricao_cosmos": "LEITE UHT DESNATADO PIRACANJUBA CAIXA 1L",
+        "score_local": 0.9938,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898215151913"
+      },
+      {
+        "gtin": "7898215151692",
+        "descricao_cosmos": "LEITE UHT PIRACANJUBA SEMI DES.1L",
+        "score_local": 0.9507,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898215151692"
+      },
+      {
+        "gtin": "7898215151944",
+        "descricao_cosmos": "LONGA VIDA PIRACANJUBA SEMI DESNATADO CAIXA 1L",
+        "score_local": 0.9395,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898215151944"
+      },
+      {
+        "gtin": "7898215151777",
+        "descricao_cosmos": "LONGA VIDA PIRACANJUBA SEMI DESNATADO CAIXA 1L",
+        "score_local": 0.9395,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898215151777"
+      }
+    ]
+  },
+  {
+    "rank": 2,
+    "categoria": "Pão",
+    "preferencia": "Pão de forma Seven Boys Pacote 500g",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7891193006909",
+        "descricao_cosmos": "PÃO SOVADO SEVEN BOYS CASA DE VÓ PACOTE 500G",
+        "score_local": 1.0835,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891193006909"
+      },
+      {
+        "gtin": "7891193010074",
+        "descricao_cosmos": "PÃO DE FORMA SEVEN BOYS PACOTE 450G",
+        "score_local": 0.9929,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891193010074"
+      },
+      {
+        "gtin": "7891193096207",
+        "descricao_cosmos": "PÃO DE FORMA SEVEN BOYS PACOTE 320G",
+        "score_local": 0.9857,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891193096207"
+      },
+      {
+        "gtin": "7891193010128",
+        "descricao_cosmos": "PAO SEVEN BOYS DE FORMA LEVE LIGHT",
+        "score_local": 0.8804,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891193010128"
+      },
+      {
+        "gtin": "7891193010081",
+        "descricao_cosmos": "PÃO DE LEITE SEVEN BOYS PACOTE 450G",
+        "score_local": 0.8571,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891193010081"
+      }
+    ]
+  },
+  {
+    "rank": 3,
+    "categoria": "Refrigerante",
+    "preferencia": "Coca Cola Zero Coca Cola 1.5 litro",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7894900014174",
+        "descricao_cosmos": "COCA COLA RETORNAVEL 15 LITRO",
+        "score_local": 1.0575,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7894900014174"
+      },
+      {
+        "gtin": "7894900702071",
+        "descricao_cosmos": "REFRIG COCA COLA 1,5LT ZERO PET",
+        "score_local": 1.0212,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7894900702071"
+      },
+      {
+        "gtin": "7894900709926",
+        "descricao_cosmos": "COCA COLA ZERO 2L",
+        "score_local": 0.8819,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7894900709926"
+      },
+      {
+        "gtin": "7894900709902",
+        "descricao_cosmos": "COCA COLA ZERO 600 ML",
+        "score_local": 0.8795,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7894900709902"
+      },
+      {
+        "gtin": "7894900709834",
+        "descricao_cosmos": "COCA COLA ZERO LATA 310ML",
+        "score_local": 0.8775,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7894900709834"
+      }
+    ]
+  },
+  {
+    "rank": 4,
+    "categoria": "Café",
+    "preferencia": "Café Extra Forte 3 corações Pacote 500g",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7896005801529",
+        "descricao_cosmos": "CAFÉ TORRADO E MOÍDO EXTRAFORTE 3 CORAÇÕES PACOTE 500G",
+        "score_local": 1.0043,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896005801529"
+      },
+      {
+        "gtin": "7896005801826",
+        "descricao_cosmos": "CAFÉ TORRADO E MOÍDO A VÁCUO EXTRAFORTE 3 CORAÇÕES PACOTE 500G",
+        "score_local": 0.9881,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896005801826"
+      },
+      {
+        "gtin": "7896005800010",
+        "descricao_cosmos": "CAFÉ TORRADO E MOÍDO TRADICIONAL 3 CORAÇÕES PACOTE 500G",
+        "score_local": 0.9755,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896005800010"
+      },
+      {
+        "gtin": "7896005800492",
+        "descricao_cosmos": "CAFE 3 CORACOES 500G",
+        "score_local": 0.9695,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896005800492"
+      },
+      {
+        "gtin": "7896045102419",
+        "descricao_cosmos": "CAFE 3 CORACOES FORT 500G A VACUO",
+        "score_local": 0.9597,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896045102419"
+      }
+    ]
+  },
+  {
+    "rank": 6,
+    "categoria": "Frutas",
+    "preferencia": "Maçã Seninha 1 quilo",
+    "status": "sem_resultado",
+    "candidatos": []
+  },
+  {
+    "rank": 7,
+    "categoria": "Ovo",
+    "preferencia": "Ovo graciana Caixa 12 unidades",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7898194600402",
+        "descricao_cosmos": "OVO BRANCO MÉDIO KATAYAMA 12 UNIDADES",
+        "score_local": 0.7041,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898194600402"
+      },
+      {
+        "gtin": "7898194600037",
+        "descricao_cosmos": "OVO BRANCO MÉDIO KATAYAMA 12 UNIDADES",
+        "score_local": 0.7041,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898194600037"
+      },
+      {
+        "gtin": "7898194600075",
+        "descricao_cosmos": "OVO BRANCO MÉDIO KATAYAMA 12 UNIDADES",
+        "score_local": 0.7041,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898194600075"
+      },
+      {
+        "gtin": "7898194600198",
+        "descricao_cosmos": "OVO BRANCO MÉDIO KATAYAMA 12 UNIDADES",
+        "score_local": 0.7041,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898194600198"
+      },
+      {
+        "gtin": "7898194600013",
+        "descricao_cosmos": "OVO BRANCO MÉDIO KATAYAMA 12 UNIDADES",
+        "score_local": 0.7041,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898194600013"
+      }
+    ]
+  },
+  {
+    "rank": 8,
+    "categoria": "Azeite",
+    "preferencia": "Azeite Extra Virgem Andorinha Garrafa 1 litro",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "5601024035457",
+        "descricao_cosmos": "AZEITE DE OLIVA EXTRA VIRGEM PORTUGUÊS ANDORINHA FRASCO 12ML",
+        "score_local": 1.0667,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/5601024035457"
+      },
+      {
+        "gtin": "5601024032340",
+        "descricao_cosmos": "AZEITE DE OLIVA EXTRA VIRGEM PORTUGUÊS ANDORINHA CLÁSSICOS GARRAFA 2L",
+        "score_local": 0.9211,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/5601024032340"
+      },
+      {
+        "gtin": "5601216120091",
+        "descricao_cosmos": "AZEITE ANDORINHA VIRGEM C/ ALHO",
+        "score_local": 0.79,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/5601216120091"
+      },
+      {
+        "gtin": "5601216120077",
+        "descricao_cosmos": "AZEITE ANDORINHA VIRGEM C/ ALECRIM",
+        "score_local": 0.7846,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/5601216120077"
+      },
+      {
+        "gtin": "5601216120084",
+        "descricao_cosmos": "AZEITE ANDORINHA VIRGEM C/ OREGAO",
+        "score_local": 0.7799,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/5601216120084"
+      }
+    ]
+  },
+  {
+    "rank": 9,
+    "categoria": "Amaciante",
+    "preferencia": "Amaciante de Roupas Ype Garrafa 2 litros",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7896098903032",
+        "descricao_cosmos": "AMACIANTE DE ROUPA INTENSO YPÊ FRASCO 2L",
+        "score_local": 0.9313,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896098903032"
+      },
+      {
+        "gtin": "7896098902417",
+        "descricao_cosmos": "AMACIANTE DE ROUPA DILUÍDO TERNURA YPÊ FRASCO 2L",
+        "score_local": 0.9091,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896098902417"
+      },
+      {
+        "gtin": "7896098902424",
+        "descricao_cosmos": "AMACIANTE DE ROUPA ESSÊNCIA DE CARINHO YPÊ FRASCO 2L",
+        "score_local": 0.9076,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896098902424"
+      },
+      {
+        "gtin": "7896098902400",
+        "descricao_cosmos": "AMACIANTE DE ROUPA DILUÍDO ACONCHEGO YPÊ FRASCO 2L",
+        "score_local": 0.9056,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896098902400"
+      },
+      {
+        "gtin": "7898559644461",
+        "descricao_cosmos": "AMACIANTE DE ROUPA DILUÍDO ACONCHEGO YPÊ FRASCO 2L",
+        "score_local": 0.9056,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898559644461"
+      }
+    ]
+  },
+  {
+    "rank": 10,
+    "categoria": "Manteiga",
+    "preferencia": "Manteiga com sal Presidente Pacaote 200g",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7891097012686",
+        "descricao_cosmos": "MANTEIGA COM SAL BATAVO 200G",
+        "score_local": 0.6338,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891097012686"
+      },
+      {
+        "gtin": "7896991770496",
+        "descricao_cosmos": "MANTEIGA COM SAL MACUCO 200G",
+        "score_local": 0.6338,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896991770496"
+      },
+      {
+        "gtin": "7898994885498",
+        "descricao_cosmos": "MANTEIGA COM SAL DELBON 200G",
+        "score_local": 0.6338,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898994885498"
+      },
+      {
+        "gtin": "7898904890154",
+        "descricao_cosmos": "MANTEIGA COM SAL SUACUI 200G",
+        "score_local": 0.6338,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898904890154"
+      },
+      {
+        "gtin": "7898727790365",
+        "descricao_cosmos": "MANTEIGA COM SAL MONASTÈRE 200G",
+        "score_local": 0.6331,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898727790365"
+      }
+    ]
+  },
+  {
+    "rank": 11,
+    "categoria": "Limpador multiuso",
+    "preferencia": "Multiuso Veja Garrafa 0.5 litro",
+    "status": "sem_resultado",
+    "candidatos": []
+  },
+  {
+    "rank": 12,
+    "categoria": "Água sanitária",
+    "preferencia": "Água sanitária Candida Garrafa 5 litros",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7890028210023",
+        "descricao_cosmos": "AGUA SANITARIA CANDIDA 5 LITROS FULL",
+        "score_local": 1.2067,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7890028210023"
+      },
+      {
+        "gtin": "7896083800254",
+        "descricao_cosmos": "ÁGUA SANITÁRIA SUPER CANDIDA GALÃO 5L",
+        "score_local": 1.0658,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896083800254"
+      },
+      {
+        "gtin": "7898399140444",
+        "descricao_cosmos": "AGUA SANITARIA BELEZA DE CANDIDA 5L",
+        "score_local": 1.0439,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898399140444"
+      },
+      {
+        "gtin": "7896083800032",
+        "descricao_cosmos": "ÁGUA SANITÁRIA SUPER CANDIDA FRASCO 1L",
+        "score_local": 0.9003,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896083800032"
+      },
+      {
+        "gtin": "27896083800159",
+        "descricao_cosmos": "ÁGUA SANITÁRIA SUPER CANDIDA FRASCO 2L",
+        "score_local": 0.9003,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/27896083800159"
+      }
+    ]
+  },
+  {
+    "rank": 13,
+    "categoria": "Pasta de dente",
+    "preferencia": "Creme Dental Colgate Pacote 50g",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7891024134009",
+        "descricao_cosmos": "CREME DENTAL COLGATE 50G JUNIOR",
+        "score_local": 1.1935,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891024134009"
+      },
+      {
+        "gtin": "7891024123560",
+        "descricao_cosmos": "CREME DENTAL COLGATE SENSITIVE PRO-ALÍVIO CAIXA 50G",
+        "score_local": 1.1707,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891024123560"
+      },
+      {
+        "gtin": "7891024033715",
+        "descricao_cosmos": "CREME DENTAL CLEAN MINT COLGATE TOTAL 12 CAIXA 50G",
+        "score_local": 1.1667,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891024033715"
+      },
+      {
+        "gtin": "7891024131909",
+        "descricao_cosmos": "CREME DENTAL MENTA ORIGINAL COLGATE TRIPLA AÇÃO CAIXA 50G",
+        "score_local": 1.1648,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891024131909"
+      },
+      {
+        "gtin": "7891024039229",
+        "descricao_cosmos": "CREME DENTAL BRILLIANT MINT COLGATE LUMINOUS WHITE CAIXA 50G",
+        "score_local": 1.1538,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891024039229"
+      }
+    ]
+  },
+  {
+    "rank": 14,
+    "categoria": "Carne",
+    "preferencia": "Alcatra Maturatta Friboi Pacote Vacuo 1kg",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "200375830",
+        "descricao_cosmos": "CORACAO DA ALCATRA BOVINO RESFRIADO 1953 FRIBOI VACUO KG",
+        "score_local": 0.9289,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/200375830"
+      },
+      {
+        "gtin": "200271361",
+        "descricao_cosmos": "CORAÇÃO ALCATRA MATURATTA FRIBOI KG",
+        "score_local": 0.8276,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/200271361"
+      },
+      {
+        "gtin": "200290522",
+        "descricao_cosmos": "PICANHA BOVINA MATURATTA FRIBOI A VÁCUO PEÇA KG",
+        "score_local": 0.8261,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/200290522"
+      },
+      {
+        "gtin": "200008547",
+        "descricao_cosmos": "MAMINHA BOVINA MATURATTA FRIBOI A VÁCUO",
+        "score_local": 0.825,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/200008547"
+      },
+      {
+        "gtin": "7896031226860",
+        "descricao_cosmos": "MAMINHA DA ALCATRA BOVINO CONGELADO MATURATTA FRIBOI STORE",
+        "score_local": 0.7864,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896031226860"
+      }
+    ]
+  },
+  {
+    "rank": 15,
+    "categoria": "Palha de aço",
+    "preferencia": "Palha de aço Assolan Pacote 45g",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "3336000007020",
+        "descricao_cosmos": "PALHA DE ACO ASSOLAN 45G",
+        "score_local": 1.2182,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/3336000007020"
+      },
+      {
+        "gtin": "7898094391073",
+        "descricao_cosmos": "LA DE AÇO ASSOLAN COM 8 45G",
+        "score_local": 1.0819,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898094391073"
+      },
+      {
+        "gtin": "7900009776384",
+        "descricao_cosmos": "LA DE ACO ASSOLAN 45G",
+        "score_local": 1.0769,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7900009776384"
+      },
+      {
+        "gtin": "12460427",
+        "descricao_cosmos": "LA DE ACO ASSOLAN 45G",
+        "score_local": 1.0769,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/12460427"
+      },
+      {
+        "gtin": "7900000388876",
+        "descricao_cosmos": "LA DE ACO ASSOLAN 8UND 45G",
+        "score_local": 1.068,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7900000388876"
+      }
+    ]
+  },
+  {
+    "rank": 16,
+    "categoria": "Papel higiênico",
+    "preferencia": "Papel higiênico Neve Pacote 12 unidades",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7891172422416",
+        "descricao_cosmos": "PAPEL HIGIÊNICO FOLHA TRIPLA NEVE SUPREME 12 UNIDADES",
+        "score_local": 1.1902,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891172422416"
+      },
+      {
+        "gtin": "7896018704220",
+        "descricao_cosmos": "PAPEL HIGIÊNICO FOLHA DUPLA NEUTRO NEVE TOQUE DA SEDA 30M PACOTE 12 UNIDADES",
+        "score_local": 1.1696,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896018704220"
+      },
+      {
+        "gtin": "7896018704732",
+        "descricao_cosmos": "PAPEL HIGIÊNICO FOLHA DUPLA NEUTRO NEVE TOQUE DA SEDA 20M PACOTE 12 UNIDADES",
+        "score_local": 1.1696,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896018704732"
+      },
+      {
+        "gtin": "7891172523434",
+        "descricao_cosmos": "PAPEL HIGIÊNICO FOLHA DUPLA NEUTRO NEVE TOQUE DA SEDA 20M PACOTE 12 UNIDADES",
+        "score_local": 1.1696,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891172523434"
+      },
+      {
+        "gtin": "7891172523724",
+        "descricao_cosmos": "PAPEL HIGIÊNICO FOLHA QUADRUPLA NEUTRO NEVE ULTRACOMFORT 20M PACOTE 12 UNIDADES",
+        "score_local": 1.1653,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891172523724"
+      }
+    ]
+  },
+  {
+    "rank": 17,
+    "categoria": "Filtro de café",
+    "preferencia": "Filtro de Café 103 Brigitta Caixa 30 unidades",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7891021002127",
+        "descricao_cosmos": "FILTRO DE PAPEL BRIGITTA 103 CAIXA 30 UNIDADES",
+        "score_local": 1.131,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891021002127"
+      },
+      {
+        "gtin": "7891021002165",
+        "descricao_cosmos": "FILTRO DE PAPEL BRIGITTA JOVITA 103 CAIXA 30 UNIDADES",
+        "score_local": 1.1156,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891021002165"
+      },
+      {
+        "gtin": "7891021002103",
+        "descricao_cosmos": "FILTRO DE PAPEL BRIGITTA 102 CAIXA 30 UNIDADES",
+        "score_local": 1.0476,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891021002103"
+      },
+      {
+        "gtin": "7891021002141",
+        "descricao_cosmos": "FILTRO DE PAPEL BRIGITTA JOVITA 102 CAIXA 30 UNIDADES",
+        "score_local": 1.0323,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891021002141"
+      },
+      {
+        "gtin": "7891021000451",
+        "descricao_cosmos": "FILTRO PAPEL BRIGITTA 103 C/30",
+        "score_local": 0.98,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891021000451"
+      }
+    ]
+  },
+  {
+    "rank": 18,
+    "categoria": "Desinfetante",
+    "preferencia": "Limpador Perfumado Veja Garrafa 2 litros",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7891035990595",
+        "descricao_cosmos": "LIMPADOR PERFUMADO ROMANCE VEJA AROMA SENSE FRASCO 2L",
+        "score_local": 1.0417,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891035990595"
+      },
+      {
+        "gtin": "7891035990625",
+        "descricao_cosmos": "LIMPADOR PERFUMADO ALEGRIA VEJA AROMA SENSE FRASCO 2L",
+        "score_local": 1.0417,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891035990625"
+      },
+      {
+        "gtin": "7891035990601",
+        "descricao_cosmos": "LIMPADOR PERFUMADO FRESCOR VEJA AROMA SENSE FRASCO 2L",
+        "score_local": 1.0417,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891035990601"
+      },
+      {
+        "gtin": "7891035000829",
+        "descricao_cosmos": "LIMPADOR PERFUMADO EUFORIA VEJA AROMA SENSE FRASCO 2L",
+        "score_local": 1.0417,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891035000829"
+      },
+      {
+        "gtin": "7891035990618",
+        "descricao_cosmos": "LIMPADOR PERFUMADO ENERGIA VEJA AROMA SENSE FRASCO 2L",
+        "score_local": 1.0417,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891035990618"
+      }
+    ]
+  },
+  {
+    "rank": 20,
+    "categoria": "Sabão em pó",
+    "preferencia": "Sabão em pó Brilhante Caixa 1.6kg",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7891150107243",
+        "descricao_cosmos": "SABAO PO BRILHANTE 1,6KG LIMPEZA TOTAL SACHE",
+        "score_local": 1.1558,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891150107243"
+      },
+      {
+        "gtin": "7891150107137",
+        "descricao_cosmos": "DETERG PO BRILHANTE PERF POD 1.6KG",
+        "score_local": 1.0317,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891150107137"
+      },
+      {
+        "gtin": "7891150091504",
+        "descricao_cosmos": "LAVA-ROUPAS PÓ BRILHANTE CUIDADO TOTAL CAIXA 1,6KG",
+        "score_local": 1.0316,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891150091504"
+      },
+      {
+        "gtin": "7898422746735",
+        "descricao_cosmos": "DET PO BRILHANTE ENTUSIASMO SC 16X | SABAO EM PO BRILHANTE ENTUSIASMO 1KG",
+        "score_local": 1.0048,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898422746735"
+      },
+      {
+        "gtin": "7891038087902",
+        "descricao_cosmos": "DET PO BRILHANTE CONFIANCA SC 16X | SABAO EM PO BRILHANTE FRESH 1",
+        "score_local": 1.0,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891038087902"
+      }
+    ]
+  },
+  {
+    "rank": 21,
+    "categoria": "Arroz",
+    "preferencia": "Arroz Tio João Pacote 5kg",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7893500036029",
+        "descricao_cosmos": "ARROZ TIO JOAO T 1 5KG",
+        "score_local": 1.2128,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7893500036029"
+      },
+      {
+        "gtin": "7893500018506",
+        "descricao_cosmos": "ARROZ PARB TIO JOAO 5KG",
+        "score_local": 1.1875,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7893500018506"
+      },
+      {
+        "gtin": "7893500019800",
+        "descricao_cosmos": "ARROZ PARB TIO JOAO 5KG",
+        "score_local": 1.1875,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7893500019800"
+      },
+      {
+        "gtin": "7893500018452",
+        "descricao_cosmos": "ARROZ PARBOILIZADO TIO JOÃO TIPO 1 5KG",
+        "score_local": 1.1667,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7893500018452"
+      },
+      {
+        "gtin": "7893500035466",
+        "descricao_cosmos": "ARROZ VITAMINADO TIO JOÃO + VITA TIPO 1 - 5KG",
+        "score_local": 1.1591,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7893500035466"
+      }
+    ]
+  },
+  {
+    "rank": 22,
+    "categoria": "Desodorante",
+    "preferencia": "Desodorante sem perfume dove men care Embalagem 150ml",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7791293014838",
+        "descricao_cosmos": "ANTITRANSPIRANTE AEROSSOL SEM PERFUME DOVE MEN+CARE 150ML SPRAY",
+        "score_local": 1.0924,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7791293014838"
+      },
+      {
+        "gtin": "7791293051642",
+        "descricao_cosmos": "DESODORANTE AEROSSOL FIG & SUEDE DOVE MEN+CARE ALL BODY DEO 150ML SPRAY",
+        "score_local": 1.0252,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7791293051642"
+      },
+      {
+        "gtin": "7791293051628",
+        "descricao_cosmos": "DESODORANTE AEROSSOL ALOE & BAMBOO DOVE MEN+CARE ALL BODY DEO 150ML SPRAY",
+        "score_local": 1.0144,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7791293051628"
+      },
+      {
+        "gtin": "7791293051635",
+        "descricao_cosmos": "DESODORANTE AEROSSOL SHEA BUTTER & CEDAR DOVE MEN+CARE ALL BODY DEO 150ML SPRAY",
+        "score_local": 1.011,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7791293051635"
+      },
+      {
+        "gtin": "7891150073081",
+        "descricao_cosmos": "ANTITRANSPIRANTE AEROSSOL DOVE MEN+CARE CLINICAL 150ML SPRAY",
+        "score_local": 0.9273,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891150073081"
+      }
+    ]
+  },
+  {
+    "rank": 23,
+    "categoria": "Feijão",
+    "preferencia": "Feijão Broto legal Pacote 500g",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7896200115056",
+        "descricao_cosmos": "FEIJÃO JALO TIPO 1 BROTO LEGAL PACOTE 500G",
+        "score_local": 1.2083,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896200115056"
+      },
+      {
+        "gtin": "7896200115025",
+        "descricao_cosmos": "FEIJÃO RAJADO TIPO 1 BROTO LEGAL PACOTE 500G",
+        "score_local": 1.2027,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896200115025"
+      },
+      {
+        "gtin": "7896200115049",
+        "descricao_cosmos": "FEIJÃO BRANCO TIPO 1 BROTO LEGAL PACOTE 500G",
+        "score_local": 1.2027,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896200115049"
+      },
+      {
+        "gtin": "7896200115032",
+        "descricao_cosmos": "FEIJÃO BOLINHA TIPO 1 BROTO LEGAL PACOTE 500G",
+        "score_local": 1.2,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896200115032"
+      },
+      {
+        "gtin": "7896200115100",
+        "descricao_cosmos": "FEIJÃO ROSINHA TIPO 1 BROTO LEGAL PACOTE 500G",
+        "score_local": 1.2,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896200115100"
+      }
+    ]
+  },
+  {
+    "rank": 24,
+    "categoria": "Detergente",
+    "preferencia": "Detergente Ype Garrafa 500ml",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "8960989002216",
+        "descricao_cosmos": "DETERGENTE YPE MACA 500ML",
+        "score_local": 1.217,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/8960989002216"
+      },
+      {
+        "gtin": "7900000375074",
+        "descricao_cosmos": "DETERGENTE YPE CLEAR 500ML",
+        "score_local": 1.213,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7900000375074"
+      },
+      {
+        "gtin": "7890002006925",
+        "descricao_cosmos": "DETERGENTE YPE CLEAR 500ML",
+        "score_local": 1.213,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7890002006925"
+      },
+      {
+        "gtin": "7900000068136",
+        "descricao_cosmos": "DETERGENTE YPE CLEAR 500ML",
+        "score_local": 1.213,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7900000068136"
+      },
+      {
+        "gtin": "7900001009640",
+        "descricao_cosmos": "DETERGENTE YPE 500ML",
+        "score_local": 1.2083,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7900001009640"
+      }
+    ]
+  },
+  {
+    "rank": 26,
+    "categoria": "Bucha de louça",
+    "preferencia": "Esponja Bombril Pacote com 4",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7891022867831",
+        "descricao_cosmos": "ESPONJA BOMBRIL MULTIUSO C 4",
+        "score_local": 1.1875,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891022867831"
+      },
+      {
+        "gtin": "7891022861259",
+        "descricao_cosmos": "ESPONJA ACO BOMBRIL C 4 60G",
+        "score_local": 1.1727,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891022861259"
+      },
+      {
+        "gtin": "7891022853360",
+        "descricao_cosmos": "ESPONJA BOMBRIL C/4 SABAO DE LIMAO",
+        "score_local": 1.1694,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891022853360"
+      },
+      {
+        "gtin": "7891022161007",
+        "descricao_cosmos": "ESPONJA AÇO BOMBRIL ECO 60G 4 UNIDADES",
+        "score_local": 1.1591,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7891022161007"
+      },
+      {
+        "gtin": "341300201408",
+        "descricao_cosmos": "ESPONJA DE AÇO BOMBRIL 60G C 4 UNID",
+        "score_local": 1.1587,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/341300201408"
+      }
+    ]
+  },
+  {
+    "rank": 27,
+    "categoria": "Sal",
+    "preferencia": "Sal Sisne Pacote 1 kg",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7898028000088",
+        "descricao_cosmos": "SAL LIGHT NEVE 1 KG",
+        "score_local": 0.6458,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898028000088"
+      },
+      {
+        "gtin": "7897500200220",
+        "descricao_cosmos": "SAL GROSSO IRANO 1 KG",
+        "score_local": 0.6381,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7897500200220"
+      },
+      {
+        "gtin": "7898617194372",
+        "descricao_cosmos": "SAL ROSA FINO HIAMALAIA 1 KG",
+        "score_local": 0.6262,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898617194372"
+      },
+      {
+        "gtin": "7898124300013",
+        "descricao_cosmos": "SAL MOIDA BEIJA FLOR 1 KG",
+        "score_local": 0.6246,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898124300013"
+      },
+      {
+        "gtin": "7896110100081",
+        "descricao_cosmos": "SAL P/CHURRASCO LEBRE 1 KG",
+        "score_local": 0.6216,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7896110100081"
+      }
+    ]
+  },
+  {
+    "rank": 28,
+    "categoria": "Macarrão",
+    "preferencia": "Macarrão numero 8 Barilla Pacote 500g",
+    "status": "revisar_candidatos",
+    "candidatos": [
+      {
+        "gtin": "7898951850088",
+        "descricao_cosmos": "MACARRÃO COM OVOS LINGUINE BARILLA PACOTE 500G",
+        "score_local": 1.0678,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898951850088"
+      },
+      {
+        "gtin": "7898951850064",
+        "descricao_cosmos": "MACARRÃO COM OVOS ESPAGUETE 8 BARILLA PACOTE 500G",
+        "score_local": 1.0669,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898951850064"
+      },
+      {
+        "gtin": "7898951850132",
+        "descricao_cosmos": "MACARRÃO COM OVOS AVE MARIA BARILLA PACOTE 500G",
+        "score_local": 1.0655,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898951850132"
+      },
+      {
+        "gtin": "7898951850309",
+        "descricao_cosmos": "MACARRÃO DE ARROZ E MILHO PENNE BARILLA PACOTE 500G",
+        "score_local": 1.0625,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898951850309"
+      },
+      {
+        "gtin": "7898951850118",
+        "descricao_cosmos": "MACARRÃO COM OVOS PARAFUSO BARILLA PACOTE 500G",
+        "score_local": 1.0617,
+        "url_cosmos": "https://api.cosmos.bluesoft.com.br/produtos/7898951850118"
+      }
+    ]
+  },
+  {
+    "rank": 29,
+    "categoria": "Sabonete",
+    "status": "consulta_pendente",
+    "candidatos": []
+  },
+  {
+    "rank": 30,
+    "categoria": "Bolacha",
+    "status": "consulta_pendente",
+    "candidatos": []
+  }
+]

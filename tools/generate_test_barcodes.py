@@ -16,6 +16,10 @@ ITEMS = [
     ("COMANDO", "Limpar carrinho", "900000000001"),
     ("COMANDO", "Desfazer ultimo item", "900000000002"),
     ("COMANDO", "Finalizar compra", "900000000003"),
+    ("INTERNO", "Alcatra Maturatta Friboi", "INT:ALCATRA"),
+    ("INTERNO", "Alface - 1 pe", "INT:ALFACE"),
+    ("INTERNO", "Cebola", "INT:CEBOLA"),
+    ("INTERNO", "Alho", "INT:ALHO"),
 ]
 
 
@@ -24,7 +28,12 @@ def draw_label(pdf, x, y, width, height, kind, name, value):
     pdf.setFillColor(HexColor("#F8FAF8"))
     pdf.roundRect(x, y, width, height, 8, stroke=1, fill=1)
 
-    accent = HexColor("#1B5E20") if kind == "PRODUTO" else HexColor("#9A3412")
+    accent_colors = {
+        "PRODUTO": HexColor("#1B5E20"),
+        "COMANDO": HexColor("#9A3412"),
+        "INTERNO": HexColor("#1E4E8C"),
+    }
+    accent = accent_colors[kind]
     pdf.setFillColor(accent)
     pdf.roundRect(x + 12, y + height - 34, 74, 20, 5, stroke=0, fill=1)
     pdf.setFillColor(HexColor("#FFFFFF"))
@@ -46,20 +55,23 @@ def main():
     page_w, page_h = A4
     pdf.setTitle("Codigos de barras de teste - Lista de Compras")
 
-    pdf.setFillColor(HexColor("#17351B"))
-    pdf.setFont("Helvetica-Bold", 20)
-    pdf.drawString(36, page_h - 42, "Codigos de barras de teste")
-    pdf.setFillColor(HexColor("#526052"))
-    pdf.setFont("Helvetica", 10)
-    pdf.drawString(36, page_h - 58, "DragonBoard 410c - Code 128 - configure o leitor para enviar Enter/CR")
-
     margin_x, gap_x = 36, 16
     top, bottom, gap_y = page_h - 82, 36, 14
     label_w = (page_w - 2 * margin_x - gap_x) / 2
     label_h = (top - bottom - 2 * gap_y) / 3
 
     for index, item in enumerate(ITEMS):
-        row, col = divmod(index, 2)
+        page_index = index % 6
+        if page_index == 0:
+            if index:
+                pdf.showPage()
+            pdf.setFillColor(HexColor("#17351B"))
+            pdf.setFont("Helvetica-Bold", 20)
+            pdf.drawString(36, page_h - 42, "Codigos de barras - Lista de Compras")
+            pdf.setFillColor(HexColor("#526052"))
+            pdf.setFont("Helvetica", 10)
+            pdf.drawString(36, page_h - 58, "DragonBoard 410c - Code 128 - configure o leitor para enviar Enter/CR")
+        row, col = divmod(page_index, 2)
         x = margin_x + col * (label_w + gap_x)
         y = top - (row + 1) * label_h - row * gap_y
         draw_label(pdf, x, y, label_w, label_h, *item)

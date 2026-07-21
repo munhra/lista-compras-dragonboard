@@ -55,9 +55,15 @@ Se o scanner usa layout de teclado diferente, teste primeiro os três EANs numé
 
 ## Códigos de barras para teste
 
-A folha A4 pronta para impressão está versionada em [`output/pdf/codigos_barras_teste.pdf`](output/pdf/codigos_barras_teste.pdf). Imprima em tamanho real (100%), sem ajustar à página. Há também uma prévia PNG na mesma pasta.
+A folha A4 do catálogo completo está em [`output/pdf/codigos_barras_catalogo_completo.pdf`](output/pdf/codigos_barras_catalogo_completo.pdf). Ela reúne os 34 GTINs confirmados, 4 códigos internos e 3 comandos em uma única página. Imprima em tamanho real (100%), sem ajustar à página.
 
-Para recriar os arquivos após alterar produtos ou comandos, execute `tools/generate_test_barcodes.py` com Python e ReportLab instalados.
+A folha reduzida de testes continua disponível em [`output/pdf/codigos_barras_teste.pdf`](output/pdf/codigos_barras_teste.pdf).
+
+Para recriar os arquivos após alterar produtos ou comandos, execute `tools/export_android_catalog.py`, `tools/generate_catalog_barcodes.py` e `tools/generate_test_barcodes.py` com Python e ReportLab instalados.
+
+## Catálogo de preferências
+
+O CSV fornecido e o fluxo seguro de enriquecimento por Cosmos/Cnova estão documentados em [`data/README.md`](data/README.md). GTINs e preços só entram no SQLite depois da confirmação dos candidatos; tokens e respostas brutas das APIs não são versionados.
 
 ## Evolução prevista
 
