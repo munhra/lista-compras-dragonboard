@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -21,17 +20,16 @@ public final class MainActivity extends Activity {
     private CartAdapter adapter;
     private TextView status;
     private TextView total;
+    private ListView cartList;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_main);
-        enterImmersiveMode();
         db = new ShoppingDb(this);
         adapter = new CartAdapter(this);
         status = (TextView) findViewById(R.id.scanStatus);
         total = (TextView) findViewById(R.id.totalView);
-        ListView cartList = (ListView) findViewById(R.id.cartList);
+        cartList = (ListView) findViewById(R.id.cartList);
         cartList.setAdapter(adapter);
         cartList.setEmptyView(findViewById(R.id.emptyView));
         findViewById(R.id.clearButton).setOnClickListener(new View.OnClickListener() {
@@ -73,11 +71,23 @@ public final class MainActivity extends Activity {
         if ("CMD:FINISH".equalsIgnoreCase(barcode) || "900000000003".equals(barcode)) {
             refresh("Compra finalizada (dados mantidos localmente)"); return;
         }
+        if ("CMD:UP".equalsIgnoreCase(barcode) || "900000000004".equals(barcode)) {
+            scrollCart(-1); return;
+        }
+        if ("CMD:DOWN".equalsIgnoreCase(barcode) || "900000000005".equals(barcode)) {
+            scrollCart(1); return;
+        }
         if (db.addOrIncrement(barcode)) refresh("Adicionado: " + barcode);
         else {
             refresh("Código não cadastrado: " + barcode);
             Toast.makeText(this, "Produto não encontrado", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void scrollCart(int direction) {
+        int distance = Math.max(1, cartList.getHeight() * 3 / 4);
+        cartList.smoothScrollBy(direction * distance, 250);
+        status.setText(direction < 0 ? "Lista: página acima" : "Lista: página abaixo");
     }
 
     private void refresh(String message) {
@@ -88,18 +98,6 @@ public final class MainActivity extends Activity {
         for (CartItem item : items) { count += item.quantity; cents += item.priceCents * item.quantity; }
         total.setText(String.format(Locale.getDefault(), getString(R.string.total_format), count, cents / 100.0));
         status.setText(message);
-    }
-
-    private void enterImmersiveMode() {
-        getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
-                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
-                        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
-    }
-
-    @Override public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) enterImmersiveMode();
     }
 
     @Override protected void onDestroy() {

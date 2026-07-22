@@ -11,6 +11,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -19,7 +21,7 @@ import java.util.List;
 
 final class ShoppingDb extends SQLiteOpenHelper {
     private static final String DB_NAME = "shopping.db";
-    private static final int DB_VERSION = 3;
+    private static final int DB_VERSION = 5;
     private final Context appContext;
 
     ShoppingDb(Context context) {
@@ -28,7 +30,9 @@ final class ShoppingDb extends SQLiteOpenHelper {
     }
 
     @Override public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE products (barcode TEXT PRIMARY KEY, name TEXT NOT NULL, price_cents INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE products (barcode TEXT PRIMARY KEY, name TEXT NOT NULL, " +
+                "price_cents INTEGER NOT NULL, image_path TEXT, image_source TEXT, " +
+                "image_source_url TEXT, image_updated_at TEXT)");
         db.execSQL("CREATE TABLE cart (barcode TEXT PRIMARY KEY, quantity INTEGER NOT NULL DEFAULT 1, " +
                 "FOREIGN KEY(barcode) REFERENCES products(barcode))");
         seedCatalog(db);
@@ -50,6 +54,51 @@ final class ShoppingDb extends SQLiteOpenHelper {
         db.insertWithOnConflict("products", null, values, SQLiteDatabase.CONFLICT_IGNORE);
     }
 
+    private void upsertProduct(SQLiteDatabase db, String barcode, String name, long cents,
+                               String imagePath, String imageSource, String imageSourceUrl,
+                               String imageUpdatedAt) {
+        ContentValues values = new ContentValues();
+        values.put("name", name);
+        values.put("price_cents", cents);
+        values.put("image_path", imagePath);
+        values.put("image_source", imageSource);
+        values.put("image_source_url", imageSourceUrl);
+        values.put("image_updated_at", imageUpdatedAt);
+        if (db.update("products", values, "barcode = ?", new String[]{barcode}) == 0) {
+            values.put("barcode", barcode);
+            db.insertOrThrow("products", null, values);
+        }
+    }
+
+    private String copyProductImage(String assetPath) throws IOException {
+        if (assetPath == null || assetPath.length() == 0) return null;
+        if (!assetPath.startsWith("product_images/") || assetPath.contains("..")) {
+            throw new IOException("Caminho de imagem inválido");
+        }
+        File directory = new File(appContext.getFilesDir(), "product_images");
+        if (!directory.exists() && !directory.mkdirs()) {
+            throw new IOException("Não foi possível criar o diretório de imagens");
+        }
+        File destination = new File(appContext.getFilesDir(), assetPath);
+        InputStream input = null;
+        FileOutputStream output = null;
+        try {
+            input = appContext.getAssets().open(assetPath);
+            output = new FileOutputStream(destination, false);
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+            return assetPath;
+        } finally {
+            if (output != null) try { output.close(); } catch (IOException ignored) { }
+            if (input != null) try { input.close(); } catch (IOException ignored) { }
+        }
+    }
+
+    private String nullableString(JSONObject object, String name) {
+        return object.isNull(name) ? null : object.optString(name, null);
+    }
+
     private void insertInternalProducts(SQLiteDatabase db) {
         insertProductIfMissing(db, "INT:ALCATRA", "Alcatra Maturatta Friboi", 0);
         insertProductIfMissing(db, "INT:ALFACE", "Alface - 1 pé", 0);
@@ -69,8 +118,12 @@ final class ShoppingDb extends SQLiteOpenHelper {
             JSONArray products = new JSONArray(json.toString());
             for (int index = 0; index < products.length(); index++) {
                 JSONObject product = products.getJSONObject(index);
-                insertProductIfMissing(db, product.getString("barcode"),
-                        product.getString("name"), product.optLong("price_cents", 0));
+                String imagePath = copyProductImage(nullableString(product, "image_path"));
+                upsertProduct(db, product.getString("barcode"),
+                        product.getString("name"), product.optLong("price_cents", 0),
+                        imagePath, nullableString(product, "image_source"),
+                        nullableString(product, "image_source_url"),
+                        nullableString(product, "image_updated_at"));
             }
         } catch (IOException error) {
             throw new IllegalStateException("Não foi possível ler o catálogo local", error);
@@ -94,12 +147,18 @@ final class ShoppingDb extends SQLiteOpenHelper {
             insertInternalProducts(db);
         }
         if (oldVersion < 3) {
-            seedCatalog(db);
             String[] testCodes = {"7891000100103", "7894900011517"};
             for (String code : testCodes) {
                 db.delete("cart", "barcode = ?", new String[]{code});
                 db.delete("products", "barcode = ?", new String[]{code});
             }
+        }
+        if (oldVersion < 5) {
+            db.execSQL("ALTER TABLE products ADD COLUMN image_path TEXT");
+            db.execSQL("ALTER TABLE products ADD COLUMN image_source TEXT");
+            db.execSQL("ALTER TABLE products ADD COLUMN image_source_url TEXT");
+            db.execSQL("ALTER TABLE products ADD COLUMN image_updated_at TEXT");
+            seedCatalog(db);
         }
     }
 
@@ -145,12 +204,12 @@ final class ShoppingDb extends SQLiteOpenHelper {
     List<CartItem> getCart() {
         List<CartItem> items = new ArrayList<CartItem>();
         Cursor cursor = getReadableDatabase().rawQuery(
-                "SELECT p.barcode, p.name, c.quantity, p.price_cents FROM cart c " +
+                "SELECT p.barcode, p.name, c.quantity, p.price_cents, p.image_path FROM cart c " +
                         "JOIN products p ON p.barcode = c.barcode ORDER BY c.rowid DESC", null);
         try {
             while (cursor.moveToNext()) {
                 items.add(new CartItem(cursor.getString(0), cursor.getString(1),
-                        cursor.getInt(2), cursor.getLong(3)));
+                        cursor.getInt(2), cursor.getLong(3), cursor.getString(4)));
             }
         } finally {
             cursor.close();

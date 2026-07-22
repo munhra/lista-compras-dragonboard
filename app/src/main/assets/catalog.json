@@ -3,228 +3,380 @@
     "rank": 1,
     "barcode": "7898215151692",
     "name": "Leite UHT semidesnatado - Piracanjuba - 1 litro",
-    "price_cents": 0
+    "price_cents": 618,
+    "image_path": "product_images/7898215151692.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://gigavc.vteximg.com.br/arquivos/ids/168448/694488cbacc6f65554b05efb.png?v=639016960061870000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 2,
     "barcode": "7891193010074",
     "name": "Pão de forma - Seven Boys - Pacote 450 g",
-    "price_cents": 0
+    "price_cents": 809,
+    "image_path": "product_images/7891193010074.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://paulistaoatacadista.vteximg.com.br/arquivos/ids/296526/PAOFORMASEVENBOYS450G.jpg?v=638080531978600000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 3,
     "barcode": "7894900702071",
     "name": "Coca-Cola Zero - Coca-Cola - Garrafa PET 1,5 litro",
-    "price_cents": 0
+    "price_cents": 0,
+    "image_path": "product_images/7894900702071.jpg",
+    "image_source": "COSMOS",
+    "image_source_url": "https://cdn-cosmos.bluesoft.com.br/products/7894900702071",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 4,
     "barcode": "7896005801826",
     "name": "Café torrado e moído extraforte a vácuo - 3 Corações - Pacote 500 g",
-    "price_cents": 0
+    "price_cents": 2989,
+    "image_path": "product_images/7896005801826.jpg",
+    "image_source": "CNOVA_LOJA",
+    "image_source_url": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/intellibrand_000000000000968832-UN_1.jpg",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 5,
     "barcode": "INT:ALFACE",
     "name": "Alface - 1 pé",
-    "price_cents": 0
+    "price_cents": 0,
+    "image_path": null,
+    "image_source": null,
+    "image_source_url": null,
+    "image_updated_at": null
   },
   {
     "rank": 6,
     "barcode": "7896304000012",
     "name": "Maçã Turma da Mônica - Turma da Mônica - Pacote 1 kg",
-    "price_cents": 0
+    "price_cents": 1672,
+    "image_path": "product_images/7896304000012.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://s3.amazonaws.com/produtos.vipcommerce.com.br/250x250/2f1ef493-bbe1-4708-8bb8-98810517e26a.jpg",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 7,
     "barcode": "7896982100202",
     "name": "Ovos jumbo brancos - Mantiqueira - Caixa 10 unidades",
-    "price_cents": 0
+    "price_cents": 1069,
+    "image_path": "product_images/7896982100202.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://bretas.vteximg.com.br/arquivos/ids/187309/6571c1dd558925a4e8898c8f.jpg?v=638375508165870000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 8,
     "barcode": "5601216120152",
     "name": "Azeite de oliva extravirgem Clássicos - Andorinha - Vidro 500 ml",
-    "price_cents": 0
+    "price_cents": 3624,
+    "image_path": "product_images/5601216120152.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://paulistaoatacadista.vteximg.com.br/arquivos/ids/412364/AZEITEPORTUGUESANDORINHA500MLEXTRAV.jpg?v=638894736291600000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 9,
     "barcode": "7896098902424",
     "name": "Amaciante de roupas Essência de Carinho - Ypê - Garrafa 2 litros",
-    "price_cents": 0
+    "price_cents": 1097,
+    "image_path": "product_images/7896098902424.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://bretas.vteximg.com.br/arquivos/ids/196539/6571c9cd558925a4e889b091.jpg?v=638375528483800000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 10,
     "barcode": "3228020355741",
     "name": "Manteiga extra com sal Gastronomique - Président - 200 g",
-    "price_cents": 0
+    "price_cents": 1499,
+    "image_path": "product_images/3228020355741.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://paulistaoatacadista.vteximg.com.br/arquivos/ids/307923/figura1frente.jpg?v=638081073522100000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 11,
     "barcode": "7891035285042",
     "name": "Limpador multiuso tradicional - Veja - Garrafa 500 ml",
-    "price_cents": 0
+    "price_cents": 0,
+    "image_path": null,
+    "image_source": null,
+    "image_source_url": null,
+    "image_updated_at": null
   },
   {
     "rank": 12,
     "barcode": "7896083800155",
     "name": "Água sanitária Super Cândida - Super Cândida - Frasco 2 litros",
-    "price_cents": 0
+    "price_cents": 799,
+    "image_path": "product_images/7896083800155.jpg",
+    "image_source": "CNOVA_LOJA",
+    "image_source_url": "https://gigavc.vteximg.com.br/arquivos/ids/167292/68fe7746865855f3d87725e0.jpg?v=638971039697970000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 13,
     "barcode": "7891528030142",
     "name": "Creme dental Dentes Brancos - Sorriso - Caixa 90 g",
-    "price_cents": 0
+    "price_cents": 519,
+    "image_path": "product_images/7891528030142.jpg",
+    "image_source": "CNOVA_LOJA",
+    "image_source_url": "https://s3.amazonaws.com/produtos.vipcommerce.com.br/250x250/929ee382-324c-4d62-b330-5b3785eab409.jpg",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 14,
     "barcode": "INT:ALCATRA",
     "name": "Alcatra Maturatta - Friboi - Produto vendido por peso",
-    "price_cents": 0
+    "price_cents": 0,
+    "image_path": null,
+    "image_source": null,
+    "image_source_url": null,
+    "image_updated_at": null
   },
   {
     "rank": 15,
     "barcode": "7896090100101",
     "name": "Lã de aço - Assolan - Pacote 45 g, 8 unidades",
-    "price_cents": 0
+    "price_cents": 229,
+    "image_path": "product_images/7896090100101.jpg",
+    "image_source": "CNOVA_LOJA",
+    "image_source_url": "https://s3.amazonaws.com/produtos.vipcommerce.com.br/250x250/698ce2fa-65c3-4559-b10c-3bb65394f591.jpg",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 16,
     "barcode": "7891172432026",
     "name": "Papel higiênico folha dupla neutro Toque da Seda 30 m - Neve - Pacote leve 16, pague 15 unidades",
-    "price_cents": 0
+    "price_cents": 3775,
+    "image_path": "product_images/7891172432026.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://bretas.vteximg.com.br/arquivos/ids/218772/6675b7ef48a079339b1d4621.jpg?v=638545876349270000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 17,
     "barcode": "7891021002127",
     "name": "Filtro de papel 103 - Brigitta - Caixa 30 unidades",
-    "price_cents": 0
+    "price_cents": 499,
+    "image_path": "product_images/7891021002127.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://bretas.vteximg.com.br/arquivos/ids/216450/65eb0b4d1e0209b9852a6a8e.jpg?v=638454994722030000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 18,
     "barcode": "7891035990601",
     "name": "Limpador perfumado Frescor Veja Aroma Sense - Veja - Frasco 2 litros",
-    "price_cents": 0
+    "price_cents": 2898,
+    "image_path": "product_images/7891035990601.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://covabra.vteximg.com.br/arquivos/ids/553808/77799.jpg?v=638925470913700000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 19,
     "barcode": "INT:CEBOLA",
     "name": "Cebola - Produto vendido por peso",
-    "price_cents": 0
+    "price_cents": 0,
+    "image_path": null,
+    "image_source": null,
+    "image_source_url": null,
+    "image_updated_at": null
   },
   {
     "rank": 20,
     "barcode": "7891150086555",
     "name": "Lava-roupas em pó Limpeza Total - Brilhante - Caixa 1,6 kg",
-    "price_cents": 0
+    "price_cents": 2199,
+    "image_path": "product_images/7891150086555.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://paulistaoatacadista.vteximg.com.br/arquivos/ids/418086/LavaRoupasPoBrilhante16kgcaixa1.jpg?v=638920712744630000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 21,
     "barcode": "7893500020158",
     "name": "Arroz 100% Grãos Nobres tipo 1, longo fino - Tio João - Pacote 5 kg",
-    "price_cents": 0
+    "price_cents": 3198,
+    "image_path": "product_images/7893500020158.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://paulistaoatacadista.vteximg.com.br/arquivos/ids/307182/figura1frente.jpg?v=638081027318570000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 22,
     "barcode": "7791293014838",
     "name": "Antitranspirante aerossol sem perfume - Dove Men+Care - Spray 150 ml",
-    "price_cents": 0
+    "price_cents": 2099,
+    "image_path": "product_images/7791293014838.jpg",
+    "image_source": "CNOVA_LOJA",
+    "image_source_url": "https://s3.amazonaws.com/produtos.vipcommerce.com.br/250x250/d5d24150-c0b4-11e7-a6aa-063e6e4e9f3a.jpg",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 23,
     "barcode": "7896200115025",
     "name": "Feijão rajado tipo 1 - Broto Legal - Pacote 500 g",
-    "price_cents": 0
+    "price_cents": 659,
+    "image_path": "product_images/7896200115025.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://paulistaoatacadista.vteximg.com.br/arquivos/ids/304662/FeijaoRajadoBrotoLegal500g.jpg?v=638080873484170000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 24,
     "barcode": "7900001009640",
     "name": "Detergente líquido - Ypê - Frasco 500 ml",
-    "price_cents": 0
+    "price_cents": 0,
+    "image_path": null,
+    "image_source": null,
+    "image_source_url": null,
+    "image_updated_at": null
   },
   {
     "rank": 25,
     "barcode": "INT:ALHO",
     "name": "Alho - Produto vendido por peso",
-    "price_cents": 0
+    "price_cents": 0,
+    "image_path": null,
+    "image_source": null,
+    "image_source_url": null,
+    "image_updated_at": null
   },
   {
     "rank": 26,
     "barcode": "7891022867831",
     "name": "Esponja multiuso - Bombril - Pacote 4 unidades",
-    "price_cents": 0
+    "price_cents": 634,
+    "image_path": "product_images/7891022867831.jpg",
+    "image_source": "CNOVA_LOJA",
+    "image_source_url": "https://s3.amazonaws.com/produtos.vipcommerce.com.br/250x250/dc2ad4c3-61d5-4668-bbca-378e4c6c1979.jpg",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 27,
     "barcode": "7896035210001",
     "name": "Sal refinado iodado - Cisne - Pacote 1 kg",
-    "price_cents": 0
+    "price_cents": 455,
+    "image_path": "product_images/7896035210001.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://bretas.vteximg.com.br/arquivos/ids/184859/6571bfdd558925a4e88982c4.jpg?v=638375503056200000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 28,
     "barcode": "7898951850064",
     "name": "Macarrão com ovos espaguete nº 8 - Barilla - Pacote 500 g",
-    "price_cents": 0
+    "price_cents": 599,
+    "image_path": "product_images/7898951850064.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://paulistaoatacadista.vteximg.com.br/arquivos/ids/301720/MacarraoOvosBarilla500gEspagueteN8.jpg?v=638080717414570000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 29,
     "barcode": "7891150059849",
     "name": "Sabonete em barra Botanicals Buquê de Jasmim - Lux - Unidade 85 g",
-    "price_cents": 0
+    "price_cents": 319,
+    "image_path": "product_images/7891150059849.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://amigao.vteximg.com.br/arquivos/ids/172263/Sabonete Lux.webp?v=638912340785770000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 30,
     "barcode": "7896085087240",
     "name": "Biscoito Água e Sal - Adria - Pacote 170 g",
-    "price_cents": 0
+    "price_cents": 412,
+    "image_path": "product_images/7896085087240.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://paulistaoatacadista.vteximg.com.br/arquivos/ids/379431/BiscoitoSalgadoAdriaAguaSal170g1.jpg?v=638495863288070000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 31,
     "barcode": "7898228068949",
     "name": "Filé de peito de frango IQF congelado - Pioneiro - Pacote 1 kg",
-    "price_cents": 0
+    "price_cents": 2469,
+    "image_path": "product_images/7898228068949.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://prezunic.vteximg.com.br/arquivos/ids/183987/65678d521ef3739680762262.jpg?v=638368820058900000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 32,
     "barcode": "7896075301080",
     "name": "Papel toalha folha dupla - Yuri - Pacote com 2 rolos, 100 folhas",
-    "price_cents": 0
+    "price_cents": 449,
+    "image_path": "product_images/7896075301080.jpg",
+    "image_source": "CNOVA_LOJA",
+    "image_source_url": "https://s3.amazonaws.com/produtos.vipcommerce.com.br/250x250/af01e57c-e3da-4eee-98d4-fdb8898fe38b.jpg",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 33,
     "barcode": "7898910095376",
     "name": "Álcool líquido com fragrância de eucalipto - Tupi - Frasco 1 litro",
-    "price_cents": 0
+    "price_cents": 1094,
+    "image_path": "product_images/7898910095376.jpg",
+    "image_source": "CNOVA_LOJA",
+    "image_source_url": "https://edge.osuper.com.br/IlCAdki9zwrjNp_OzTHxYnvQgVM=/fit-in/453x453/filters:fill(FFFFFF):background_color(white)/https://osuper-product-vault.s3.sa-east-1.amazonaws.com/934f78e66b9c78d0e2841e8059dc18ec5a31fc03/48271-8c69d9ca.jpg",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 34,
     "barcode": "7896048258038",
     "name": "Vinagre de vinho branco Clássico - Castelo - Frasco 750 ml",
-    "price_cents": 0
+    "price_cents": 1217,
+    "image_path": "product_images/7896048258038.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://bretas.vteximg.com.br/arquivos/ids/185202/6571c01a558925a4e8898411.jpg?v=638375503669400000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 35,
     "barcode": "7896098902639",
     "name": "Detergente em pó para máquina de lavar louças com ação secante - Ypê - Pote 450 g",
-    "price_cents": 0
+    "price_cents": 2899,
+    "image_path": "product_images/7896098902639.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://paulistaoatacadista.vteximg.com.br/arquivos/ids/419712/DetergenteemPoparaMaquinaYpe4501.jpg?v=638948297146200000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 36,
     "barcode": "7896045506873",
     "name": "Cerveja lager puro malte - Heineken - Lata Sleek 350 ml",
-    "price_cents": 0
+    "price_cents": 591,
+    "image_path": "product_images/7896045506873.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://mambodelivery.vteximg.com.br/arquivos/ids/241248/135223.jpg?v=639007891883500000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 37,
     "barcode": "7891910000197",
     "name": "Açúcar refinado especial - União - Pacote 1 kg",
-    "price_cents": 0
+    "price_cents": 499,
+    "image_path": "product_images/7891910000197.jpg",
+    "image_source": "CNOVA_LOJA",
+    "image_source_url": "https://domolivio.vteximg.com.br/arquivos/ids/526494/Acucar-Refinado-Uniao-1kg.jpg?v=638682475818370000",
+    "image_updated_at": "2026-07-22"
   },
   {
     "rank": 38,
     "barcode": "7891000243725",
     "name": "Café em cápsula Espresso Intenso - Nescafé Dolce Gusto - Caixa 80 g, 10 cápsulas",
-    "price_cents": 0
+    "price_cents": 2394,
+    "image_path": "product_images/7891000243725.jpg",
+    "image_source": "CNOVA",
+    "image_source_url": "https://samsclub.vteximg.com.br/arquivos/ids/207026/7891000243725_1.jpg?v=638700351882200000",
+    "image_updated_at": "2026-07-22"
   }
 ]

@@ -1,0 +1,308 @@
+[
+  {
+    "rank": 1,
+    "categoria": "Leite",
+    "gtin": "7898215151692",
+    "price_cents": 618,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 3,
+    "atualizado_em": "2026-07-17"
+  },
+  {
+    "rank": 2,
+    "categoria": "Pão",
+    "gtin": "7891193010074",
+    "price_cents": 809,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 160,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 3,
+    "categoria": "Refrigerante",
+    "gtin": "7894900702071",
+    "price_cents": 0,
+    "criterio": "sem_resultado_cnova",
+    "lojas": 0,
+    "atualizado_em": null
+  },
+  {
+    "rank": 4,
+    "categoria": "Café",
+    "gtin": "7896005801826",
+    "price_cents": 2989,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 37,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 6,
+    "categoria": "Frutas",
+    "gtin": "7896304000012",
+    "price_cents": 1672,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 82,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 7,
+    "categoria": "Ovo",
+    "gtin": "7896982100202",
+    "price_cents": 1069,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 41,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 8,
+    "categoria": "Azeite",
+    "gtin": "5601216120152",
+    "price_cents": 3624,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 188,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 9,
+    "categoria": "Amaciante",
+    "gtin": "7896098902424",
+    "price_cents": 1097,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 102,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 10,
+    "categoria": "Manteiga",
+    "gtin": "3228020355741",
+    "price_cents": 1499,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 145,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 11,
+    "categoria": "Limpador multiuso",
+    "gtin": "7891035285042",
+    "price_cents": 0,
+    "criterio": "sem_resultado_cnova",
+    "lojas": 0,
+    "atualizado_em": null
+  },
+  {
+    "rank": 12,
+    "categoria": "Água sanitária",
+    "gtin": "7896083800155",
+    "price_cents": 799,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 38,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 13,
+    "categoria": "Pasta de dente",
+    "gtin": "7891528030142",
+    "price_cents": 519,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 150,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 15,
+    "categoria": "Palha de aço",
+    "gtin": "7896090100101",
+    "price_cents": 229,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 141,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 16,
+    "categoria": "Papel higiênico",
+    "gtin": "7891172432026",
+    "price_cents": 3775,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 87,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 17,
+    "categoria": "Filtro de café",
+    "gtin": "7891021002127",
+    "price_cents": 499,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 120,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 18,
+    "categoria": "Desinfetante",
+    "gtin": "7891035990601",
+    "price_cents": 2898,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 3,
+    "atualizado_em": "2026-07-19"
+  },
+  {
+    "rank": 20,
+    "categoria": "Sabão em pó",
+    "gtin": "7891150086555",
+    "price_cents": 2199,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 125,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 21,
+    "categoria": "Arroz",
+    "gtin": "7893500020158",
+    "price_cents": 3198,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 110,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 22,
+    "categoria": "Desodorante",
+    "gtin": "7791293014838",
+    "price_cents": 2099,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 130,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 23,
+    "categoria": "Feijão",
+    "gtin": "7896200115025",
+    "price_cents": 659,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 19,
+    "atualizado_em": "2026-07-20"
+  },
+  {
+    "rank": 24,
+    "categoria": "Detergente",
+    "gtin": "7900001009640",
+    "price_cents": 0,
+    "criterio": "sem_resultado_cnova",
+    "lojas": 0,
+    "atualizado_em": null
+  },
+  {
+    "rank": 26,
+    "categoria": "Bucha de louça",
+    "gtin": "7891022867831",
+    "price_cents": 634,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 4,
+    "atualizado_em": "2026-07-20"
+  },
+  {
+    "rank": 27,
+    "categoria": "Sal",
+    "gtin": "7896035210001",
+    "price_cents": 455,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 145,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 28,
+    "categoria": "Macarrão",
+    "gtin": "7898951850064",
+    "price_cents": 599,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 137,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 29,
+    "categoria": "Sabonete",
+    "gtin": "7891150059849",
+    "price_cents": 319,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 197,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 30,
+    "categoria": "Bolacha",
+    "gtin": "7896085087240",
+    "price_cents": 412,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 38,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 31,
+    "categoria": "Frango",
+    "gtin": "7898228068949",
+    "price_cents": 2469,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 3,
+    "atualizado_em": "2026-07-17"
+  },
+  {
+    "rank": 32,
+    "categoria": "Papel toalha",
+    "gtin": "7896075301080",
+    "price_cents": 449,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 38,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 33,
+    "categoria": "Álcool",
+    "gtin": "7898910095376",
+    "price_cents": 1094,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 16,
+    "atualizado_em": "2026-07-20"
+  },
+  {
+    "rank": 34,
+    "categoria": "Vinagre",
+    "gtin": "7896048258038",
+    "price_cents": 1217,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 101,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 35,
+    "categoria": "Sabão para máquina",
+    "gtin": "7896098902639",
+    "price_cents": 2899,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 103,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 36,
+    "categoria": "Cerveja",
+    "gtin": "7896045506873",
+    "price_cents": 591,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 140,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 37,
+    "categoria": "Açúcar",
+    "gtin": "7891910000197",
+    "price_cents": 499,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 194,
+    "atualizado_em": "2026-07-21"
+  },
+  {
+    "rank": 38,
+    "categoria": "Café em cápsula",
+    "gtin": "7891000243725",
+    "price_cents": 2394,
+    "criterio": "mediana_nacional_cnova",
+    "lojas": 154,
+    "atualizado_em": "2026-07-21"
+  }
+]

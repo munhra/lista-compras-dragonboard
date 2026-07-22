@@ -16,6 +16,8 @@ ITEMS = [
     ("COMANDO", "Limpar carrinho", "900000000001"),
     ("COMANDO", "Desfazer ultimo item", "900000000002"),
     ("COMANDO", "Finalizar compra", "900000000003"),
+    ("COMANDO", "Pagina acima", "900000000004"),
+    ("COMANDO", "Pagina abaixo", "900000000005"),
     ("INTERNO", "Alcatra Maturatta Friboi", "INT:ALCATRA"),
     ("INTERNO", "Alface - 1 pe", "INT:ALFACE"),
     ("INTERNO", "Cebola", "INT:CEBOLA"),

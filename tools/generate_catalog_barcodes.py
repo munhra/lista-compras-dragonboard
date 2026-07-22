@@ -20,6 +20,8 @@ COMMANDS = [
     ("Limpar carrinho", "900000000001"),
     ("Desfazer ultimo item", "900000000002"),
     ("Finalizar compra", "900000000003"),
+    ("Pagina acima", "900000000004"),
+    ("Pagina abaixo", "900000000005"),
 ]
 
 
@@ -102,7 +104,7 @@ def main():
     pdf.drawString(18, page_h - 22, "Lista de Compras - Catalogo completo")
     pdf.setFillColor(HexColor("#526052"))
     pdf.setFont("Helvetica", 7)
-    pdf.drawRightString(page_w - 18, page_h - 20, "41 codigos - Code 128 - imprimir em 100%")
+    pdf.drawRightString(page_w - 18, page_h - 20, "{} codigos - Code 128 - imprimir em 100%".format(len(items)))
 
     left, right, bottom, top = 18, 18, 18, page_h - 32
     gap_x, gap_y = 3, 3

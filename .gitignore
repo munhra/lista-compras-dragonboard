@@ -4,6 +4,8 @@ local.properties
 **/build/
 *.iml
 tmp/
+__pycache__/
+*.py[cod]
 .env
 data/cache/
 data/catalog/cosmos_responses/

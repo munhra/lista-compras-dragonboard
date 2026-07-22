@@ -7,6 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APPROVED = ROOT / "data" / "catalog" / "catalog_approved.json"
 INTERNAL = ROOT / "data" / "catalog" / "catalog_internal.json"
+PRICES = ROOT / "data" / "catalog" / "catalog_prices.json"
+IMAGES = ROOT / "data" / "catalog" / "catalog_images.json"
 OUTPUT = ROOT / "app" / "src" / "main" / "assets" / "catalog.json"
 
 
@@ -18,13 +20,30 @@ def display_name(item):
 def main():
     approved = json.loads(APPROVED.read_text(encoding="utf-8"))
     internal = json.loads(INTERNAL.read_text(encoding="utf-8"))
+    price_by_gtin = {}
+    if PRICES.exists():
+        price_by_gtin = {
+            str(item["gtin"]): int(item["price_cents"])
+            for item in json.loads(PRICES.read_text(encoding="utf-8"))
+        }
+    image_by_gtin = {}
+    if IMAGES.exists():
+        image_by_gtin = {
+            str(item["gtin"]): item
+            for item in json.loads(IMAGES.read_text(encoding="utf-8"))
+        }
     products = [
-        {
+        dict({
             "rank": int(item["rank"]),
             "barcode": str(item["gtin"]),
             "name": display_name(item),
-            "price_cents": 0,
-        }
+            "price_cents": price_by_gtin.get(str(item["gtin"]), 0),
+        }, **{
+            "image_path": image_by_gtin.get(str(item["gtin"]), {}).get("image_path"),
+            "image_source": image_by_gtin.get(str(item["gtin"]), {}).get("image_source"),
+            "image_source_url": image_by_gtin.get(str(item["gtin"]), {}).get("image_source_url"),
+            "image_updated_at": image_by_gtin.get(str(item["gtin"]), {}).get("image_updated_at"),
+        })
         for item in approved
     ]
     products.extend(
@@ -33,6 +52,10 @@ def main():
             "barcode": item["codigo_interno"],
             "name": display_name(item),
             "price_cents": 0,
+            "image_path": None,
+            "image_source": None,
+            "image_source_url": None,
+            "image_updated_at": None,
         }
         for item in internal
     )

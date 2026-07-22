@@ -111,14 +111,40 @@ def cnova():
     output = ROOT / "data" / "catalog" / "cnova_responses"
     output.mkdir(parents=True, exist_ok=True)
     headers = {"Accept": "application/json", "X-API-Key": api_key}
-    for index, item in enumerate(items, start=1):
+    max_queries = int(os.environ.get("CNOVA_MAX_QUERIES", "50"))
+    queried = 0
+    skipped = 0
+    unavailable = 0
+    for item in items:
         gtin = str(item["gtin"]).strip()
+        target = output / (gtin + ".json")
+        if target.exists():
+            print("Cnova cache", item["categoria"], "->", target.name)
+            skipped += 1
+            continue
+        if queried >= max_queries:
+            break
         url = "https://datamarket.cnovatech.com.br/api/v1/market/products/ean/" + urllib.parse.quote(gtin)
-        status, payload = request_json(url, headers)
-        target = output / ("{:02d}-{}.json".format(index, gtin))
+        try:
+            status, payload = request_json(url, headers)
+        except RuntimeError as error:
+            if str(error).startswith("HTTP 404 "):
+                print("Cnova sem produto", item["categoria"], gtin)
+                unavailable += 1
+                queried += 1
+                continue
+            if str(error).startswith("HTTP 429 "):
+                print("Cnova: cota atingida; consulta interrompida sem perder o cache.")
+                break
+            raise
         target.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print("Cnova", status, item["categoria"], "->", target.name)
+        queried += 1
         time.sleep(0.25)
+    remaining = len(items) - skipped - queried
+    print("Resumo Cnova: consultados={}, cache={}, sem_produto={}, pendentes={}".format(
+        queried, skipped, unavailable, remaining
+    ))
 
 
 def main():
