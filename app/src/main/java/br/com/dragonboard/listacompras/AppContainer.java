@@ -12,12 +12,15 @@ import br.com.dragonboard.listacompras.service.NfceImportService;
 import br.com.dragonboard.listacompras.service.PendingAssociationService;
 import br.com.dragonboard.listacompras.service.PurchaseHistoryService;
 import br.com.dragonboard.listacompras.service.ProductDetailsService;
+import br.com.dragonboard.listacompras.service.ProductImageService;
 import br.com.dragonboard.listacompras.service.ProductCatalogService;
 import br.com.dragonboard.listacompras.service.ShoppingListService;
 import br.com.dragonboard.listacompras.service.ShoppingItemService;
 import br.com.dragonboard.listacompras.nfce.NfceSpClient;
 import br.com.dragonboard.listacompras.nfce.NfceSpParser;
 import br.com.dragonboard.listacompras.nfce.QrImageDecoder;
+import br.com.dragonboard.listacompras.backup.BackupPreferences;
+import br.com.dragonboard.listacompras.backup.DatabaseBackupManager;
 
 public final class AppContainer {
     public final ShoppingDb database;
@@ -30,12 +33,15 @@ public final class AppContainer {
     public final ShoppingItemService shoppingItemService;
     public final DashboardService dashboardService;
     public final ProductDetailsService productDetailsService;
+    public final ProductImageService productImageService;
     public final ProductCatalogService productCatalogService;
     public final PendingAssociationService pendingAssociationService;
     public final PurchaseHistoryService purchaseHistoryService;
     public final NfceImportService nfceImportService;
     public final QrImageDecoder qrImageDecoder;
     public final ServerStatus serverStatus;
+    public final BackupPreferences backupPreferences;
+    public final DatabaseBackupManager databaseBackupManager;
 
     public AppContainer(Context context) {
         database = new ShoppingDb(context.getApplicationContext());
@@ -48,6 +54,7 @@ public final class AppContainer {
         shoppingItemService = new ShoppingItemService(shoppingItems);
         dashboardService = new DashboardService(shoppingLists);
         productDetailsService = new ProductDetailsService(products);
+        productImageService = new ProductImageService(context, products);
         productCatalogService = new ProductCatalogService(products);
         pendingAssociationService = new PendingAssociationService(
                 pendingAssociations, products);
@@ -56,5 +63,8 @@ public final class AppContainer {
                 products, purchases);
         qrImageDecoder = new QrImageDecoder();
         serverStatus = new ServerStatus();
+        backupPreferences = new BackupPreferences(context);
+        databaseBackupManager = new DatabaseBackupManager(
+                context, database, backupPreferences);
     }
 }

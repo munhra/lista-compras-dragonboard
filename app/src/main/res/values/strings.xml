@@ -9,4 +9,15 @@
     <string name="panel_waiting_network">Painel local: aguardando endereço de rede</string>
     <string name="panel_unavailable">Painel local indisponível — verifique a porta 8080</string>
     <string name="panel_address_format">Painel local: http://%1$s:%2$d</string>
+    <string name="backup">Backup</string>
+    <string name="restore">Restaurar</string>
+    <string name="backup_not_configured">Backup automático: pasta não configurada</string>
+    <string name="backup_configured_waiting">Backup automático diário configurado</string>
+    <string name="backup_running">Backup: criando cópia segura…</string>
+    <string name="backup_last_success">Último backup: %1$s · automático diário</string>
+    <string name="backup_last_error">Backup pendente: %1$s</string>
+    <string name="restore_running">Restauração: validando e recuperando banco…</string>
+    <string name="restore_confirm_title">Restaurar banco de dados?</string>
+    <string name="restore_confirm_message">O painel será interrompido temporariamente. O arquivo será validado e uma cópia de segurança do banco atual será criada antes da restauração.</string>
+    <string name="restore_success">Banco restaurado com sucesso</string>
 </resources>

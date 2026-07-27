@@ -11,11 +11,12 @@ public final class PurchaseDetails {
     public final Long totalCents;
     public final long discountCents;
     public final long createdAt;
+    public final Long archivedAt;
     public final List<PurchaseItemSnapshot> items;
 
     public PurchaseDetails(long id, String accessKey, String merchantCnpj,
                            String merchantName, Long issuedAt, Long totalCents,
-                           long discountCents, long createdAt,
+                           long discountCents, long createdAt, Long archivedAt,
                            List<PurchaseItemSnapshot> items) {
         this.id = id;
         this.accessKey = accessKey;
@@ -25,7 +26,12 @@ public final class PurchaseDetails {
         this.totalCents = totalCents;
         this.discountCents = discountCents;
         this.createdAt = createdAt;
+        this.archivedAt = archivedAt;
         this.items = items;
+    }
+
+    public boolean isArchived() {
+        return archivedAt != null;
     }
 
     public int unlinkedItemCount() {

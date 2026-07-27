@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164e2c">
+    <title>Configurações · Lista de Compras</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260727-7">
+    <script src="/assets/settings.js?v=20260727-1" defer></script>
+</head>
+<body>
+<main class="shell">
+    <header class="hero compact-hero">
+        <div>
+            <p class="eyebrow">DragonBoard · painel local</p>
+            <h1>Configurações</h1>
+        </div>
+        <div class="hero-actions">
+            <nav class="panel-nav" aria-label="Navegação principal">
+                <a href="/">Início</a>
+                <a href="/compras">Compras</a>
+                <a href="/produtos-comprados">Produtos comprados</a>
+                <a href="/produtos">Produtos</a>
+                <a class="settings-nav-link active" href="/configuracoes"
+                   aria-label="Configurações" title="Configurações" aria-current="page">
+                    <span aria-hidden="true">&#9881;</span>
+                </a>
+            </nav>
+            <div class="connection">
+                <span class="connection-dot"></span>
+                <span id="connectionText">Conectando…</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="settings-intro">
+        <div>
+            <p class="eyebrow dark">Proteção dos dados</p>
+            <h2>Backup seguro do SQLite</h2>
+            <p>
+                A pasta é autorizada pelo seletor do próprio Android. O aplicativo não guarda
+                senha, token do Google ou chave privada.
+            </p>
+        </div>
+        <span class="security-badge">Sem credenciais no APK</span>
+    </section>
+
+    <section class="settings-grid" aria-label="Estado do backup">
+        <article class="settings-card">
+            <span>Pasta de destino</span>
+            <strong id="folderStatus">Consultando…</strong>
+            <p id="folderDetail">Aguardando a DragonBoard.</p>
+        </article>
+        <article class="settings-card">
+            <span>Último backup</span>
+            <strong id="lastBackup">—</strong>
+            <p id="lastBackupFile">Nenhum arquivo informado.</p>
+        </article>
+        <article class="settings-card">
+            <span>Política automática</span>
+            <strong id="automaticStatus">—</strong>
+            <p id="retentionStatus">—</p>
+        </article>
+    </section>
+
+    <section class="settings-actions-panel">
+        <div>
+            <h2>Operações</h2>
+            <p>
+                A seleção da pasta e a confirmação da restauração aparecerão fisicamente na
+                tela conectada à DragonBoard.
+            </p>
+        </div>
+        <div class="settings-actions">
+            <button id="selectFolder" class="primary-action" type="button">
+                Escolher pasta na DragonBoard
+            </button>
+            <button id="backupNow" class="secondary-action" type="button">
+                Criar backup agora
+            </button>
+            <button id="selectRestore" class="danger-outline" type="button">
+                Restaurar um backup
+            </button>
+            <button id="forgetFolder" class="text-button" type="button">
+                Desconectar pasta
+            </button>
+        </div>
+        <div id="backupFeedback" class="import-status" role="status"
+             aria-live="polite" hidden></div>
+    </section>
+
+    <section class="settings-note">
+        <h3>Como escolher o destino</h3>
+        <ol>
+            <li>Clique em “Escolher pasta” e conclua a escolha na tela da placa.</li>
+            <li>Escolha uma pasta exclusiva no armazenamento local, USB ou em um provedor compatível.</li>
+            <li>O primeiro backup será criado imediatamente e os seguintes serão diários.</li>
+        </ol>
+        <p>
+            O provedor oficial do Google Drive não está disponível nesta DragonBoard com Android
+            5.1.1. Para enviar os backups automaticamente ao Drive com segurança, será necessária
+            uma ponte externa; não instale uma versão antiga e sem suporte do aplicativo.
+        </p>
+        <p>
+            São mantidas as 14 cópias mais recentes. A restauração nunca é automática e sempre
+            cria uma cópia de segurança local antes de substituir o banco.
+        </p>
+    </section>
+
+    <footer>
+        <span>Banco local · SQLite versão <span id="databaseVersion">—</span></span>
+        <span>Backup via provedor de documentos do Android</span>
+    </footer>
+</main>
+</body>
+</html>

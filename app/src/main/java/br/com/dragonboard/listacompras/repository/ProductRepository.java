@@ -9,6 +9,7 @@ import br.com.dragonboard.listacompras.MerchantCodeAssociation;
 import br.com.dragonboard.listacompras.Product;
 import br.com.dragonboard.listacompras.ProductCatalogItem;
 import br.com.dragonboard.listacompras.ProductDetails;
+import br.com.dragonboard.listacompras.ProductImageData;
 import br.com.dragonboard.listacompras.ProductPurchaseOccurrence;
 import br.com.dragonboard.listacompras.ShoppingDb;
 
@@ -64,7 +65,11 @@ public final class ProductRepository {
                         "(SELECT COUNT(*) FROM product_gtins g WHERE g.product_id = p.id), " +
                         "(SELECT COUNT(*) FROM merchant_product_codes c " +
                         "WHERE c.product_id = p.id), " +
-                        "(SELECT COUNT(*) FROM purchase_items i WHERE i.product_id = p.id), " +
+                        "(SELECT COUNT(*) FROM purchase_items i " +
+                        "JOIN purchases purchase_history " +
+                        "ON purchase_history.id = i.purchase_id " +
+                        "WHERE i.product_id = p.id " +
+                        "AND purchase_history.archived_at IS NULL), " +
                         "CASE WHEN p.brand IS NULL OR trim(p.brand) = '' OR " +
                         "p.category IS NULL OR trim(p.category) = '' THEN 1 ELSE 0 END " +
                         "FROM products p " + where +
@@ -274,6 +279,112 @@ public final class ProductRepository {
         }
     }
 
+    public void saveUploadedImage(long productId, String relativePath, String mimeType,
+                                  byte[] imageData, int width, int height,
+                                  long createdAt, String updatedAt) {
+        if (productId <= 0) throw new IllegalArgumentException("Produto inválido");
+        if (relativePath == null || mimeType == null || imageData == null ||
+                imageData.length == 0 || width <= 0 || height <= 0) {
+            throw new IllegalArgumentException("Imagem inválida");
+        }
+        SQLiteDatabase db = helper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Cursor product = db.rawQuery("SELECT 1 FROM products WHERE id = ?",
+                    new String[]{String.valueOf(productId)});
+            try {
+                if (!product.moveToFirst()) {
+                    throw new IllegalArgumentException("Produto não encontrado");
+                }
+            } finally {
+                product.close();
+            }
+
+            ContentValues image = new ContentValues();
+            image.put("product_id", productId);
+            image.put("mime_type", mimeType);
+            image.put("image_data", imageData);
+            image.put("width", width);
+            image.put("height", height);
+            image.put("created_at", createdAt);
+            db.insertWithOnConflict("product_images", null, image,
+                    SQLiteDatabase.CONFLICT_REPLACE);
+
+            ContentValues productImage = new ContentValues();
+            productImage.put("image_path", relativePath);
+            productImage.put("image_source", "Envio manual");
+            productImage.putNull("image_source_url");
+            productImage.put("image_updated_at", updatedAt);
+            productImage.put("updated_at", createdAt);
+            if (db.update("products", productImage, "id = ?",
+                    new String[]{String.valueOf(productId)}) != 1) {
+                throw new IllegalStateException("Produto não encontrado");
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public String clearImage(long productId) {
+        if (productId <= 0) throw new IllegalArgumentException("Produto inválido");
+        SQLiteDatabase db = helper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            String oldPath = findImagePath(productId);
+            db.delete("product_images", "product_id = ?",
+                    new String[]{String.valueOf(productId)});
+            ContentValues values = new ContentValues();
+            values.putNull("image_path");
+            values.putNull("image_source");
+            values.putNull("image_source_url");
+            values.putNull("image_updated_at");
+            values.put("updated_at", System.currentTimeMillis());
+            if (db.update("products", values, "id = ?",
+                    new String[]{String.valueOf(productId)}) != 1) {
+                throw new IllegalArgumentException("Produto não encontrado");
+            }
+            db.setTransactionSuccessful();
+            return oldPath;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public ProductImageData findStoredImage(long productId) {
+        if (productId <= 0) throw new IllegalArgumentException("Produto inválido");
+        Cursor cursor = helper.getReadableDatabase().rawQuery(
+                "SELECT i.product_id, p.image_path, i.mime_type, i.image_data, " +
+                        "i.width, i.height FROM product_images i " +
+                        "JOIN products p ON p.id = i.product_id WHERE i.product_id = ?",
+                new String[]{String.valueOf(productId)});
+        try {
+            return cursor.moveToFirst() ? readStoredImage(cursor) : null;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    public List<ProductImageData> listStoredImages() {
+        Cursor cursor = helper.getReadableDatabase().rawQuery(
+                "SELECT i.product_id, p.image_path, i.mime_type, i.image_data, " +
+                        "i.width, i.height FROM product_images i " +
+                        "JOIN products p ON p.id = i.product_id ORDER BY i.product_id", null);
+        try {
+            List<ProductImageData> images = new ArrayList<ProductImageData>();
+            while (cursor.moveToNext()) images.add(readStoredImage(cursor));
+            return images;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    private ProductImageData readStoredImage(Cursor cursor) {
+        return new ProductImageData(cursor.getLong(0), cursor.getString(1),
+                cursor.getString(2), cursor.getBlob(3), cursor.getInt(4),
+                cursor.getInt(5));
+    }
+
     private List<String> findCodes(SQLiteDatabase db, String table, String column,
                                    long productId) {
         Cursor cursor = db.rawQuery(
@@ -324,7 +435,7 @@ public final class ProductRepository {
                         "FROM purchase_items i " +
                         "JOIN purchases n ON n.id = i.purchase_id " +
                         "JOIN merchants m ON m.id = n.merchant_id " +
-                        "WHERE i.product_id = ? " +
+                        "WHERE i.product_id = ? AND n.archived_at IS NULL " +
                         "ORDER BY COALESCE(n.issued_at, n.created_at) DESC, i.id DESC",
                 new String[]{String.valueOf(productId)});
         try {
@@ -544,7 +655,8 @@ public final class ProductRepository {
                         "OR EXISTS (SELECT 1 FROM merchant_product_codes m " +
                         "WHERE m.product_id = p.id AND m.merchant_code LIKE ? ESCAPE '\\') " +
                         "OR EXISTS (SELECT 1 FROM purchase_items i " +
-                        "WHERE i.product_id = p.id AND " +
+                        "JOIN purchases purchase_search ON purchase_search.id = i.purchase_id " +
+                        "WHERE i.product_id = p.id AND purchase_search.archived_at IS NULL AND " +
                         "i.receipt_description LIKE ? ESCAPE '\\')) " +
                         availability +
                         "ORDER BY p.name COLLATE NOCASE LIMIT " + safeLimit,

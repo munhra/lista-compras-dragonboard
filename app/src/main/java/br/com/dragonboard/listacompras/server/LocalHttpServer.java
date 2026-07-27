@@ -1,7 +1,10 @@
 package br.com.dragonboard.listacompras.server;
 
 import android.content.Context;
+import android.content.Intent;
 
+import br.com.dragonboard.listacompras.MainActivity;
+import br.com.dragonboard.listacompras.ShoppingDb;
 import br.com.dragonboard.listacompras.CartItem;
 import br.com.dragonboard.listacompras.DashboardSummary;
 import br.com.dragonboard.listacompras.AssociationResult;
@@ -16,6 +19,7 @@ import br.com.dragonboard.listacompras.PurchaseItemSnapshot;
 import br.com.dragonboard.listacompras.PurchaseSummary;
 import br.com.dragonboard.listacompras.MerchantCodeAssociation;
 import br.com.dragonboard.listacompras.ProductDetails;
+import br.com.dragonboard.listacompras.ProductImageData;
 import br.com.dragonboard.listacompras.ProductPurchaseOccurrence;
 import br.com.dragonboard.listacompras.ShoppingItem;
 import br.com.dragonboard.listacompras.ShoppingItemCode;
@@ -23,10 +27,16 @@ import br.com.dragonboard.listacompras.nfce.NfceAccessKeyInfo;
 import br.com.dragonboard.listacompras.nfce.NfceImportResult;
 import br.com.dragonboard.listacompras.nfce.NfceSpQrCode;
 import br.com.dragonboard.listacompras.nfce.QrImageDecoder;
+import br.com.dragonboard.listacompras.backup.BackupFilePolicy;
+import br.com.dragonboard.listacompras.backup.BackupPreferences;
+import br.com.dragonboard.listacompras.backup.BackupResult;
+import br.com.dragonboard.listacompras.backup.BackupScheduler;
+import br.com.dragonboard.listacompras.backup.DatabaseBackupManager;
 import br.com.dragonboard.listacompras.service.DashboardService;
 import br.com.dragonboard.listacompras.service.NfceImportService;
 import br.com.dragonboard.listacompras.service.PendingAssociationService;
 import br.com.dragonboard.listacompras.service.ProductDetailsService;
+import br.com.dragonboard.listacompras.service.ProductImageService;
 import br.com.dragonboard.listacompras.service.ProductCatalogService;
 import br.com.dragonboard.listacompras.service.PurchaseHistoryService;
 import br.com.dragonboard.listacompras.service.ShoppingItemService;
@@ -41,6 +51,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.ByteArrayInputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -52,31 +63,40 @@ public final class LocalHttpServer extends NanoHTTPD {
     private final Context appContext;
     private final DashboardService dashboardService;
     private final ProductDetailsService productDetailsService;
+    private final ProductImageService productImageService;
     private final ProductCatalogService productCatalogService;
     private final ShoppingItemService shoppingItemService;
     private final PendingAssociationService pendingAssociationService;
     private final PurchaseHistoryService purchaseHistoryService;
     private final NfceImportService nfceImportService;
     private final QrImageDecoder qrImageDecoder;
+    private final BackupPreferences backupPreferences;
+    private final DatabaseBackupManager databaseBackupManager;
 
     public LocalHttpServer(Context context, DashboardService dashboardService,
                            ProductDetailsService productDetailsService,
+                           ProductImageService productImageService,
                            ProductCatalogService productCatalogService,
                            ShoppingItemService shoppingItemService,
                            PendingAssociationService pendingAssociationService,
                            PurchaseHistoryService purchaseHistoryService,
                            NfceImportService nfceImportService,
-                           QrImageDecoder qrImageDecoder) {
+                           QrImageDecoder qrImageDecoder,
+                           BackupPreferences backupPreferences,
+                           DatabaseBackupManager databaseBackupManager) {
         super(PORT);
         appContext = context.getApplicationContext();
         this.dashboardService = dashboardService;
         this.productDetailsService = productDetailsService;
+        this.productImageService = productImageService;
         this.productCatalogService = productCatalogService;
         this.shoppingItemService = shoppingItemService;
         this.pendingAssociationService = pendingAssociationService;
         this.purchaseHistoryService = purchaseHistoryService;
         this.nfceImportService = nfceImportService;
         this.qrImageDecoder = qrImageDecoder;
+        this.backupPreferences = backupPreferences;
+        this.databaseBackupManager = databaseBackupManager;
     }
 
     @Override public Response serve(IHTTPSession session) {
@@ -96,8 +116,42 @@ public final class LocalHttpServer extends NanoHTTPD {
                 if ("/api/v1/nfce/import".equals(uri)) {
                     return secure(importNfce(session));
                 }
+                if ("/api/v1/backup/select-folder".equals(uri)) {
+                    return secure(openNativeBackupAction(
+                            MainActivity.ACTION_SELECT_BACKUP_FOLDER));
+                }
+                if ("/api/v1/backup/run".equals(uri)) {
+                    return secure(runBackupNow());
+                }
+                if ("/api/v1/backup/select-restore".equals(uri)) {
+                    return secure(openNativeBackupAction(
+                            MainActivity.ACTION_SELECT_RESTORE_FILE));
+                }
+                if ("/api/v1/backup/forget-folder".equals(uri)) {
+                    return secure(forgetBackupFolder());
+                }
+                Long purchaseId = suffixedPathIdentifier(
+                        uri, "/api/v1/purchases/", "/archive");
+                if (purchaseId != null) {
+                    return secure(setPurchaseArchived(purchaseId, true));
+                }
+                purchaseId = suffixedPathIdentifier(
+                        uri, "/api/v1/purchases/", "/restore");
+                if (purchaseId != null) {
+                    return secure(setPurchaseArchived(purchaseId, false));
+                }
                 if ("/api/v1/products".equals(uri)) {
                     return secure(createProduct(session));
+                }
+                Long imageProductId = suffixedPathIdentifier(
+                        uri, "/api/v1/products/", "/image/upload");
+                if (imageProductId != null) {
+                    return secure(uploadProductImage(session, imageProductId));
+                }
+                imageProductId = suffixedPathIdentifier(
+                        uri, "/api/v1/products/", "/image/remove");
+                if (imageProductId != null) {
+                    return secure(removeProductImage(imageProductId));
                 }
                 Long gtinProductId = suffixedPathIdentifier(
                         uri, "/api/v1/products/", "/gtins/add");
@@ -131,6 +185,11 @@ public final class LocalHttpServer extends NanoHTTPD {
                         uri, "/api/v1/shopping-items/", "/products/remove");
                 if (shoppingItemId != null) {
                     return secure(removeShoppingItemProduct(session, shoppingItemId));
+                }
+                shoppingItemId = suffixedPathIdentifier(
+                        uri, "/api/v1/shopping-items/", "/products/primary");
+                if (shoppingItemId != null) {
+                    return secure(setPrimaryShoppingItemProduct(session, shoppingItemId));
                 }
                 shoppingItemId = suffixedPathIdentifier(
                         uri, "/api/v1/shopping-items/", "/pending-items/create-product");
@@ -187,6 +246,9 @@ public final class LocalHttpServer extends NanoHTTPD {
         if ("/produtos-reais".equals(uri)) {
             return asset("web/products.html", "text/html; charset=utf-8", false);
         }
+        if ("/configuracoes".equals(uri)) {
+            return asset("web/settings.html", "text/html; charset=utf-8", false);
+        }
         if ("/itens-planejados".equals(uri)) {
             return asset("web/shopping-items.html", "text/html; charset=utf-8", false);
         }
@@ -227,12 +289,17 @@ public final class LocalHttpServer extends NanoHTTPD {
             return asset("web/shopping-items.js",
                     "application/javascript; charset=utf-8", true);
         }
+        if ("/assets/settings.js".equals(uri)) {
+            return asset("web/settings.js",
+                    "application/javascript; charset=utf-8", true);
+        }
         if ("/health".equals(uri)) return health();
         if ("/api/v1/dashboard".equals(uri)) return dashboard();
         if ("/api/v1/purchases".equals(uri)) return purchases(session);
         if ("/api/v1/pending-items".equals(uri)) return pendingItems(session);
         if ("/api/v1/products".equals(uri)) return productCatalog(session);
         if ("/api/v1/shopping-items".equals(uri)) return shoppingItems();
+        if ("/api/v1/backup/status".equals(uri)) return backupStatus();
         if ("/api/v1/products/search".equals(uri)) return searchProducts(session);
         Long purchaseId = pathIdentifier(uri, "/api/v1/purchases/");
         if (purchaseId != null) return purchaseDetails(purchaseId);
@@ -242,6 +309,58 @@ public final class LocalHttpServer extends NanoHTTPD {
         Long productId = pathIdentifier(uri, "/api/v1/products/");
         if (productId != null) return productDetails(productId);
         return text(Response.Status.NOT_FOUND, "Página não encontrada");
+    }
+
+    private Response backupStatus() throws JSONException {
+        JSONObject body = new JSONObject();
+        body.put("configured", backupPreferences.isConfigured());
+        body.put("automatic", backupPreferences.isConfigured());
+        body.put("intervalHours", 24);
+        body.put("retentionCount", BackupFilePolicy.MAX_REMOTE_BACKUPS);
+        body.put("lastSuccessAt", backupPreferences.getLastSuccessAt() == 0L ?
+                JSONObject.NULL : backupPreferences.getLastSuccessAt());
+        body.put("lastFileName", nullableJson(backupPreferences.getLastFileName()));
+        body.put("lastError", nullableJson(backupPreferences.getLastError()));
+        body.put("databaseVersion", ShoppingDb.DB_VERSION);
+        return json(Response.Status.OK, body);
+    }
+
+    private Response openNativeBackupAction(String action) throws JSONException {
+        Intent intent = new Intent(appContext, MainActivity.class);
+        intent.setAction(action);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK |
+                Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        appContext.startActivity(intent);
+        JSONObject body = new JSONObject();
+        body.put("openedOnDevice", true);
+        return json(Response.Status.OK, body);
+    }
+
+    private Response runBackupNow() throws IOException, JSONException {
+        BackupResult result = databaseBackupManager.backupToConfiguredFolder();
+        JSONObject body = new JSONObject();
+        body.put("fileName", result.fileName);
+        body.put("createdAt", result.createdAt);
+        body.put("sizeBytes", result.sizeBytes);
+        return json(Response.Status.OK, body);
+    }
+
+    private Response forgetBackupFolder() throws JSONException {
+        android.net.Uri folder = backupPreferences.getFolderUri();
+        if (folder != null) {
+            try {
+                appContext.getContentResolver().releasePersistableUriPermission(folder,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION |
+                                Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } catch (SecurityException ignored) {
+            }
+        }
+        backupPreferences.clearFolder();
+        BackupScheduler.cancel(appContext);
+        JSONObject body = new JSONObject();
+        body.put("configured", false);
+        return json(Response.Status.OK, body);
     }
 
     private Response decodeQrImage(IHTTPSession session)
@@ -270,6 +389,36 @@ public final class LocalHttpServer extends NanoHTTPD {
         body.put("qrContent", qrCode.url);
         body.put("accessKey", qrCode.accessKey);
         return json(Response.Status.OK, body);
+    }
+
+    private Response uploadProductImage(IHTTPSession session, long productId)
+            throws IOException, ResponseException, JSONException {
+        String contentLength = session.getHeaders().get("content-length");
+        if (contentLength != null) {
+            try {
+                if (Long.parseLong(contentLength) > ProductImageService.MAX_UPLOAD_BYTES) {
+                    return jsonError(Response.Status.BAD_REQUEST,
+                            "A imagem deve ter no máximo 12 MB");
+                }
+            } catch (NumberFormatException ignored) {
+                throw new IllegalArgumentException("Tamanho de imagem inválido");
+            }
+        }
+        Map<String, String> files = new HashMap<String, String>();
+        session.parseBody(files);
+        String imagePath = files.get("image");
+        if (imagePath == null) throw new IllegalArgumentException("Imagem do produto ausente");
+        File uploaded = new File(imagePath);
+        if (uploaded.length() > ProductImageService.MAX_UPLOAD_BYTES) {
+            throw new IllegalArgumentException("A imagem deve ter no máximo 12 MB");
+        }
+        productImageService.save(productId, uploaded);
+        return productDetails(productId);
+    }
+
+    private Response removeProductImage(long productId) throws JSONException {
+        productImageService.remove(productId);
+        return productDetails(productId);
     }
 
     private Response importNfce(IHTTPSession session)
@@ -328,7 +477,13 @@ public final class LocalHttpServer extends NanoHTTPD {
     private Response purchases(IHTTPSession session) throws JSONException {
         int limit = queryInteger(session, "limit", PurchaseHistoryService.DEFAULT_LIMIT);
         int offset = queryInteger(session, "offset", 0);
-        PurchaseHistoryPage page = purchaseHistoryService.getPage(limit, offset);
+        String archivedParameter = session.getParms().get("archived");
+        if (archivedParameter != null && !"true".equals(archivedParameter) &&
+                !"false".equals(archivedParameter)) {
+            throw new IllegalArgumentException("Filtro de arquivamento inválido");
+        }
+        boolean archived = "true".equals(archivedParameter);
+        PurchaseHistoryPage page = purchaseHistoryService.getPage(archived, limit, offset);
         JSONArray purchases = new JSONArray();
         for (PurchaseSummary purchase : page.purchases) {
             JSONObject item = new JSONObject();
@@ -343,6 +498,8 @@ public final class LocalHttpServer extends NanoHTTPD {
                     purchase.totalCents);
             item.put("discountCents", purchase.discountCents);
             item.put("createdAt", purchase.createdAt);
+            item.put("archivedAt", purchase.archivedAt == null ? JSONObject.NULL :
+                    purchase.archivedAt);
             item.put("itemCount", purchase.itemCount);
             item.put("unlinkedItemCount", purchase.unlinkedItemCount);
             purchases.put(item);
@@ -353,6 +510,7 @@ public final class LocalHttpServer extends NanoHTTPD {
         body.put("offset", page.offset);
         body.put("totalCount", page.totalCount);
         body.put("hasMore", page.hasMore());
+        body.put("archived", archived);
         return json(Response.Status.OK, body);
     }
 
@@ -361,6 +519,20 @@ public final class LocalHttpServer extends NanoHTTPD {
         if (purchase == null) {
             return jsonError(Response.Status.NOT_FOUND, "Compra não encontrada");
         }
+        return json(Response.Status.OK, purchaseJson(purchase));
+    }
+
+    private Response setPurchaseArchived(long purchaseId, boolean archived)
+            throws JSONException {
+        PurchaseDetails purchase = archived ? purchaseHistoryService.archive(purchaseId) :
+                purchaseHistoryService.restore(purchaseId);
+        if (purchase == null) {
+            return jsonError(Response.Status.NOT_FOUND, "Compra não encontrada");
+        }
+        return json(Response.Status.OK, purchaseJson(purchase));
+    }
+
+    private JSONObject purchaseJson(PurchaseDetails purchase) throws JSONException {
         JSONObject body = new JSONObject();
         body.put("id", purchase.id);
         body.put("accessKey", purchase.accessKey);
@@ -374,6 +546,8 @@ public final class LocalHttpServer extends NanoHTTPD {
                 purchase.totalCents);
         body.put("discountCents", purchase.discountCents);
         body.put("createdAt", purchase.createdAt);
+        body.put("archivedAt", purchase.archivedAt == null ? JSONObject.NULL :
+                purchase.archivedAt);
         body.put("itemCount", purchase.items.size());
         body.put("unlinkedItemCount", purchase.unlinkedItemCount());
 
@@ -395,7 +569,7 @@ public final class LocalHttpServer extends NanoHTTPD {
             items.put(jsonItem);
         }
         body.put("items", items);
-        return json(Response.Status.OK, body);
+        return body;
     }
 
     private Response productDetails(long productId) throws JSONException {
@@ -413,7 +587,7 @@ public final class LocalHttpServer extends NanoHTTPD {
         body.put("createdAt", product.createdAt);
         body.put("updatedAt", product.updatedAt);
         body.put("imageUrl", product.imagePath == null ? JSONObject.NULL :
-                "/api/v1/products/" + product.id + "/image");
+                "/api/v1/products/" + product.id + "/image?v=" + product.updatedAt);
         body.put("imageSource", nullableJson(product.imageSource));
         body.put("imageSourceUrl", nullableJson(product.imageSourceUrl));
         body.put("imageUpdatedAt", nullableJson(product.imageUpdatedAt));
@@ -461,6 +635,13 @@ public final class LocalHttpServer extends NanoHTTPD {
     }
 
     private Response productImage(long productId) throws IOException {
+        ProductImageData stored = productImageService.getStoredImage(productId);
+        if (stored != null && stored.data != null && stored.data.length > 0) {
+            Response response = newChunkedResponse(Response.Status.OK, stored.mimeType,
+                    new ByteArrayInputStream(stored.data));
+            response.addHeader("Cache-Control", "no-store");
+            return response;
+        }
         String relativePath = productDetailsService.getImagePath(productId);
         if (!ProductDetailsService.isSafeImagePath(relativePath)) {
             return text(Response.Status.NOT_FOUND, "Imagem não encontrada");
@@ -476,7 +657,7 @@ public final class LocalHttpServer extends NanoHTTPD {
                 lowerPath.endsWith(".webp") ? "image/webp" : "image/jpeg";
         Response response = newChunkedResponse(Response.Status.OK, mimeType,
                 new FileInputStream(image));
-        response.addHeader("Cache-Control", "public, max-age=86400");
+        response.addHeader("Cache-Control", "no-store");
         return response;
     }
 
@@ -576,7 +757,8 @@ public final class LocalHttpServer extends NanoHTTPD {
             item.put("unit", product.unit);
             item.put("hasImage", product.hasImage);
             item.put("imageUrl", product.hasImage ?
-                    "/api/v1/products/" + product.id + "/image" : JSONObject.NULL);
+                    "/api/v1/products/" + product.id + "/image?v=" +
+                            System.currentTimeMillis() : JSONObject.NULL);
             item.put("primaryGtin", nullableJson(product.primaryGtin));
             item.put("gtinCount", product.gtinCount);
             item.put("merchantCodeCount", product.merchantCodeCount);
@@ -624,7 +806,8 @@ public final class LocalHttpServer extends NanoHTTPD {
                 JSONObject.NULL : item.averagePaidPriceCents);
         body.put("historicalPriceCount", item.historicalPriceCount);
         body.put("imageUrl", item.primaryProductId == null ? JSONObject.NULL :
-                "/api/v1/products/" + item.primaryProductId + "/image");
+                "/api/v1/products/" + item.primaryProductId + "/image?v=" +
+                        System.currentTimeMillis());
         JSONArray products = new JSONArray();
         for (Product product : item.products) {
             JSONObject linked = new JSONObject();
@@ -677,6 +860,14 @@ public final class LocalHttpServer extends NanoHTTPD {
             throws IOException, ResponseException, JSONException {
         session.parseBody(new HashMap<String, String>());
         ShoppingItem item = shoppingItemService.removeAssociation(
+                itemId, formPositiveLong(session, "productId", "Produto inválido"));
+        return json(Response.Status.OK, shoppingItemJson(item));
+    }
+
+    private Response setPrimaryShoppingItemProduct(IHTTPSession session, long itemId)
+            throws IOException, ResponseException, JSONException {
+        session.parseBody(new HashMap<String, String>());
+        ShoppingItem item = shoppingItemService.setPrimaryProduct(
                 itemId, formPositiveLong(session, "productId", "Produto inválido"));
         return json(Response.Status.OK, shoppingItemJson(item));
     }

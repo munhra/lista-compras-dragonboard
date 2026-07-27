@@ -18,8 +18,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 
 public final class ShoppingDb extends SQLiteOpenHelper {
-    private static final String DB_NAME = "shopping.db";
-    private static final int DB_VERSION = 10;
+    public static final String DB_NAME = "shopping.db";
+    public static final int DB_VERSION = 12;
     private final Context appContext;
 
     public ShoppingDb(Context context) {
@@ -80,6 +80,12 @@ public final class ShoppingDb extends SQLiteOpenHelper {
             if (oldVersion < 10) {
                 migrateToVersion10(db);
             }
+            if (oldVersion < 11) {
+                migrateToVersion11(db);
+            }
+            if (oldVersion < 12) {
+                migrateToVersion12(db);
+            }
             if (ownsTransaction) db.setTransactionSuccessful();
         } finally {
             if (ownsTransaction) db.endTransaction();
@@ -88,6 +94,7 @@ public final class ShoppingDb extends SQLiteOpenHelper {
 
     private void createCurrentSchema(SQLiteDatabase db) {
         createProductsTable(db);
+        createProductImagesTable(db);
         createProductCodeTables(db);
         createShoppingItemTables(db);
         createShoppingListTables(db);
@@ -101,6 +108,14 @@ public final class ShoppingDb extends SQLiteOpenHelper {
                 "updated_at INTEGER NOT NULL, image_path TEXT, image_source TEXT, " +
                 "image_source_url TEXT, image_updated_at TEXT)");
         db.execSQL("CREATE INDEX idx_products_name ON products(name COLLATE NOCASE)");
+    }
+
+    private void createProductImagesTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE product_images (" +
+                "product_id INTEGER PRIMARY KEY, mime_type TEXT NOT NULL, " +
+                "image_data BLOB NOT NULL, width INTEGER NOT NULL CHECK(width > 0), " +
+                "height INTEGER NOT NULL CHECK(height > 0), created_at INTEGER NOT NULL, " +
+                "FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE)");
     }
 
     private void createProductCodeTables(SQLiteDatabase db) {
@@ -181,10 +196,11 @@ public final class ShoppingDb extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE purchases (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "access_key TEXT NOT NULL UNIQUE, merchant_id INTEGER NOT NULL, " +
                 "issued_at INTEGER, total_cents INTEGER, discount_cents INTEGER NOT NULL DEFAULT 0, " +
-                "created_at INTEGER NOT NULL, " +
+                "created_at INTEGER NOT NULL, archived_at INTEGER, " +
                 "FOREIGN KEY(merchant_id) REFERENCES merchants(id))");
         db.execSQL("CREATE INDEX idx_purchases_issued_at ON purchases(issued_at DESC)");
         db.execSQL("CREATE INDEX idx_purchases_merchant ON purchases(merchant_id)");
+        db.execSQL("CREATE INDEX idx_purchases_archived_at ON purchases(archived_at)");
         db.execSQL("CREATE TABLE purchase_items (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "purchase_id INTEGER NOT NULL, product_id INTEGER, merchant_code TEXT, " +
                 "reported_gtin TEXT, receipt_description TEXT NOT NULL, " +
@@ -242,6 +258,18 @@ public final class ShoppingDb extends SQLiteOpenHelper {
                 "WHERE first.product_id = product_gtins.product_id)");
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_product_gtins_one_primary " +
                 "ON product_gtins(product_id) WHERE is_primary = 1");
+    }
+
+    private void migrateToVersion11(SQLiteDatabase db) {
+        if (!hasColumn(db, "purchases", "archived_at")) {
+            db.execSQL("ALTER TABLE purchases ADD COLUMN archived_at INTEGER");
+        }
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_purchases_archived_at " +
+                "ON purchases(archived_at)");
+    }
+
+    private void migrateToVersion12(SQLiteDatabase db) {
+        createProductImagesTable(db);
     }
 
     private void createLegacyShoppingItemsForList(SQLiteDatabase db) {

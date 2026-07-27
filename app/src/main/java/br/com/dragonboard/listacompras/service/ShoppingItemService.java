@@ -53,6 +53,14 @@ public final class ShoppingItemService {
         return requiredItem(itemId);
     }
 
+    public ShoppingItem setPrimaryProduct(long itemId, long productId) {
+        if (!repository.setPrimaryProduct(itemId, productId)) {
+            throw new IllegalArgumentException(
+                    "O produto não está associado a este item impresso");
+        }
+        return requiredItem(itemId);
+    }
+
     private ShoppingItem requiredItem(long itemId) {
         ShoppingItem item = repository.findById(itemId);
         if (item == null) throw new IllegalArgumentException("Item planejado não encontrado");

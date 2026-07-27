@@ -64,7 +64,7 @@ Rotas disponíveis nesta fase:
 | Rota | Conteúdo |
 |---|---|
 | `/` | Resumo responsivo da lista aberta |
-| `/compras` | Histórico de compras importadas |
+| `/compras` | Histórico e administração das compras importadas |
 | `/compras/{id}` | Detalhes e itens de uma compra |
 | `/produtos-comprados` | Produtos das notas disponíveis para associação |
 | `/pendencias` | Atalho compatível para produtos comprados |
@@ -72,6 +72,7 @@ Rotas disponíveis nesta fase:
 | `/produtos-reais` | Catálogo pesquisável de produtos concretos |
 | `/produtos/{id}` | Detalhes, códigos e ocorrências do produto |
 | `/itens-planejados` | Atalho compatível para os itens impressos |
+| `/configuracoes` | Backup, restauração e estado do armazenamento |
 | `/api/v1/dashboard` | Resumo em JSON e itens recentes |
 | `/api/v1/products` | Consulta paginada e cadastro do catálogo |
 | `/api/v1/shopping-items` | Gestão dos itens planejados e associações |
@@ -110,6 +111,43 @@ adb shell settings put global ntp_server time.google.com
 O descanso de tela pode permanecer configurado em cinco minutos para preservar o LCD. O leitor USB HID acorda o dispositivo ao enviar uma leitura.
 
 Se o scanner usa layout de teclado diferente, teste primeiro os três EANs numéricos. O tempo entre caracteres aceito é de até 1,5 s; uma pausa maior reinicia o buffer.
+
+## Backup e restauração
+
+O painel `/configuracoes` permite solicitar a seleção de uma pasta, criar um backup imediato
+e iniciar uma restauração. A concessão da pasta e a confirmação final da restauração acontecem
+na tela Android da DragonBoard.
+
+O aplicativo usa o Storage Access Framework do Android: guarda somente a URI autorizada da
+pasta, sem senha, token OAuth ou chave privada. Depois da primeira seleção, um `JobScheduler`
+executa o backup a cada 24 horas quando há rede sem medição e mantém as 14 cópias mais recentes.
+Cada arquivo recebe o nome `lista-compras-AAAA-MM-DD_HH-mm-ss.sqlite`.
+
+Antes de gravar, o banco é copiado sob transação exclusiva e a cópia passa por
+`PRAGMA integrity_check`, verificação da versão e das tabelas essenciais. A restauração aceita
+backups SQLite a partir da versão 10 e aplica a migração necessária, cria uma cópia local de emergência, interrompe
+temporariamente o painel e reverte para o banco anterior se a abertura falhar.
+
+O destino pode ser armazenamento local, USB ou um provedor de nuvem que apareça no seletor de
+documentos. A imagem Android 5.1.1 atualmente instalada na DragonBoard possui o seletor padrão,
+mas não possui um provedor do Google Drive. Não é recomendado instalar uma versão antiga e sem
+suporte do Drive apenas para habilitar essa opção.
+
+## Administração das compras
+
+O histórico separa compras ativas e arquivadas. Arquivar preserva integralmente o cabeçalho e os
+itens da NFC-e, mantém a chave de acesso protegida contra nova importação e permite restauração
+posterior. Enquanto arquivada, a compra não participa dos produtos aguardando associação, das
+ocorrências dos produtos nem do cálculo da média histórica.
+
+## Imagens dos produtos
+
+A tela de detalhes de um produto real aceita envio manual de JPG, PNG ou WebP de até 12 MB.
+A DragonBoard corrige a orientação disponível no EXIF, reduz e centraliza a imagem em uma cópia
+JPEG de 800 × 800. A cópia normalizada é mantida no SQLite e materializada no diretório privado
+do aplicativo, permitindo que catálogo, itens impressos e carrinho usem a mesma imagem e que o
+backup do banco a preserve. A imagem pode ser substituída ou removida sem alterar GTINs,
+associações ou histórico. Nenhuma busca automática por GTIN ou integração com Cosmos é feita.
 
 ## Códigos de barras para teste
 

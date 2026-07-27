@@ -26,6 +26,9 @@ public final class ShoppingItemRepository {
                     "AS average_paid_price_cents, COUNT(*) AS historical_price_count " +
                     "FROM shopping_item_products link " +
                     "JOIN purchase_items items ON items.product_id = link.product_id " +
+                    "JOIN purchases purchase_history " +
+                    "ON purchase_history.id = items.purchase_id " +
+                    "WHERE purchase_history.archived_at IS NULL " +
                     "GROUP BY link.shopping_item_id" +
                     ") history ON history.shopping_item_id = s.id ";
 
@@ -154,6 +157,38 @@ public final class ShoppingItemRepository {
         return helper.getWritableDatabase().delete(
                 "shopping_item_products", "shopping_item_id = ? AND product_id = ?",
                 new String[]{String.valueOf(itemId), String.valueOf(productId)}) == 1;
+    }
+
+    public boolean setPrimaryProduct(long itemId, long productId) {
+        SQLiteDatabase db = helper.getWritableDatabase();
+        db.beginTransaction();
+        Cursor association = null;
+        try {
+            association = db.rawQuery(
+                    "SELECT 1 FROM shopping_item_products " +
+                            "WHERE shopping_item_id = ? AND product_id = ?",
+                    new String[]{String.valueOf(itemId), String.valueOf(productId)});
+            if (!association.moveToFirst()) return false;
+
+            db.execSQL("UPDATE shopping_item_products " +
+                            "SET preference_order = preference_order + 1 " +
+                            "WHERE shopping_item_id = ?",
+                    new Object[]{itemId});
+            ContentValues primary = new ContentValues();
+            primary.put("preference_order", 0);
+            db.update("shopping_item_products", primary,
+                    "shopping_item_id = ? AND product_id = ?",
+                    new String[]{String.valueOf(itemId), String.valueOf(productId)});
+            ContentValues item = new ContentValues();
+            item.put("updated_at", System.currentTimeMillis());
+            db.update("shopping_items", item, "id = ?",
+                    new String[]{String.valueOf(itemId)});
+            db.setTransactionSuccessful();
+            return true;
+        } finally {
+            if (association != null) association.close();
+            db.endTransaction();
+        }
     }
 
     private ShoppingItem readItem(SQLiteDatabase db, Cursor cursor) {

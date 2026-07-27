@@ -5,6 +5,10 @@
     var purchaseContent = document.getElementById("purchaseContent");
     var connection = document.querySelector(".connection");
     var connectionText = document.getElementById("connectionText");
+    var purchaseStateAction = document.getElementById("purchaseStateAction");
+    var administrationFeedback =
+        document.getElementById("purchaseAdministrationFeedback");
+    var currentPurchase = null;
 
     function money(cents) {
         if (cents === null || typeof cents === "undefined") return "Não informado";
@@ -100,6 +104,7 @@
     }
 
     function render(purchase) {
+        currentPurchase = purchase;
         document.title = (purchase.merchantName || "Compra") + " · Detalhes";
         document.getElementById("merchantName").textContent =
             purchase.merchantName || "Estabelecimento sem nome";
@@ -119,7 +124,10 @@
         document.getElementById("accessKey").textContent = purchase.accessKey;
 
         var badge = document.getElementById("associationBadge");
-        if (purchase.unlinkedItemCount > 0) {
+        if (purchase.archivedAt) {
+            badge.className = "purchase-badge neutral";
+            badge.textContent = "Compra arquivada";
+        } else if (purchase.unlinkedItemCount > 0) {
             badge.className = "purchase-badge warning";
             badge.textContent = plural(purchase.unlinkedItemCount, "produto a associar",
                 "produtos a associar");
@@ -135,14 +143,80 @@
                 "Todos associados";
 
         var list = document.getElementById("receiptItemList");
+        list.textContent = "";
         purchase.items.forEach(function (item, index) {
             list.appendChild(receiptItemElement(item, index, purchase.id));
         });
+
+        var administration = document.getElementById("purchaseAdministration");
+        var administrationTitle =
+            document.getElementById("purchaseAdministrationTitle");
+        var administrationText =
+            document.getElementById("purchaseAdministrationText");
+        administration.classList.toggle("archived", Boolean(purchase.archivedAt));
+        if (purchase.archivedAt) {
+            administrationTitle.textContent = "Compra arquivada";
+            administrationText.textContent =
+                "Esta nota está preservada, mas não participa das médias históricas " +
+                "nem dos produtos aguardando associação. Você pode restaurá-la.";
+            purchaseStateAction.textContent = "Restaurar compra";
+            purchaseStateAction.className = "secondary-action";
+        } else {
+            administrationTitle.textContent = "Compra ativa";
+            administrationText.textContent =
+                "Arquivar preserva a nota, mas a retira das médias e das associações pendentes.";
+            purchaseStateAction.textContent = "Arquivar compra";
+            purchaseStateAction.className = "danger-action";
+        }
+        purchaseStateAction.disabled = false;
+        administrationFeedback.hidden = true;
 
         detailStatus.hidden = true;
         purchaseContent.hidden = false;
         connection.classList.remove("offline");
         connectionText.textContent = "Conectado";
+    }
+
+    function changeArchiveState() {
+        if (!currentPurchase || purchaseStateAction.disabled) return;
+        var restoring = Boolean(currentPurchase.archivedAt);
+        var confirmation = restoring ?
+            "Restaurar esta compra e incluí-la novamente no histórico e nas médias?" :
+            "Arquivar esta compra? A nota será preservada e poderá ser restaurada.";
+        if (!window.confirm(confirmation)) return;
+
+        purchaseStateAction.disabled = true;
+        administrationFeedback.hidden = false;
+        administrationFeedback.className = "import-status";
+        administrationFeedback.textContent = restoring ?
+            "Restaurando compra…" : "Arquivando compra…";
+
+        fetch("/api/v1/purchases/" + currentPurchase.id +
+            (restoring ? "/restore" : "/archive"), {
+            method: "POST",
+            headers: { "X-DragonBoard-Request": "1" }
+        }).then(function (response) {
+            return response.json().catch(function () {
+                return { error: "Resposta inválida da DragonBoard" };
+            }).then(function (body) {
+                if (!response.ok) {
+                    throw new Error(body.error || "Não foi possível alterar a compra");
+                }
+                return body;
+            });
+        }).then(function (purchase) {
+            render(purchase);
+            administrationFeedback.hidden = false;
+            administrationFeedback.className = "import-status success";
+            administrationFeedback.textContent = purchase.archivedAt ?
+                "Compra arquivada. Os dados da NFC-e foram preservados." :
+                "Compra restaurada e incluída novamente no histórico ativo.";
+        }).catch(function (error) {
+            purchaseStateAction.disabled = false;
+            administrationFeedback.hidden = false;
+            administrationFeedback.className = "import-status error";
+            administrationFeedback.textContent = error.message;
+        });
     }
 
     function showError(message) {
@@ -157,6 +231,8 @@
         showError("Endereço de compra inválido.");
         return;
     }
+
+    purchaseStateAction.addEventListener("click", changeArchiveState);
 
     fetch("/api/v1/purchases/" + match[1], { cache: "no-store" })
         .then(function (response) {

@@ -6,6 +6,10 @@
     var connection = document.querySelector(".connection");
     var connectionText = document.getElementById("connectionText");
     var activeProductId = null;
+    var productImageFile = document.getElementById("productImageFile");
+    var saveProductImage = document.getElementById("saveProductImage");
+    var removeProductImage = document.getElementById("removeProductImage");
+    var productImageFeedback = document.getElementById("productImageFeedback");
 
     function money(cents) {
         if (cents === null || typeof cents === "undefined") return "Não informado";
@@ -207,19 +211,27 @@
     function renderImage(product) {
         var image = document.getElementById("productImage");
         var placeholder = document.getElementById("productImagePlaceholder");
+        var credit = document.getElementById("imageCredit");
         placeholder.textContent = initials(product.name);
+        image.onerror = null;
+        credit.textContent = "";
+        credit.hidden = true;
         if (product.imageUrl) {
             image.src = product.imageUrl;
             image.alt = "Imagem de " + product.name;
             image.hidden = false;
             placeholder.hidden = true;
-            image.addEventListener("error", function () {
+            image.onerror = function () {
                 image.hidden = true;
                 placeholder.hidden = false;
-            });
+            };
+        } else {
+            image.removeAttribute("src");
+            image.alt = "";
+            image.hidden = true;
+            placeholder.hidden = false;
         }
         if (product.imageSource) {
-            var credit = document.getElementById("imageCredit");
             credit.hidden = false;
             credit.textContent = "Imagem: " + product.imageSource +
                 (product.imageUpdatedAt ? " · " + dateOnly(product.imageUpdatedAt) : "");
@@ -233,6 +245,65 @@
                 credit.appendChild(sourceLink);
             }
         }
+        removeProductImage.hidden = !product.imageUrl;
+    }
+
+    function imageFeedback(message, error) {
+        productImageFeedback.hidden = false;
+        productImageFeedback.className = "inline-feedback" + (error ? " error" : "");
+        productImageFeedback.textContent = message;
+    }
+
+    function uploadImage(event) {
+        event.preventDefault();
+        var file = productImageFile.files && productImageFile.files[0];
+        if (!file) {
+            imageFeedback("Escolha uma foto para continuar.", true);
+            return;
+        }
+        if (file.size > 12 * 1024 * 1024) {
+            imageFeedback("A imagem deve ter no máximo 12 MB.", true);
+            return;
+        }
+        var body = new FormData();
+        body.append("image", file);
+        saveProductImage.disabled = true;
+        productImageFile.disabled = true;
+        imageFeedback("Preparando e salvando a imagem…", false);
+        fetch("/api/v1/products/" + activeProductId + "/image/upload", {
+            method: "POST",
+            headers: { "X-DragonBoard-Request": "1" },
+            body: body
+        }).then(responseJson).then(function (product) {
+            renderImage(product);
+            productImageFile.value = "";
+            document.getElementById("productImageFileName").textContent =
+                "Nenhum arquivo escolhido";
+            imageFeedback("Imagem salva localmente e incluída no backup SQLite.", false);
+        }).catch(function (error) {
+            imageFeedback(error.message, true);
+        }).then(function () {
+            saveProductImage.disabled = false;
+            productImageFile.disabled = false;
+        });
+    }
+
+    function removeImage() {
+        if (!window.confirm(
+                "Remover a imagem deste produto? Os demais dados serão preservados.")) return;
+        removeProductImage.disabled = true;
+        imageFeedback("Removendo imagem…", false);
+        fetch("/api/v1/products/" + activeProductId + "/image/remove", {
+            method: "POST",
+            headers: { "X-DragonBoard-Request": "1" }
+        }).then(responseJson).then(function (product) {
+            renderImage(product);
+            imageFeedback("Imagem removida. O produto e seu histórico foram preservados.", false);
+        }).catch(function (error) {
+            imageFeedback(error.message, true);
+        }).then(function () {
+            removeProductImage.disabled = false;
+        });
     }
 
     function render(product) {
@@ -316,6 +387,15 @@
             submit.disabled = false;
         });
     });
+
+    productImageFile.addEventListener("change", function () {
+        var file = productImageFile.files && productImageFile.files[0];
+        document.getElementById("productImageFileName").textContent =
+            file ? file.name : "Nenhum arquivo escolhido";
+        productImageFeedback.hidden = true;
+    });
+    document.getElementById("productImageForm").addEventListener("submit", uploadImage);
+    removeProductImage.addEventListener("click", removeImage);
 
     fetch("/api/v1/products/" + activeProductId, { cache: "no-store" })
         .then(function (response) {

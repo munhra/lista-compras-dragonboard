@@ -4,6 +4,7 @@
     var PAGE_SIZE = 20;
     var offset = 0;
     var loading = false;
+    var showingArchived = false;
     var purchaseList = document.getElementById("purchaseList");
     var purchaseCount = document.getElementById("purchaseCount");
     var historyStatus = document.getElementById("historyStatus");
@@ -11,6 +12,8 @@
     var loadMore = document.getElementById("loadMore");
     var connection = document.querySelector(".connection");
     var connectionText = document.getElementById("connectionText");
+    var activePurchases = document.getElementById("activePurchases");
+    var archivedPurchases = document.getElementById("archivedPurchases");
 
     function money(cents) {
         if (cents === null || typeof cents === "undefined") return "Valor não informado";
@@ -56,7 +59,7 @@
 
     function purchaseElement(purchase) {
         var row = document.createElement("li");
-        row.className = "purchase-entry";
+        row.className = "purchase-entry" + (purchase.archivedAt ? " archived" : "");
         var link = document.createElement("a");
         link.className = "purchase-card";
         link.href = "/compras/" + purchase.id;
@@ -75,11 +78,14 @@
 
         var badges = document.createElement("div");
         badges.className = "purchase-badges";
+        if (purchase.archivedAt) {
+            badges.appendChild(badge("Arquivada", "neutral"));
+        }
         badges.appendChild(badge(plural(purchase.itemCount, "item", "itens")));
-        if (purchase.unlinkedItemCount > 0) {
+        if (!purchase.archivedAt && purchase.unlinkedItemCount > 0) {
             badges.appendChild(badge(
                 plural(purchase.unlinkedItemCount, "a associar", "a associar"), "warning"));
-        } else {
+        } else if (!purchase.archivedAt) {
             badges.appendChild(badge("Itens associados", "success"));
         }
         heading.appendChild(badges);
@@ -91,6 +97,10 @@
         appendText(main, "purchase-meta",
             "CNPJ " + cnpj(purchase.merchantCnpj) +
             " · chave final " + purchase.accessKey.slice(-8));
+        if (purchase.archivedAt) {
+            appendText(main, "purchase-meta",
+                "Arquivada em " + dateTime(purchase.archivedAt));
+        }
 
         var values = document.createElement("div");
         values.className = "purchase-values";
@@ -127,9 +137,16 @@
             purchaseList.appendChild(purchaseElement(purchase));
         });
         offset += data.purchases.length;
-        purchaseCount.textContent = plural(data.totalCount, "compra armazenada",
-            "compras armazenadas");
+        purchaseCount.textContent = showingArchived ?
+            plural(data.totalCount, "compra arquivada", "compras arquivadas") :
+            plural(data.totalCount, "compra ativa", "compras ativas");
         emptyHistory.hidden = data.totalCount !== 0;
+        document.getElementById("emptyHistoryTitle").textContent = showingArchived ?
+            "Nenhuma compra arquivada" : "Nenhuma compra importada";
+        document.getElementById("emptyHistoryText").textContent = showingArchived ?
+            "As compras arquivadas poderão ser restauradas por esta tela." :
+            "Use a tela inicial para fotografar ou colar a URL de uma NFC-e de São Paulo.";
+        document.getElementById("emptyHistoryAction").hidden = showingArchived;
         historyStatus.hidden = true;
         loadMore.hidden = !data.hasMore;
         loadMore.textContent = "Carregar mais compras";
@@ -141,7 +158,8 @@
         loading = true;
         loadMore.disabled = true;
         if (offset > 0) loadMore.textContent = "Carregando…";
-        fetch("/api/v1/purchases?limit=" + PAGE_SIZE + "&offset=" + offset, {
+        fetch("/api/v1/purchases?limit=" + PAGE_SIZE + "&offset=" + offset +
+            "&archived=" + showingArchived, {
             cache: "no-store"
         }).then(function (response) {
             if (!response.ok) throw new Error("HTTP " + response.status);
@@ -160,6 +178,30 @@
         });
     }
 
+    function selectState(archived) {
+        if (loading || showingArchived === archived) return;
+        showingArchived = archived;
+        offset = 0;
+        purchaseList.textContent = "";
+        emptyHistory.hidden = true;
+        historyStatus.hidden = false;
+        historyStatus.className = "history-status";
+        historyStatus.textContent = archived ?
+            "Consultando compras arquivadas…" : "Consultando compras ativas…";
+        loadMore.hidden = true;
+        activePurchases.classList.toggle("active", !archived);
+        activePurchases.setAttribute("aria-selected", String(!archived));
+        archivedPurchases.classList.toggle("active", archived);
+        archivedPurchases.setAttribute("aria-selected", String(archived));
+        loadPage();
+    }
+
     loadMore.addEventListener("click", loadPage);
+    activePurchases.addEventListener("click", function () {
+        selectState(false);
+    });
+    archivedPurchases.addEventListener("click", function () {
+        selectState(true);
+    });
     loadPage();
 }());

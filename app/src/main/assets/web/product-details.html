@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#164e2c">
     <title>Detalhes do produto</title>
-    <link rel="stylesheet" href="/assets/app.css?v=20260724-9">
-    <script src="/assets/product-details.js?v=20260724-9" defer></script>
+    <link rel="stylesheet" href="/assets/app.css?v=20260727-7">
+    <script src="/assets/product-details.js?v=20260727-1" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -21,6 +21,10 @@
                 <a href="/compras">Compras</a>
                 <a href="/produtos-comprados">Produtos comprados</a>
                 <a class="active" href="/produtos" aria-current="page">Produtos</a>
+                <a class="settings-nav-link" href="/configuracoes"
+                   aria-label="Configurações" title="Configurações">
+                    <span aria-hidden="true">&#9881;</span>
+                </a>
             </nav>
             <div class="connection">
                 <span class="connection-dot"></span>
@@ -41,6 +45,27 @@
                 <img id="productImage" alt="" hidden>
                 <div id="productImagePlaceholder" class="product-image-placeholder">P</div>
                 <p id="imageCredit" class="image-credit" hidden></p>
+                <div class="product-image-management" aria-labelledby="imageManagementTitle">
+                    <h3 id="imageManagementTitle">Imagem do produto</h3>
+                    <form id="productImageForm">
+                        <label class="image-file-action" for="productImageFile">
+                            Escolher foto
+                        </label>
+                        <input id="productImageFile" name="image" type="file"
+                               accept="image/jpeg,image/png,image/webp" required>
+                        <span id="productImageFileName">Nenhum arquivo escolhido</span>
+                        <button id="saveProductImage" class="primary-small" type="submit">
+                            Salvar imagem
+                        </button>
+                    </form>
+                    <button id="removeProductImage" class="text-button danger"
+                            type="button" hidden>
+                        Remover imagem
+                    </button>
+                    <p>JPG, PNG ou WebP, até 12 MB. A cópia local será ajustada para 800 × 800.</p>
+                    <div id="productImageFeedback" class="inline-feedback"
+                         role="status" aria-live="polite" hidden></div>
+                </div>
             </div>
             <div class="product-copy">
                 <p class="eyebrow dark">Produto real</p>

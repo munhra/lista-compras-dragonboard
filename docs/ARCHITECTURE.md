@@ -14,6 +14,7 @@ Leitor HID -> MainActivity -> ShoppingListService ----+
                                                      +-> ShoppingListRepository -> shopping.db
 Navegador -> LocalHttpServer -> DashboardService ----+
                             +-> NfceImportService ----+
+Android/JobScheduler -> DatabaseBackupManager -> DocumentsProvider
 ```
 
 - `ShoppingApplication` mantém um `AppContainer` por processo.
@@ -26,6 +27,8 @@ Navegador -> LocalHttpServer -> DashboardService ----+
 - `NfceImportService` valida o QR Code, consulta o DANFE público da SEFAZ-SP e grava
   cabeçalho e itens em uma única transação.
 - `NetworkAddressResolver` descobre o IPv4 da interface Wi-Fi ou Ethernet para exibição na tela.
+- `DatabaseBackupManager` cria, valida e restaura cópias SQLite.
+- `BackupJobService` envia uma cópia diária à pasta previamente autorizada pelo Android.
 
 O helper SQLite é compartilhado dentro do processo. Alterações são transacionais e as requisições HTTP usam as threads do NanoHTTPD, sem acessar views ou estado da Activity.
 
@@ -46,11 +49,32 @@ O helper SQLite é compartilhado dentro do processo. Alterações são transacio
 O painel continua destinado somente à rede local. Antes de expor a porta fora dessa rede,
 deverá ser adicionado um mecanismo de autenticação.
 
-## SQLite versão 10
+## Backup
+
+A pasta de destino é escolhida com `ACTION_OPEN_DOCUMENT_TREE` e a permissão de leitura/escrita
+é persistida. Essa escolha limita o acesso do aplicativo à árvore selecionada e evita credenciais
+de serviços de nuvem no APK. A tela web pode solicitar que o seletor seja aberto, mas não pode
+conceder a permissão em nome do Android.
+
+Os backups usam uma transação exclusiva no modo de journal padrão, são validados antes do envio
+e têm retenção de 14 arquivos. O trabalho diário exige rede não medida. A restauração é sempre
+manual, aceita schemas a partir da versão 10, cria uma cópia de emergência e interrompe o
+servidor HTTP durante a substituição atômica do arquivo.
+
+## SQLite versão 12
 
 Produtos usam identidade interna e seus códigos ficam em `product_gtins`,
 `product_local_codes` e `merchant_product_codes`. Compras realizadas são armazenadas em
 `purchases` e `purchase_items`; itens não associados permanecem com `product_id` nulo.
+
+`purchases.archived_at` implementa a remoção reversível de uma importação. Compras arquivadas
+continuam reservando sua chave de acesso, mas não participam das associações pendentes, das
+ocorrências dos produtos nem do cálculo da média histórica.
+
+`product_images` guarda a cópia JPEG normalizada enviada manualmente pelo painel. O arquivo em
+`files/product_images` é uma materialização para a interface Android e pode ser refeito a partir
+do BLOB após uma restauração. Imagens originais não são guardadas, evitando crescimento
+desnecessário, e não existe consulta automática a catálogos externos.
 
 Um produto concreto pode ter zero ou mais GTINs. `product_gtins.is_primary` marca o código
 preferido para exibição e para futuras fontes de imagem, com índice parcial garantindo no

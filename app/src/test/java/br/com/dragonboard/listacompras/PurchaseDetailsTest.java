@@ -16,8 +16,20 @@ public final class PurchaseDetailsTest {
                 "ITEM DESCONHECIDO", "1", "UN", 200, 0, 200);
         PurchaseDetails details = new PurchaseDetails(
                 1, "key", "12345678000199", "Mercado", 1L,
-                300L, 0, 1, Arrays.asList(linked, pending));
+                300L, 0, 1, null, Arrays.asList(linked, pending));
 
         assertEquals(1, details.unlinkedItemCount());
+    }
+
+    @Test public void reportsArchivedStateWithoutDroppingReceiptItems() {
+        PurchaseItemSnapshot item = new PurchaseItemSnapshot(
+                1, null, null, "2", null,
+                "ITEM PRESERVADO", "1", "UN", 200, 0, 200);
+        PurchaseDetails details = new PurchaseDetails(
+                1, "key", "12345678000199", "Mercado", 1L,
+                200L, 0, 1, 50L, Arrays.asList(item));
+
+        assertEquals(true, details.isArchived());
+        assertEquals(1, details.items.size());
     }
 }

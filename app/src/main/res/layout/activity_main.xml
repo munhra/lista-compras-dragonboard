@@ -79,7 +79,30 @@
                 android:textColor="#526056"
                 android:textIsSelectable="true"
                 android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/backupStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="@string/backup_not_configured"
+                android:textColor="#526056"
+                android:textSize="13sp" />
         </LinearLayout>
+
+        <Button
+            android:id="@+id/backupButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:text="@string/backup" />
+
+        <Button
+            android:id="@+id/restoreButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:text="@string/restore" />
 
         <Button
             android:id="@+id/clearButton"

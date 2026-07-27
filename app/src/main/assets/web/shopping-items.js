@@ -18,6 +18,9 @@
     var unitInput = document.getElementById("planningUnit");
     var priceInput = document.getElementById("planningPrice");
     var saveButton = document.getElementById("savePlanningItem");
+    var imageHelp = document.getElementById("planningImageHelp");
+    var imageHelpText = document.getElementById("planningImageHelpText");
+    var imageLink = document.getElementById("planningImageLink");
     var results = document.getElementById("planningProductResults");
     var connection = document.querySelector(".connection");
     var connectionText = document.getElementById("connectionText");
@@ -117,6 +120,17 @@
         document.getElementById("planningEditorTitle").textContent =
             "Editar " + item.internalCode;
         saveButton.textContent = "Salvar alterações";
+        imageHelp.hidden = false;
+        if (item.primaryProductId) {
+            imageHelpText.textContent =
+                "A imagem deste item impresso vem do produto real principal. ";
+            imageLink.href = "/produtos/" + item.primaryProductId;
+            imageLink.hidden = false;
+        } else {
+            imageHelpText.textContent =
+                "Associe um produto real para definir a imagem deste item impresso.";
+            imageLink.hidden = true;
+        }
         editor.hidden = false;
         editor.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -128,6 +142,7 @@
         priceInput.value = "0,00";
         document.getElementById("planningEditorTitle").textContent = "Novo item impresso";
         saveButton.textContent = "Criar código interno";
+        imageHelp.hidden = true;
         editor.hidden = false;
         editor.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -167,19 +182,54 @@
             });
     }
 
+    function setPrimaryProduct(item, product, button) {
+        button.disabled = true;
+        postForm("/api/v1/shopping-items/" + item.id + "/products/primary",
+            { productId: product.id }).then(function () {
+                setFeedback("success", "Produto principal atualizado",
+                    product.name + " agora fornece a imagem de “" + item.name + "”.");
+                return loadItems();
+            }).catch(function (error) {
+                setFeedback("error", "Não foi possível definir o principal", error.message);
+                button.disabled = false;
+            });
+    }
+
     function productChip(item, product) {
         var chip = element("li", "planning-product-chip");
+        var title = element("div", "planning-product-title");
         var link = element("a", "", product.name);
         link.href = "/produtos/" + product.id;
+        title.appendChild(link);
+        var isPrimary = product.id === item.primaryProductId;
+        if (isPrimary) {
+            title.appendChild(element("span", "planning-primary-badge", "Principal"));
+            chip.classList.add("primary");
+        }
         var details = [];
         if (product.brand) details.push(product.brand);
         if (product.primaryCode) details.push(product.primaryCode);
-        chip.appendChild(link);
-        chip.appendChild(element("span", "", details.join(" · ") || "Sem código principal"));
+        chip.appendChild(title);
+        chip.appendChild(element("span", "planning-product-meta",
+            details.join(" · ") || "Sem código principal"));
+        var actions = element("div", "planning-product-actions");
+        if (isPrimary) {
+            var editImage = element("a", "text-button", "Editar imagem");
+            editImage.href = "/produtos/" + product.id;
+            actions.appendChild(editImage);
+        } else {
+            var makePrimary = element("button", "text-button", "Usar como principal");
+            makePrimary.type = "button";
+            makePrimary.addEventListener("click", function () {
+                setPrimaryProduct(item, product, makePrimary);
+            });
+            actions.appendChild(makePrimary);
+        }
         var remove = element("button", "text-button", "Remover");
         remove.type = "button";
         remove.addEventListener("click", function () { removeProduct(item, product); });
-        chip.appendChild(remove);
+        actions.appendChild(remove);
+        chip.appendChild(actions);
         return chip;
     }
 
@@ -199,6 +249,11 @@
         edit.type = "button";
         edit.addEventListener("click", function () { openEdit(item); });
         actions.appendChild(associate);
+        if (item.primaryProductId) {
+            var editImage = element("a", "text-button", "Editar imagem");
+            editImage.href = "/produtos/" + item.primaryProductId;
+            actions.appendChild(editImage);
+        }
         actions.appendChild(edit);
         heading.appendChild(title);
         heading.appendChild(actions);

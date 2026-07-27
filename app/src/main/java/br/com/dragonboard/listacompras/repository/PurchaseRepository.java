@@ -106,18 +106,27 @@ public final class PurchaseRepository {
     }
 
     public List<PurchaseSummary> listSummaries(int limit, int offset) {
+        return listSummaries(false, limit, offset);
+    }
+
+    public List<PurchaseSummary> listSummaries(boolean archived, int limit, int offset) {
         if (limit < 1) throw new IllegalArgumentException("Limite inválido");
         if (offset < 0) throw new IllegalArgumentException("Offset inválido");
+        String archiveFilter = archived ? "p.archived_at IS NOT NULL" :
+                "p.archived_at IS NULL";
+        String order = archived ? "p.archived_at DESC, p.id DESC" :
+                "COALESCE(p.issued_at, p.created_at) DESC, p.id DESC";
         Cursor cursor = helper.getReadableDatabase().rawQuery(
                 "SELECT p.id, p.access_key, m.cnpj, m.name, p.issued_at, p.total_cents, " +
-                        "p.discount_cents, p.created_at, COUNT(i.id), " +
+                        "p.discount_cents, p.created_at, p.archived_at, COUNT(i.id), " +
                         "COALESCE(SUM(CASE WHEN i.id IS NOT NULL AND i.product_id IS NULL " +
                         "THEN 1 ELSE 0 END), 0) " +
                         "FROM purchases p JOIN merchants m ON m.id = p.merchant_id " +
                         "LEFT JOIN purchase_items i ON i.purchase_id = p.id " +
+                        "WHERE " + archiveFilter + " " +
                         "GROUP BY p.id, p.access_key, m.cnpj, m.name, p.issued_at, " +
-                        "p.total_cents, p.discount_cents, p.created_at " +
-                        "ORDER BY COALESCE(p.issued_at, p.created_at) DESC, p.id DESC " +
+                        "p.total_cents, p.discount_cents, p.created_at, p.archived_at " +
+                        "ORDER BY " + order + " " +
                         "LIMIT ? OFFSET ?",
                 new String[]{String.valueOf(limit), String.valueOf(offset)});
         try {
@@ -132,8 +141,9 @@ public final class PurchaseRepository {
                         cursor.isNull(5) ? null : cursor.getLong(5),
                         cursor.getLong(6),
                         cursor.getLong(7),
-                        cursor.getInt(8),
-                        cursor.getInt(9)));
+                        cursor.isNull(8) ? null : cursor.getLong(8),
+                        cursor.getInt(9),
+                        cursor.getInt(10)));
             }
             return purchases;
         } finally {
@@ -142,8 +152,13 @@ public final class PurchaseRepository {
     }
 
     public long countPurchases() {
+        return countPurchases(false);
+    }
+
+    public long countPurchases(boolean archived) {
         Cursor cursor = helper.getReadableDatabase().rawQuery(
-                "SELECT COUNT(*) FROM purchases", null);
+                "SELECT COUNT(*) FROM purchases WHERE archived_at IS " +
+                        (archived ? "NOT NULL" : "NULL"), null);
         try {
             cursor.moveToFirst();
             return cursor.getLong(0);
@@ -157,7 +172,7 @@ public final class PurchaseRepository {
         SQLiteDatabase db = helper.getReadableDatabase();
         Cursor purchase = db.rawQuery(
                 "SELECT p.id, p.access_key, m.cnpj, m.name, p.issued_at, p.total_cents, " +
-                        "p.discount_cents, p.created_at " +
+                        "p.discount_cents, p.created_at, p.archived_at " +
                         "FROM purchases p JOIN merchants m ON m.id = p.merchant_id " +
                         "WHERE p.id = ?",
                 new String[]{String.valueOf(purchaseId)});
@@ -173,10 +188,21 @@ public final class PurchaseRepository {
                     purchase.isNull(5) ? null : purchase.getLong(5),
                     purchase.getLong(6),
                     purchase.getLong(7),
+                    purchase.isNull(8) ? null : purchase.getLong(8),
                     items);
         } finally {
             purchase.close();
         }
+    }
+
+    public PurchaseDetails setArchived(long purchaseId, boolean archived) {
+        if (purchaseId <= 0) throw new IllegalArgumentException("Compra inválida");
+        ContentValues values = new ContentValues();
+        if (archived) values.put("archived_at", System.currentTimeMillis());
+        else values.putNull("archived_at");
+        int updated = helper.getWritableDatabase().update(
+                "purchases", values, "id = ?", new String[]{String.valueOf(purchaseId)});
+        return updated == 1 ? findDetails(purchaseId) : null;
     }
 
     private List<PurchaseItemSnapshot> findItemSnapshots(SQLiteDatabase db, long purchaseId) {

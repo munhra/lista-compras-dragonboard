@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#164e2c">
     <title>Itens da lista impressa</title>
-    <link rel="stylesheet" href="/assets/app.css?v=20260724-10">
-    <script src="/assets/shopping-items.js?v=20260724-10" defer></script>
+    <link rel="stylesheet" href="/assets/app.css?v=20260727-7">
+    <script src="/assets/shopping-items.js?v=20260727-1" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -21,6 +21,10 @@
                 <a href="/compras">Compras</a>
                 <a href="/produtos-comprados">Produtos comprados</a>
                 <a class="active" href="/produtos" aria-current="page">Produtos</a>
+                <a class="settings-nav-link" href="/configuracoes"
+                   aria-label="Configurações" title="Configurações">
+                    <span aria-hidden="true">&#9881;</span>
+                </a>
             </nav>
             <div class="connection">
                 <span class="connection-dot"></span>
@@ -105,6 +109,10 @@
             <p class="catalog-form-note">
                 O preço é apenas uma previsão da lista. Os valores pagos continuam nos
                 snapshots das NFC-e.
+            </p>
+            <p id="planningImageHelp" class="catalog-form-note" hidden>
+                <span id="planningImageHelpText"></span>
+                <a id="planningImageLink" href="#">Editar imagem do produto principal</a>
             </p>
             <button id="savePlanningItem" class="primary-action" type="submit">
                 Salvar item

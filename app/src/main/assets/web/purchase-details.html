@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#164e2c">
     <title>Detalhes da compra</title>
-    <link rel="stylesheet" href="/assets/app.css?v=20260724-6">
-    <script src="/assets/purchase-details.js?v=20260724-6" defer></script>
+    <link rel="stylesheet" href="/assets/app.css?v=20260727-7">
+    <script src="/assets/purchase-details.js?v=20260727-1" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -21,6 +21,10 @@
                 <a class="active" href="/compras" aria-current="page">Compras</a>
                 <a href="/produtos-comprados">Produtos comprados</a>
                 <a href="/produtos">Produtos</a>
+                <a class="settings-nav-link" href="/configuracoes"
+                   aria-label="Configurações" title="Configurações">
+                    <span aria-hidden="true">&#9881;</span>
+                </a>
             </nav>
             <div class="connection">
                 <span class="connection-dot"></span>
@@ -91,6 +95,22 @@
                     <dd id="accessKey">—</dd>
                 </div>
             </dl>
+        </section>
+
+        <section id="purchaseAdministration" class="purchase-administration"
+                 aria-labelledby="purchaseAdministrationTitle">
+            <div>
+                <p class="eyebrow dark">Administração</p>
+                <h2 id="purchaseAdministrationTitle">Compra ativa</h2>
+                <p id="purchaseAdministrationText">
+                    Arquivar preserva a nota, mas a retira das médias e das associações pendentes.
+                </p>
+            </div>
+            <button id="purchaseStateAction" class="danger-action" type="button">
+                Arquivar compra
+            </button>
+            <div id="purchaseAdministrationFeedback" class="import-status"
+                 role="status" aria-live="polite" hidden></div>
         </section>
 
         <section class="receipt-items-panel" aria-labelledby="receiptItemsTitle">

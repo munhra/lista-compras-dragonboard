@@ -31,10 +31,12 @@ public final class LocalHttpServerService extends Service {
     private void startServerIfNeeded() {
         if (server != null && server.isAlive()) return;
         server = new LocalHttpServer(this, container.dashboardService,
-                container.productDetailsService, container.productCatalogService,
+                container.productDetailsService, container.productImageService,
+                container.productCatalogService,
                 container.shoppingItemService,
                 container.pendingAssociationService, container.purchaseHistoryService,
-                container.nfceImportService, container.qrImageDecoder);
+                container.nfceImportService, container.qrImageDecoder,
+                container.backupPreferences, container.databaseBackupManager);
         try {
             server.start(NanoHTTPD.SOCKET_READ_TIMEOUT, false);
             container.serverStatus.markRunning();

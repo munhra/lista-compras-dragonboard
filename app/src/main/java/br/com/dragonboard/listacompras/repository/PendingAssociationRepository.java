@@ -41,7 +41,7 @@ public final class PendingAssociationRepository {
                         "FROM purchase_items i " +
                         "JOIN purchases n ON n.id = i.purchase_id " +
                         "JOIN merchants m ON m.id = n.merchant_id " +
-                        "WHERE i.product_id IS NULL " + filter +
+                        "WHERE n.archived_at IS NULL AND i.product_id IS NULL " + filter +
                         "ORDER BY COALESCE(n.issued_at, n.created_at) DESC, i.id DESC " +
                         "LIMIT ? OFFSET ?",
                 arguments.toArray(new String[arguments.size()]));
@@ -83,7 +83,7 @@ public final class PendingAssociationRepository {
                 "SELECT COUNT(*) FROM purchase_items i " +
                         "JOIN purchases n ON n.id = i.purchase_id " +
                         "JOIN merchants m ON m.id = n.merchant_id " +
-                        "WHERE i.product_id IS NULL " + filter,
+                        "WHERE n.archived_at IS NULL AND i.product_id IS NULL " + filter,
                 arguments.toArray(new String[arguments.size()]));
         try {
             cursor.moveToFirst();
@@ -115,7 +115,7 @@ public final class PendingAssociationRepository {
                         "FROM purchase_items i " +
                         "JOIN purchases n ON n.id = i.purchase_id " +
                         "JOIN merchants m ON m.id = n.merchant_id " +
-                        "WHERE i.product_id IS NULL AND (" +
+                        "WHERE n.archived_at IS NULL AND i.product_id IS NULL AND (" +
                         "i.receipt_description LIKE ? ESCAPE '\\' OR " +
                         "i.reported_gtin LIKE ? ESCAPE '\\' OR " +
                         "i.merchant_code LIKE ? ESCAPE '\\' OR " +
@@ -237,7 +237,8 @@ public final class PendingAssociationRepository {
                         "m.cnpj, m.name FROM purchase_items i " +
                         "JOIN purchases n ON n.id = i.purchase_id " +
                         "JOIN merchants m ON m.id = n.merchant_id " +
-                        "WHERE i.id = ? AND i.product_id IS NULL",
+                        "WHERE i.id = ? AND i.product_id IS NULL " +
+                        "AND n.archived_at IS NULL",
                 new String[]{String.valueOf(itemId)});
         try {
             if (!cursor.moveToFirst()) {
@@ -336,7 +337,9 @@ public final class PendingAssociationRepository {
 
     private int linkMatchingPendingItems(SQLiteDatabase db, PendingContext item,
                                          long productId) {
-        StringBuilder where = new StringBuilder("product_id IS NULL AND (id = ?");
+        StringBuilder where = new StringBuilder(
+                "product_id IS NULL AND purchase_id IN " +
+                        "(SELECT id FROM purchases WHERE archived_at IS NULL) AND (id = ?");
         List<String> arguments = new ArrayList<String>();
         arguments.add(String.valueOf(item.itemId));
         if (item.reportedGtin != null && item.reportedGtin.trim().length() > 0) {

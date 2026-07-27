@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#164e2c">
     <title>Histórico de compras</title>
-    <link rel="stylesheet" href="/assets/app.css?v=20260724-6">
-    <script src="/assets/purchases.js?v=20260724-6" defer></script>
+    <link rel="stylesheet" href="/assets/app.css?v=20260727-7">
+    <script src="/assets/purchases.js?v=20260727-1" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -21,6 +21,10 @@
                 <a class="active" href="/compras" aria-current="page">Compras</a>
                 <a href="/produtos-comprados">Produtos comprados</a>
                 <a href="/produtos">Produtos</a>
+                <a class="settings-nav-link" href="/configuracoes"
+                   aria-label="Configurações" title="Configurações">
+                    <span aria-hidden="true">&#9881;</span>
+                </a>
             </nav>
             <div class="connection">
                 <span class="connection-dot"></span>
@@ -42,11 +46,26 @@
             Consultando compras armazenadas na DragonBoard…
         </div>
 
+        <div class="purchase-state-tabs" role="tablist"
+             aria-label="Estado das compras importadas">
+            <button id="activePurchases" class="purchase-state-tab active" type="button"
+                    role="tab" aria-selected="true">
+                Compras ativas
+            </button>
+            <button id="archivedPurchases" class="purchase-state-tab" type="button"
+                    role="tab" aria-selected="false">
+                Arquivadas
+            </button>
+        </div>
+
         <div id="emptyHistory" class="empty-state" hidden>
             <div class="empty-icon">⌁</div>
-            <h3>Nenhuma compra importada</h3>
-            <p>Use a tela inicial para fotografar ou colar a URL de uma NFC-e de São Paulo.</p>
-            <a class="secondary-action" href="/">Importar primeira compra</a>
+            <h3 id="emptyHistoryTitle">Nenhuma compra importada</h3>
+            <p id="emptyHistoryText">
+                Use a tela inicial para fotografar ou colar a URL de uma NFC-e de São Paulo.
+            </p>
+            <a id="emptyHistoryAction" class="secondary-action"
+               href="/">Importar primeira compra</a>
         </div>
 
         <ol id="purchaseList" class="purchase-list" aria-live="polite"></ol>
