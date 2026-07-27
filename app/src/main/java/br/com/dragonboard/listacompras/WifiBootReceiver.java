@@ -9,6 +9,8 @@ import android.net.wifi.WifiManager;
 import android.os.SystemClock;
 import android.util.Log;
 
+import br.com.dragonboard.listacompras.server.LocalHttpServerService;
+
 public final class WifiBootReceiver extends BroadcastReceiver {
     private static final String TAG = "WifiBootReceiver";
     private static final String ACTION_ENABLE_WIFI =
@@ -25,6 +27,7 @@ public final class WifiBootReceiver extends BroadcastReceiver {
             scheduleWifiEnable(context);
         } else if (ACTION_ENABLE_WIFI.equals(intent.getAction())) {
             enableWifi(context);
+            context.startService(new Intent(context, LocalHttpServerService.class));
             launchMainActivity(context);
         }
     }

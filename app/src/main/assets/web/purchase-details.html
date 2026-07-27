@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164e2c">
+    <title>Detalhes da compra</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260724-6">
+    <script src="/assets/purchase-details.js?v=20260724-6" defer></script>
+</head>
+<body>
+<main class="shell">
+    <header class="hero compact-hero">
+        <div>
+            <p class="eyebrow">DragonBoard · painel local</p>
+            <h1>Detalhes da compra</h1>
+        </div>
+        <div class="hero-actions">
+            <nav class="panel-nav" aria-label="Navegação principal">
+                <a href="/">Início</a>
+                <a class="active" href="/compras" aria-current="page">Compras</a>
+                <a href="/produtos-comprados">Produtos comprados</a>
+                <a href="/produtos">Produtos</a>
+            </nav>
+            <div class="connection">
+                <span class="connection-dot"></span>
+                <span id="connectionText">Conectando…</span>
+            </div>
+        </div>
+    </header>
+
+    <a class="back-link" href="/compras">‹ Voltar ao histórico</a>
+
+    <div id="detailStatus" class="history-status" role="status" aria-live="polite">
+        Consultando os dados armazenados da NFC-e…
+    </div>
+
+    <div id="purchaseContent" hidden>
+        <section class="receipt-overview" aria-labelledby="merchantName">
+            <div class="receipt-merchant">
+                <div>
+                    <p class="eyebrow dark">NFC-e de São Paulo</p>
+                    <h2 id="merchantName">Estabelecimento</h2>
+                    <p id="merchantMeta" class="receipt-merchant-meta"></p>
+                </div>
+                <div id="associationBadge" class="purchase-badge"></div>
+            </div>
+
+            <div class="receipt-summary">
+                <article class="summary-card total-card">
+                    <p>Total pago</p>
+                    <strong id="purchaseTotal">—</strong>
+                </article>
+                <article class="summary-card">
+                    <p>Descontos</p>
+                    <strong id="purchaseDiscount">—</strong>
+                </article>
+                <article class="summary-card">
+                    <p>Itens da nota</p>
+                    <strong id="purchaseItemCount">—</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="receipt-data" aria-labelledby="receiptDataTitle">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow dark">Identificação fiscal</p>
+                    <h2 id="receiptDataTitle">Dados da nota</h2>
+                </div>
+            </div>
+            <dl class="receipt-data-grid">
+                <div>
+                    <dt>Data de emissão</dt>
+                    <dd id="issuedAt">—</dd>
+                </div>
+                <div>
+                    <dt>Número</dt>
+                    <dd id="receiptNumber">—</dd>
+                </div>
+                <div>
+                    <dt>Série</dt>
+                    <dd id="receiptSeries">—</dd>
+                </div>
+                <div>
+                    <dt>Importada em</dt>
+                    <dd id="importedAt">—</dd>
+                </div>
+                <div class="access-key-row">
+                    <dt>Chave de acesso</dt>
+                    <dd id="accessKey">—</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="receipt-items-panel" aria-labelledby="receiptItemsTitle">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow dark">Snapshot da NFC-e</p>
+                    <h2 id="receiptItemsTitle">Itens comprados</h2>
+                </div>
+                <p id="itemsAssociationSummary" class="last-update"></p>
+            </div>
+            <ol id="receiptItemList" class="receipt-item-list"></ol>
+        </section>
+    </div>
+
+    <footer>Dados fiscais preservados localmente na DragonBoard · Porta 8080</footer>
+</main>
+</body>
+</html>

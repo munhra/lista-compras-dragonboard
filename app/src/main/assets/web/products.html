@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164e2c">
+    <title>Produtos reais</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260724-6">
+    <script src="/assets/products.js?v=20260724-6" defer></script>
+</head>
+<body>
+<main class="shell">
+    <header class="hero compact-hero">
+        <div>
+            <p class="eyebrow">DragonBoard · painel local</p>
+            <h1>Produtos reais</h1>
+        </div>
+        <div class="hero-actions">
+            <nav class="panel-nav" aria-label="Navegação principal">
+                <a href="/">Início</a>
+                <a href="/compras">Compras</a>
+                <a href="/produtos-comprados">Produtos comprados</a>
+                <a class="active" href="/produtos" aria-current="page">Produtos</a>
+            </nav>
+            <div class="connection">
+                <span class="connection-dot"></span>
+                <span id="connectionText">Conectando…</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="catalog-toolbar" aria-label="Ferramentas do catálogo">
+        <form id="catalogSearchForm" class="catalog-search">
+            <label for="catalogQuery">Pesquisar catálogo</label>
+            <div>
+                <input id="catalogQuery" type="search"
+                       placeholder="Nome, marca, GTIN ou código">
+                <button type="submit">Pesquisar</button>
+            </div>
+        </form>
+        <label class="catalog-filter">
+            <span>Exibir</span>
+            <select id="catalogFilter">
+                <option value="all">Todos os produtos</option>
+                <option value="missing-image">Sem imagem</option>
+                <option value="incomplete">Dados incompletos</option>
+            </select>
+        </label>
+        <div class="catalog-toolbar-actions">
+            <a class="secondary-action" href="/produtos">Itens impressos</a>
+            <button id="newProductButton" class="primary-action" type="button">
+                Cadastrar produto
+            </button>
+        </div>
+    </section>
+
+    <div id="catalogFeedback" class="import-status" role="status"
+         aria-live="polite" hidden></div>
+
+    <section id="productEditor" class="catalog-editor" hidden
+             aria-labelledby="productEditorTitle">
+        <div class="catalog-editor-heading">
+            <div>
+                <p class="eyebrow dark">Produto real</p>
+                <h2 id="productEditorTitle">Cadastrar produto</h2>
+            </div>
+            <button id="cancelProductEdit" class="text-button" type="button">Fechar</button>
+        </div>
+        <form id="productForm" class="catalog-product-form">
+            <input id="editingProductId" type="hidden">
+            <label class="wide-field">
+                <span>Nome *</span>
+                <input id="productFormName" required maxlength="160">
+            </label>
+            <label>
+                <span>Marca</span>
+                <input id="productFormBrand" maxlength="100">
+            </label>
+            <label>
+                <span>Categoria</span>
+                <input id="productFormCategory" maxlength="100">
+            </label>
+            <label>
+                <span>Unidade padrão *</span>
+                <input id="productFormUnit" value="un" required maxlength="20">
+            </label>
+            <label>
+                <span>Preço de referência</span>
+                <input id="productFormPrice" inputmode="decimal" value="0,00">
+            </label>
+            <label id="productGtinField" class="wide-field">
+                <span>GTIN inicial opcional</span>
+                <input id="productFormGtin" inputmode="numeric" maxlength="14">
+            </label>
+            <p class="catalog-form-note">
+                A previsão da lista agora pertence ao item impresso. Este valor é apenas uma
+                referência do produto concreto e não altera nenhuma NFC-e.
+            </p>
+            <button id="saveProductButton" class="primary-action" type="submit">
+                Salvar produto
+            </button>
+        </form>
+    </section>
+
+    <section class="catalog-panel" aria-labelledby="catalogTitle">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow dark">Mercadorias concretas</p>
+                <h2 id="catalogTitle">Produtos concretos</h2>
+            </div>
+            <p id="catalogCount" class="last-update">Carregando catálogo…</p>
+        </div>
+
+        <div id="catalogStatus" class="history-status" role="status" aria-live="polite">
+            Consultando produtos armazenados…
+        </div>
+
+        <div id="catalogEmpty" class="empty-state" hidden>
+            <div class="empty-icon">⌕</div>
+            <h3>Nenhum produto encontrado</h3>
+            <p>Altere a busca ou o filtro, ou cadastre um novo produto real.</p>
+        </div>
+
+        <ol id="catalogList" class="catalog-list"></ol>
+
+        <div class="history-actions">
+            <button id="loadMoreProducts" class="secondary-action" type="button" hidden>
+                Carregar mais produtos
+            </button>
+        </div>
+    </section>
+
+    <footer>Produtos concretos armazenados localmente · Porta 8080</footer>
+</main>
+</body>
+</html>

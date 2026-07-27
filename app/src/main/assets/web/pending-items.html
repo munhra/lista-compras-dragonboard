@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164e2c">
+    <title>Produtos comprados</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260724-8">
+    <script src="/assets/pending-items.js?v=20260724-8" defer></script>
+</head>
+<body>
+<main class="shell">
+    <header class="hero compact-hero">
+        <div>
+            <p class="eyebrow">DragonBoard · painel local</p>
+            <h1>Produtos comprados</h1>
+        </div>
+        <div class="hero-actions">
+            <nav class="panel-nav" aria-label="Navegação principal">
+                <a href="/">Início</a>
+                <a href="/compras">Compras</a>
+                <a class="active" href="/produtos-comprados" aria-current="page">Produtos comprados</a>
+                <a href="/produtos">Produtos</a>
+            </nav>
+            <div class="connection">
+                <span class="connection-dot"></span>
+                <span id="connectionText">Conectando…</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="association-intro">
+        <div>
+            <p class="eyebrow dark">Importados das NFC-e</p>
+            <h2>Produtos disponíveis para associação</h2>
+            <p>
+                Estes produtos foram encontrados nas notas e ainda não possuem um produto
+                concreto confirmado. Pesquise o catálogo primeiro e crie um produto somente
+                quando tiver certeza de que ele ainda não existe.
+            </p>
+        </div>
+        <div class="association-rule">
+            Nenhum produto é criado automaticamente.
+        </div>
+    </section>
+
+    <section class="list-search-toolbar" aria-label="Pesquisar produtos comprados">
+        <form id="purchasedSearchForm" class="catalog-search">
+            <label for="purchasedQuery">Pesquisar produtos comprados</label>
+            <div>
+                <input id="purchasedQuery" type="search"
+                       placeholder="Descrição, mercado, GTIN ou código">
+                <button type="submit">Pesquisar</button>
+            </div>
+        </form>
+        <button id="clearPurchasedSearch" class="secondary-action" type="button" hidden>
+            Limpar busca
+        </button>
+    </section>
+
+    <div id="associationFeedback" class="import-status" role="status"
+         aria-live="polite" hidden></div>
+
+    <section class="pending-panel" aria-labelledby="pendingTitle">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow dark">Snapshots preservados das notas</p>
+                <h2 id="pendingTitle">Disponíveis para associação</h2>
+            </div>
+            <p id="pendingCount" class="last-update">Carregando itens…</p>
+        </div>
+
+        <div id="pendingStatus" class="history-status" role="status" aria-live="polite">
+            Consultando produtos comprados ainda não associados…
+        </div>
+
+        <div id="pendingEmpty" class="empty-state" hidden>
+            <div class="empty-icon">✓</div>
+            <h3 id="purchasedEmptyTitle">Nenhum produto aguardando associação</h3>
+            <p id="purchasedEmptyText">Todos os produtos importados já estão ligados ao catálogo concreto.</p>
+        </div>
+
+        <ol id="pendingList" class="pending-list"></ol>
+
+        <div class="history-actions">
+            <button id="loadMorePending" class="secondary-action" type="button" hidden>
+                Carregar mais itens
+            </button>
+        </div>
+    </section>
+
+    <footer>Associações confirmadas localmente na DragonBoard · Porta 8080</footer>
+</main>
+</body>
+</html>

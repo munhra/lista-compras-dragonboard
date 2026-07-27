@@ -10,11 +10,19 @@ INTERNAL = ROOT / "data" / "catalog" / "catalog_internal.json"
 PRICES = ROOT / "data" / "catalog" / "catalog_prices.json"
 IMAGES = ROOT / "data" / "catalog" / "catalog_images.json"
 OUTPUT = ROOT / "app" / "src" / "main" / "assets" / "catalog.json"
+MAX_PRINTED_ITEMS = 50
 
 
 def display_name(item):
     parts = [item.get("produto", ""), item.get("marca", ""), item.get("embalagem", "")]
     return " - ".join(part.strip() for part in parts if part and part.strip())
+
+
+def shopping_code(rank):
+    rank = int(rank)
+    if not 1 <= rank <= MAX_PRINTED_ITEMS:
+        raise SystemExit("O rank dos itens impressos deve estar entre 1 e 50")
+    return "SHOP:{:03d}".format(rank)
 
 
 def main():
@@ -35,6 +43,7 @@ def main():
     products = [
         dict({
             "rank": int(item["rank"]),
+            "shopping_code": shopping_code(item["rank"]),
             "barcode": str(item["gtin"]),
             "name": display_name(item),
             "price_cents": price_by_gtin.get(str(item["gtin"]), 0),
@@ -49,6 +58,7 @@ def main():
     products.extend(
         {
             "rank": int(item["rank"]),
+            "shopping_code": shopping_code(item["rank"]),
             "barcode": item["codigo_interno"],
             "name": display_name(item),
             "price_cents": 0,
@@ -63,6 +73,11 @@ def main():
     barcodes = [product["barcode"] for product in products]
     if len(barcodes) != len(set(barcodes)):
         raise SystemExit("Existem códigos duplicados no catálogo")
+    shopping_codes = [product["shopping_code"] for product in products]
+    if len(shopping_codes) != len(set(shopping_codes)):
+        raise SystemExit("Existem ranks duplicados no catálogo impresso")
+    if len(products) > MAX_PRINTED_ITEMS:
+        raise SystemExit("O catálogo impresso aceita no máximo 50 itens")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(products, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("Produtos exportados:", len(products))

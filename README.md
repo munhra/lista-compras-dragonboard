@@ -2,6 +2,8 @@
 
 Aplicativo Android offline, em Java/XML, para Android 5.1.1 (API 22). O leitor USB é tratado como teclado HID: o app acumula os caracteres e processa o código quando recebe `Enter`.
 
+Além da interface Android nativa, o aplicativo serve um painel HTTP de consulta na porta `8080`. Celulares e computadores conectados à mesma rede local podem acompanhar a lista aberta sem instalar outro aplicativo e sem acesso à internet.
+
 ## Versão mínima
 
 O catálogo SQLite é criado na primeira execução com:
@@ -12,7 +14,7 @@ O catálogo SQLite é criado na primeira execução com:
 | `7891910000197` | Feijão 1 kg | R$ 8,99 |
 | `7894900011517` | Café 500 g | R$ 15,90 |
 
-Ler novamente o mesmo código soma uma unidade. O catálogo e o carrinho ficam em `shopping.db`, sem acesso à rede.
+Ler novamente o mesmo código soma uma unidade. O catálogo e as listas ficam em `shopping.db`, sem acesso à rede. Ao finalizar uma compra, a lista atual é preservada no histórico SQLite e uma nova lista vazia é aberta. Instalações atualizadas da versão 0.2.0 migram automaticamente o carrinho existente para esse formato.
 
 Comandos especiais (também podem ser digitados e finalizados com Enter):
 
@@ -32,7 +34,7 @@ Pré-requisitos: Android Studio com JDK 17, Android SDK Platform 35 e Build Tool
 2. Use **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
 3. O APK de desenvolvimento será criado em `app/build/outputs/apk/debug/app-debug.apk`.
 
-O repositório não inclui o Gradle Wrapper binário. Na primeira abertura, o Android Studio baixa uma distribuição compatível com o Android Gradle Plugin 9.0.1 (Gradle 9.1 ou superior) e usa JDK 17. Para uma estação de build já configurada, também é possível executar `gradle assembleDebug` na raiz.
+O repositório inclui o Gradle Wrapper. Na primeira compilação, ele baixa a distribuição compatível com o Android Gradle Plugin 9.0.1 e usa JDK 17. Também é possível executar `gradlew.bat assembleDebug` na raiz em uma estação Windows já configurada.
 
 ## Instalar na DragonBoard
 
@@ -52,6 +54,32 @@ Para abrir pelo ADB:
 ```text
 adb shell am start -n br.com.dragonboard.listacompras/.MainActivity
 ```
+
+## Painel web local
+
+O endereço aparece no rodapé da tela Android no formato `http://192.168.x.x:8080`. Abra esse endereço em outro aparelho conectado ao mesmo Wi-Fi. Não é necessário, nem recomendado, criar encaminhamento da porta 8080 no roteador.
+
+Rotas disponíveis nesta fase:
+
+| Rota | Conteúdo |
+|---|---|
+| `/` | Resumo responsivo da lista aberta |
+| `/compras` | Histórico de compras importadas |
+| `/compras/{id}` | Detalhes e itens de uma compra |
+| `/produtos-comprados` | Produtos das notas disponíveis para associação |
+| `/pendencias` | Atalho compatível para produtos comprados |
+| `/produtos` | Itens impressos e suas alternativas concretas |
+| `/produtos-reais` | Catálogo pesquisável de produtos concretos |
+| `/produtos/{id}` | Detalhes, códigos e ocorrências do produto |
+| `/itens-planejados` | Atalho compatível para os itens impressos |
+| `/api/v1/dashboard` | Resumo em JSON e itens recentes |
+| `/api/v1/products` | Consulta paginada e cadastro do catálogo |
+| `/api/v1/shopping-items` | Gestão dos itens planejados e associações |
+| `/health` | Estado básico do servidor |
+
+HTML, CSS e JavaScript são empacotados no APK. O painel não usa CDN, fontes remotas, telemetria ou APIs externas. Se o Wi-Fi ainda não tiver recebido um endereço, o aplicativo mostrará que está aguardando a rede.
+
+A arquitetura, o schema SQLite e os limites da primeira fase estão detalhados em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ### Wi-Fi ao inicializar
 
@@ -85,7 +113,7 @@ Se o scanner usa layout de teclado diferente, teste primeiro os três EANs numé
 
 ## Códigos de barras para teste
 
-A folha A4 do catálogo completo está em [`output/pdf/codigos_barras_catalogo_completo.pdf`](output/pdf/codigos_barras_catalogo_completo.pdf). Ela reúne os 34 GTINs confirmados, 4 códigos internos e 5 comandos em uma única página. Imprima em tamanho real (100%), sem ajustar à página.
+A folha A4 do catálogo completo está em [`output/pdf/codigos_barras_catalogo_completo.pdf`](output/pdf/codigos_barras_catalogo_completo.pdf). Ela reúne 38 códigos internos `SHOP:nnn` e 5 comandos em uma única página. Cada código representa uma intenção da lista e pode aceitar vários produtos concretos. Imprima em tamanho real (100%), sem ajustar à página.
 
 A folha reduzida de testes continua disponível em [`output/pdf/codigos_barras_teste.pdf`](output/pdf/codigos_barras_teste.pdf).
 

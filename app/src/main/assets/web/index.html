@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164e2c">
+    <title>Lista de Compras</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260724-6">
+    <script src="/assets/app.js?v=20260724-6" defer></script>
+</head>
+<body>
+<main class="shell">
+    <header class="hero">
+        <div>
+            <p class="eyebrow">DragonBoard · painel local</p>
+            <h1>Lista de Compras</h1>
+        </div>
+        <div class="hero-actions">
+            <nav class="panel-nav" aria-label="Navegação principal">
+                <a class="active" href="/" aria-current="page">Início</a>
+                <a href="/compras">Compras</a>
+                <a href="/produtos-comprados">Produtos comprados</a>
+                <a href="/produtos">Produtos</a>
+            </nav>
+            <div class="connection">
+                <span class="connection-dot"></span>
+                <span id="connectionText">Conectando…</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="summary" aria-label="Resumo da lista aberta">
+        <article class="summary-card total-card">
+            <p>Valor parcial</p>
+            <strong id="totalValue">R$ 0,00</strong>
+        </article>
+        <article class="summary-card">
+            <p>Itens na lista</p>
+            <strong id="itemCount">0</strong>
+        </article>
+        <article class="summary-card date-card">
+            <p>Lista aberta</p>
+            <strong id="openedAt">—</strong>
+        </article>
+    </section>
+
+    <section class="import-panel" aria-labelledby="nfceTitle">
+        <div class="import-copy">
+            <p class="eyebrow dark">Histórico de compras</p>
+            <h2 id="nfceTitle">Importar NFC-e de São Paulo</h2>
+            <p>Fotografe o QR Code impresso no cupom. A consulta é feita diretamente na SEFAZ-SP.</p>
+        </div>
+        <div class="import-actions">
+            <label for="qrImage" class="primary-action" id="cameraButton">Fotografar QR Code</label>
+            <input id="qrImage" class="visually-hidden" type="file" accept="image/*"
+                   capture="environment">
+            <details class="manual-import">
+                <summary>Ou colar a URL do QR Code</summary>
+                <form id="nfceUrlForm">
+                    <label for="nfceUrl">URL oficial da SEFAZ-SP</label>
+                    <div class="url-row">
+                        <input id="nfceUrl" name="qrContent" type="url" inputmode="url"
+                               autocomplete="off" placeholder="https://nfce.fazenda.sp.gov.br/…"
+                               required>
+                        <button type="submit">Importar</button>
+                    </div>
+                </form>
+            </details>
+        </div>
+        <div id="nfceStatus" class="import-status" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="items-panel">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow dark">Atualização automática</p>
+                <h2>Adicionados recentemente</h2>
+            </div>
+            <p id="lastUpdate" class="last-update">Aguardando dados</p>
+        </div>
+        <div id="emptyState" class="empty-state">
+            <div class="empty-icon">✓</div>
+            <h3>A lista está vazia</h3>
+            <p>Leia um código de barras na DragonBoard para começar.</p>
+        </div>
+        <ol id="itemList" class="item-list" aria-live="polite"></ol>
+    </section>
+
+    <footer>Disponível somente nesta rede local · Porta 8080</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,99 @@
+# Arquitetura local Android + HTTP
+
+## Objetivos e limites
+
+A DragonBoard continua executando um único aplicativo Android nativo, compatível com Android 5.1.1/API 22. A interface principal permanece em Java/XML e recebe o leitor USB como teclado HID na `MainActivity`. Não há WebView, AndroidX ou Compose.
+
+O painel HTTP é uma visualização adicional dos mesmos dados locais e permite importar
+NFC-e emitidas no estado de São Paulo. Nenhuma porta precisa ser exposta no roteador.
+
+## Componentes
+
+```text
+Leitor HID -> MainActivity -> ShoppingListService ----+
+                                                     +-> ShoppingListRepository -> shopping.db
+Navegador -> LocalHttpServer -> DashboardService ----+
+                            +-> NfceImportService ----+
+```
+
+- `ShoppingApplication` mantém um `AppContainer` por processo.
+- `ShoppingDb` é responsável somente pelo ciclo de vida e pelas migrações do SQLite.
+- `ProductRepository`, `ShoppingItemRepository` e `ShoppingListRepository` concentram SQL e transações.
+- `ShoppingListService` oferece as operações usadas pela Activity: adicionar, limpar, desfazer, finalizar e consultar.
+- `DashboardService` monta a leitura usada pelo servidor.
+- `LocalHttpServerService` mantém o NanoHTTPD ativo independentemente da recriação da Activity.
+- `LocalHttpServer` aceita apenas rotas e métodos explicitamente definidos.
+- `NfceImportService` valida o QR Code, consulta o DANFE público da SEFAZ-SP e grava
+  cabeçalho e itens em uma única transação.
+- `NetworkAddressResolver` descobre o IPv4 da interface Wi-Fi ou Ethernet para exibição na tela.
+
+O helper SQLite é compartilhado dentro do processo. Alterações são transacionais e as requisições HTTP usam as threads do NanoHTTPD, sem acessar views ou estado da Activity.
+
+## Servidor HTTP
+
+- Implementação: `org.nanohttpd:nanohttpd:2.3.1`, módulo core.
+- Porta fixa: `8080`.
+- Bind: interfaces locais disponíveis; a acessibilidade externa continua sujeita ao roteamento da rede e não deve haver port forwarding.
+- Runtime: todos os recursos visuais estão dentro do APK. A única conexão de saída do
+  importador é HTTPS para `nfce.fazenda.sp.gov.br`.
+- Ciclo de vida: Android `Service` não exportado e `START_STICKY`.
+- API de leitura: `GET`/`HEAD` em `/`, `/assets/app.css`, `/assets/app.js`, `/health`
+  e `/api/v1/dashboard`.
+- API NFC-e: `POST /api/v1/nfce/decode-qr` e `POST /api/v1/nfce/import`.
+- Segurança: rotas fechadas por padrão, CSP, `nosniff`, limite de upload, allowlist HTTPS
+  da SEFAZ-SP e cabeçalho customizado nas mutações para bloquear formulários cross-site.
+
+O painel continua destinado somente à rede local. Antes de expor a porta fora dessa rede,
+deverá ser adicionado um mecanismo de autenticação.
+
+## SQLite versão 10
+
+Produtos usam identidade interna e seus códigos ficam em `product_gtins`,
+`product_local_codes` e `merchant_product_codes`. Compras realizadas são armazenadas em
+`purchases` e `purchase_items`; itens não associados permanecem com `product_id` nulo.
+
+Um produto concreto pode ter zero ou mais GTINs. `product_gtins.is_primary` marca o código
+preferido para exibição e para futuras fontes de imagem, com índice parcial garantindo no
+máximo um GTIN principal por produto. Adicionar, remover ou trocar o principal é uma operação
+local: nesta fase não há consulta ao Cosmos nem a qualquer catálogo externo.
+
+Itens planejados e impressos são identidades separadas em `shopping_items`. Cada um recebe
+um código interno estável `SHOP:nnn` e pode aceitar vários produtos concretos por meio de
+`shopping_item_products`. Um produto concreto pertence a no máximo um item planejado, evitando
+ambiguidade quando um GTIN antigo é lido pelo scanner. `shopping_list_items` referencia o item
+planejado e preserva seus snapshots; já `purchase_items` continua referenciando o produto
+concreto efetivamente encontrado na nota.
+
+A migração 8 → 9 cria inicialmente um item planejado para cada entrada do catálogo embarcado,
+associa seu produto concreto original e converte listas abertas ou fechadas sem apagar itens.
+Os GTINs e códigos locais antigos continuam aceitos pelo scanner, mas as novas folhas usam os
+códigos internos `SHOP:001` a `SHOP:050`.
+
+A migração 9 → 10 acrescenta `is_primary` sem recriar a tabela e preserva todas as associações.
+Quando um produto já tem GTINs, o menor código em ordem textual é escolhido como principal
+inicial. Um GTIN válido informado por uma NFC-e pode ser associado ao produto confirmado e
+torna-se principal somente quando esse produto ainda não possui um principal; ele nunca
+substitui silenciosamente uma escolha existente.
+
+O comando `CMD:FINISH` continua fechando somente uma lista planejada. Apenas o importador
+NFC-e cria uma compra realizada.
+
+### Importação NFC-e paulista
+
+1. O navegador captura uma foto usando o seletor nativo de câmera.
+2. A imagem é enviada à DragonBoard e decodificada localmente com ZXing.
+3. O conteúdo deve apontar por HTTPS para o domínio e a rota oficiais da SEFAZ-SP.
+4. A chave é validada por UF, modelo 65 e dígito verificador.
+5. A DragonBoard consulta o DANFE público, valida chave e CNPJ e extrai os snapshots.
+6. O repositório impede duplicação pela chave e grava a compra atomicamente.
+
+O DANFE resumido paulista normalmente exibe apenas o código do estabelecimento (`cProd`).
+O importador nunca presume que esse código seja GTIN. Quando a própria resposta identifica
+explicitamente um GTIN válido, ele é preservado em `reported_gtin` e também pode resolver um
+produto já conhecido. Ao confirmar a associação de um item comprado, esse GTIN passa a integrar
+o produto e vira principal somente se ainda não houver outro; sem identificação explícita,
+o item é resolvido apenas por associações previamente confirmadas por CNPJ.
+
+## Próximas evoluções
+
+Os mesmos repositórios suportarão pesquisa/cadastro de produtos, histórico, exportação CSV/JSON, total mensal e previsão simples. O histórico não precisa de uma tabela de agregados: totais e intervalos podem ser calculados a partir das listas fechadas e de seus itens.

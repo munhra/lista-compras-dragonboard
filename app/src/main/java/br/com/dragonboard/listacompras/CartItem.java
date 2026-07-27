@@ -1,17 +1,20 @@
 package br.com.dragonboard.listacompras;
 
-final class CartItem {
-    final String barcode;
-    final String name;
-    final int quantity;
-    final long priceCents;
-    final String imagePath;
+public final class CartItem {
+    public final String barcode;
+    public final String name;
+    public final int quantity;
+    public final long priceCents;
+    public final String imagePath;
+    public final long lastAddedAt;
 
-    CartItem(String barcode, String name, int quantity, long priceCents, String imagePath) {
+    public CartItem(String barcode, String name, int quantity, long priceCents,
+                    String imagePath, long lastAddedAt) {
         this.barcode = barcode;
         this.name = name;
         this.quantity = quantity;
         this.priceCents = priceCents;
         this.imagePath = imagePath;
+        this.lastAddedAt = lastAddedAt;
     }
 }

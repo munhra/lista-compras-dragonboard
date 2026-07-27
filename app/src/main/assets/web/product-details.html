@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164e2c">
+    <title>Detalhes do produto</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260724-9">
+    <script src="/assets/product-details.js?v=20260724-9" defer></script>
+</head>
+<body>
+<main class="shell">
+    <header class="hero compact-hero">
+        <div>
+            <p class="eyebrow">DragonBoard · painel local</p>
+            <h1>Detalhes do produto</h1>
+        </div>
+        <div class="hero-actions">
+            <nav class="panel-nav" aria-label="Navegação principal">
+                <a href="/">Início</a>
+                <a href="/compras">Compras</a>
+                <a href="/produtos-comprados">Produtos comprados</a>
+                <a class="active" href="/produtos" aria-current="page">Produtos</a>
+            </nav>
+            <div class="connection">
+                <span class="connection-dot"></span>
+                <span id="connectionText">Conectando…</span>
+            </div>
+        </div>
+    </header>
+
+    <a id="backLink" class="back-link" href="/produtos-reais">‹ Voltar aos produtos reais</a>
+
+    <div id="productStatus" class="history-status" role="status" aria-live="polite">
+        Consultando o produto real…
+    </div>
+
+    <div id="productContent" hidden>
+        <section class="product-overview" aria-labelledby="productName">
+            <div class="product-visual">
+                <img id="productImage" alt="" hidden>
+                <div id="productImagePlaceholder" class="product-image-placeholder">P</div>
+                <p id="imageCredit" class="image-credit" hidden></p>
+            </div>
+            <div class="product-copy">
+                <p class="eyebrow dark">Produto real</p>
+                <h2 id="productName">Produto</h2>
+                <p id="productMeta" class="product-meta"></p>
+                <div class="product-facts">
+                    <article>
+                        <span>Preço de referência</span>
+                        <strong id="plannedPrice">—</strong>
+                    </article>
+                    <article>
+                        <span>Último preço pago</span>
+                        <strong id="latestPaidPrice">—</strong>
+                    </article>
+                    <article>
+                        <span>Ocorrências em notas</span>
+                        <strong id="occurrenceCount">0</strong>
+                    </article>
+                </div>
+                <p class="planned-price-note">
+                    A previsão usada no carrinho pertence ao item impresso. Este valor é uma
+                    referência do produto concreto; os preços pagos vêm dos snapshots das NFC-e.
+                </p>
+            </div>
+        </section>
+
+        <section class="product-identifiers" aria-labelledby="identifiersTitle">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow dark">Identidade e associações</p>
+                    <h2 id="identifiersTitle">Códigos do produto</h2>
+                </div>
+            </div>
+
+            <div class="identifier-grid">
+                <article class="identifier-card">
+                    <h3>GTINs</h3>
+                    <form id="addGtinForm" class="gtin-add-form">
+                        <input id="newGtin" inputmode="numeric" autocomplete="off"
+                               minlength="8" maxlength="14" required
+                               placeholder="GTIN-8, 12, 13 ou 14"
+                               aria-label="Novo GTIN">
+                        <button type="submit">Adicionar</button>
+                    </form>
+                    <p class="identifier-help">
+                        O principal será usado como referência para imagens futuras.
+                        Nenhuma consulta externa é feita nesta versão.
+                    </p>
+                    <div id="gtinFeedback" class="inline-feedback" role="status"
+                         aria-live="polite" hidden></div>
+                    <div id="gtinList" class="code-chip-list"></div>
+                </article>
+                <article class="identifier-card">
+                    <h3>Códigos locais do aplicativo</h3>
+                    <div id="localCodeList" class="code-chip-list"></div>
+                </article>
+            </div>
+
+            <div class="merchant-code-heading">
+                <h3>Códigos confirmados por estabelecimento</h3>
+                <p id="merchantCodeCount"></p>
+            </div>
+            <div id="merchantCodeEmpty" class="inline-empty" hidden>
+                Nenhum código interno de supermercado foi confirmado para este produto.
+            </div>
+            <ol id="merchantCodeList" class="merchant-code-list"></ol>
+        </section>
+
+        <section class="price-history-panel" aria-labelledby="priceHistoryTitle">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow dark">Preços efetivamente pagos</p>
+                    <h2 id="priceHistoryTitle">Histórico nas NFC-e</h2>
+                </div>
+                <p id="priceHistorySummary" class="last-update"></p>
+            </div>
+            <div id="priceHistoryEmpty" class="empty-state" hidden>
+                <div class="empty-icon">R$</div>
+                <h3>Ainda não há compras associadas</h3>
+                <p>O histórico aparecerá quando uma NFC-e estiver ligada a este produto.</p>
+            </div>
+            <ol id="priceHistoryList" class="price-history-list"></ol>
+        </section>
+    </div>
+
+    <footer>Produto real e histórico local da DragonBoard · Porta 8080</footer>
+</main>
+</body>
+</html>

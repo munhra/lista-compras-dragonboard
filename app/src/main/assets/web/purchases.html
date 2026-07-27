@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164e2c">
+    <title>Histórico de compras</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260724-6">
+    <script src="/assets/purchases.js?v=20260724-6" defer></script>
+</head>
+<body>
+<main class="shell">
+    <header class="hero compact-hero">
+        <div>
+            <p class="eyebrow">DragonBoard · painel local</p>
+            <h1>Histórico de compras</h1>
+        </div>
+        <div class="hero-actions">
+            <nav class="panel-nav" aria-label="Navegação principal">
+                <a href="/">Início</a>
+                <a class="active" href="/compras" aria-current="page">Compras</a>
+                <a href="/produtos-comprados">Produtos comprados</a>
+                <a href="/produtos">Produtos</a>
+            </nav>
+            <div class="connection">
+                <span class="connection-dot"></span>
+                <span id="connectionText">Conectando…</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="history-panel" aria-labelledby="historyTitle">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow dark">NFC-e importadas</p>
+                <h2 id="historyTitle">Compras realizadas</h2>
+            </div>
+            <p id="purchaseCount" class="last-update">Carregando histórico…</p>
+        </div>
+
+        <div id="historyStatus" class="history-status" role="status" aria-live="polite">
+            Consultando compras armazenadas na DragonBoard…
+        </div>
+
+        <div id="emptyHistory" class="empty-state" hidden>
+            <div class="empty-icon">⌁</div>
+            <h3>Nenhuma compra importada</h3>
+            <p>Use a tela inicial para fotografar ou colar a URL de uma NFC-e de São Paulo.</p>
+            <a class="secondary-action" href="/">Importar primeira compra</a>
+        </div>
+
+        <ol id="purchaseList" class="purchase-list" aria-live="polite"></ol>
+
+        <div class="history-actions">
+            <button id="loadMore" class="secondary-action" type="button" hidden>
+                Carregar mais compras
+            </button>
+        </div>
+    </section>
+
+    <footer>Histórico armazenado localmente na DragonBoard · Porta 8080</footer>
+</main>
+</body>
+</html>

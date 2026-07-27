@@ -23,6 +23,7 @@ COMMANDS = [
     ("Pagina acima", "900000000004"),
     ("Pagina abaixo", "900000000005"),
 ]
+MAX_PRINTED_ITEMS = 50
 
 
 def ascii_text(value):
@@ -46,11 +47,18 @@ def load_items():
     items = []
     for item in approved:
         name = "{} {}".format(item["produto"], item.get("marca", "")).strip()
-        items.append((int(item["rank"]), "GTIN", name, str(item["gtin"])))
+        rank = int(item["rank"])
+        items.append((rank, "ITEM", name, "SHOP:{:03d}".format(rank)))
     for item in internal:
         name = "{} {}".format(item["produto"], item.get("marca", "")).strip()
-        items.append((int(item["rank"]), "INTERNO", name, item["codigo_interno"]))
+        rank = int(item["rank"])
+        items.append((rank, "ITEM", name, "SHOP:{:03d}".format(rank)))
     items.sort(key=lambda row: row[0])
+    ranks = [row[0] for row in items]
+    if len(items) > MAX_PRINTED_ITEMS:
+        raise SystemExit("O catálogo impresso aceita no máximo 50 itens")
+    if len(ranks) != len(set(ranks)) or any(not 1 <= rank <= 50 for rank in ranks):
+        raise SystemExit("Os ranks devem ser únicos e estar entre 1 e 50")
     for offset, (name, value) in enumerate(COMMANDS, start=100):
         items.append((offset, "COMANDO", name, value))
     return items
@@ -58,8 +66,7 @@ def load_items():
 
 def draw_label(pdf, x, y, width, height, kind, name, value):
     colors = {
-        "GTIN": HexColor("#236B35"),
-        "INTERNO": HexColor("#245A9A"),
+        "ITEM": HexColor("#236B35"),
         "COMANDO": HexColor("#A04422"),
     }
     pdf.setStrokeColor(HexColor("#C9D1C9"))
@@ -90,7 +97,8 @@ def draw_label(pdf, x, y, width, height, kind, name, value):
 
 def main():
     items = load_items()
-    columns, rows = 4, 11
+    columns = 4
+    rows = 11 if len(items) <= 44 else 14
     if len(items) > columns * rows:
         raise SystemExit("O catálogo não cabe em uma única folha A4")
 

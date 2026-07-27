@@ -1,0 +1,335 @@
+(function () {
+    "use strict";
+
+    var productStatus = document.getElementById("productStatus");
+    var productContent = document.getElementById("productContent");
+    var connection = document.querySelector(".connection");
+    var connectionText = document.getElementById("connectionText");
+    var activeProductId = null;
+
+    function money(cents) {
+        if (cents === null || typeof cents === "undefined") return "Não informado";
+        return (cents / 100).toLocaleString("pt-BR", {
+            style: "currency", currency: "BRL"
+        });
+    }
+
+    function dateTime(milliseconds) {
+        if (!milliseconds) return "Data não informada";
+        return new Date(milliseconds).toLocaleString("pt-BR", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function dateOnly(value) {
+        if (!value) return "";
+        var parsed = new Date(value + "T12:00:00");
+        if (isNaN(parsed.getTime())) return value;
+        return parsed.toLocaleDateString("pt-BR");
+    }
+
+    function cnpj(value) {
+        if (!value || value.length !== 14) return value || "CNPJ não informado";
+        return value.slice(0, 2) + "." + value.slice(2, 5) + "." +
+            value.slice(5, 8) + "/" + value.slice(8, 12) + "-" + value.slice(12);
+    }
+
+    function quantity(value) {
+        var numeric = Number(value);
+        if (!isFinite(numeric)) return value;
+        return numeric.toLocaleString("pt-BR", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 3
+        });
+    }
+
+    function plural(count, singular, pluralForm) {
+        return count + " " + (count === 1 ? singular : pluralForm);
+    }
+
+    function element(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (typeof text !== "undefined") node.textContent = text;
+        return node;
+    }
+
+    function initials(name) {
+        var words = name.trim().split(/\s+/);
+        return (words[0].charAt(0) +
+            (words.length > 1 ? words[1].charAt(0) : "")).toUpperCase();
+    }
+
+    function renderCodes(containerId, codes, emptyMessage) {
+        var container = document.getElementById(containerId);
+        if (codes.length === 0) {
+            container.appendChild(element("span", "code-empty", emptyMessage));
+            return;
+        }
+        codes.forEach(function (code) {
+            container.appendChild(element("span", "code-chip", code));
+        });
+    }
+
+    function responseJson(response) {
+        return response.json().catch(function () {
+            return { error: "Resposta inválida da DragonBoard" };
+        }).then(function (body) {
+            if (!response.ok) throw new Error(body.error || "Operação não concluída");
+            return body;
+        });
+    }
+
+    function postForm(url, values) {
+        var body = new URLSearchParams();
+        Object.keys(values).forEach(function (name) { body.set(name, values[name]); });
+        return fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                "X-DragonBoard-Request": "1"
+            },
+            body: body.toString()
+        }).then(responseJson);
+    }
+
+    function gtinFeedback(message, error) {
+        var feedback = document.getElementById("gtinFeedback");
+        feedback.hidden = false;
+        feedback.className = "inline-feedback" + (error ? " error" : "");
+        feedback.textContent = message;
+    }
+
+    function mutateGtin(action, gtin, successMessage) {
+        return postForm("/api/v1/products/" + activeProductId + "/gtins/" + action, {
+            gtin: gtin
+        }).then(function (result) {
+            renderGtins(result.gtins, result.primaryGtin);
+            gtinFeedback(successMessage, false);
+            return result;
+        }).catch(function (error) {
+            gtinFeedback(error.message, true);
+            throw error;
+        });
+    }
+
+    function renderGtins(gtins, primaryGtin) {
+        var container = document.getElementById("gtinList");
+        container.textContent = "";
+        container.className = "gtin-management-list";
+        if (gtins.length === 0) {
+            container.appendChild(element("span", "code-empty", "Nenhum GTIN associado"));
+            return;
+        }
+        gtins.forEach(function (gtin) {
+            var row = element("div", "gtin-management-row");
+            var code = element("div", "gtin-code", gtin);
+            if (gtin === primaryGtin) {
+                code.appendChild(element("span", "gtin-primary", "Principal"));
+            }
+            var actions = element("div", "gtin-actions");
+            if (gtin !== primaryGtin) {
+                var primary = element("button", "text-button", "Tornar principal");
+                primary.type = "button";
+                primary.addEventListener("click", function () {
+                    if (!window.confirm("Usar " + gtin + " como GTIN principal?")) return;
+                    primary.disabled = true;
+                    mutateGtin("primary", gtin, "GTIN principal atualizado.")
+                        .catch(function () { primary.disabled = false; });
+                });
+                actions.appendChild(primary);
+            }
+            var remove = element("button", "text-button danger", "Remover");
+            remove.type = "button";
+            remove.addEventListener("click", function () {
+                var detail = gtin === primaryGtin && gtins.length > 1 ?
+                    " Outro GTIN será escolhido como principal." : "";
+                if (!window.confirm("Remover o GTIN " + gtin + "?" + detail)) return;
+                remove.disabled = true;
+                mutateGtin("remove", gtin, "GTIN removido.")
+                    .catch(function () { remove.disabled = false; });
+            });
+            actions.appendChild(remove);
+            row.appendChild(code);
+            row.appendChild(actions);
+            container.appendChild(row);
+        });
+    }
+
+    function merchantCodeElement(association) {
+        var row = element("li", "merchant-code-row");
+        var merchant = element("div", "");
+        merchant.appendChild(element("strong", "",
+            association.merchantName || "Estabelecimento sem nome"));
+        merchant.appendChild(element("span", "",
+            "CNPJ " + cnpj(association.merchantCnpj)));
+        var code = element("div", "merchant-code-value");
+        code.appendChild(element("span", "", "Código interno"));
+        code.appendChild(element("strong", "", association.merchantCode));
+        row.appendChild(merchant);
+        row.appendChild(code);
+        return row;
+    }
+
+    function occurrenceElement(occurrence) {
+        var row = element("li", "price-history-row");
+        var link = element("a", "price-history-link");
+        link.href = "/compras/" + occurrence.purchaseId;
+
+        var context = element("div", "price-history-context");
+        context.appendChild(element("strong", "",
+            occurrence.merchantName || "Estabelecimento sem nome"));
+        context.appendChild(element("span", "",
+            dateTime(occurrence.issuedAt || occurrence.importedAt) +
+            " · " + occurrence.receiptDescription));
+
+        var values = element("div", "price-history-values");
+        values.appendChild(element("strong", "", money(occurrence.unitPriceCents)));
+        values.appendChild(element("span", "",
+            "por " + occurrence.unit + " · " + quantity(occurrence.quantity) + " " +
+            occurrence.unit + " · total " + money(occurrence.totalCents)));
+        if (occurrence.discountCents > 0) {
+            values.appendChild(element("span", "history-discount",
+                "Desconto " + money(occurrence.discountCents)));
+        }
+        values.appendChild(element("span", "history-open", "Ver compra ›"));
+
+        link.appendChild(context);
+        link.appendChild(values);
+        row.appendChild(link);
+        return row;
+    }
+
+    function renderImage(product) {
+        var image = document.getElementById("productImage");
+        var placeholder = document.getElementById("productImagePlaceholder");
+        placeholder.textContent = initials(product.name);
+        if (product.imageUrl) {
+            image.src = product.imageUrl;
+            image.alt = "Imagem de " + product.name;
+            image.hidden = false;
+            placeholder.hidden = true;
+            image.addEventListener("error", function () {
+                image.hidden = true;
+                placeholder.hidden = false;
+            });
+        }
+        if (product.imageSource) {
+            var credit = document.getElementById("imageCredit");
+            credit.hidden = false;
+            credit.textContent = "Imagem: " + product.imageSource +
+                (product.imageUpdatedAt ? " · " + dateOnly(product.imageUpdatedAt) : "");
+            if (product.imageSourceUrl &&
+                    product.imageSourceUrl.indexOf("https://") === 0) {
+                var sourceLink = element("a", "", "Abrir fonte");
+                sourceLink.href = product.imageSourceUrl;
+                sourceLink.target = "_blank";
+                sourceLink.rel = "noopener noreferrer";
+                credit.appendChild(document.createTextNode(" · "));
+                credit.appendChild(sourceLink);
+            }
+        }
+    }
+
+    function render(product) {
+        document.title = product.name + " · Produto";
+        document.getElementById("productName").textContent = product.name;
+        var meta = [];
+        if (product.brand) meta.push(product.brand);
+        if (product.category) meta.push(product.category);
+        meta.push("Unidade padrão: " + product.unit);
+        document.getElementById("productMeta").textContent = meta.join(" · ");
+        document.getElementById("plannedPrice").textContent =
+            money(product.plannedPriceCents);
+        document.getElementById("occurrenceCount").textContent =
+            String(product.purchaseOccurrences.length);
+        document.getElementById("latestPaidPrice").textContent =
+            product.purchaseOccurrences.length > 0 ?
+                money(product.purchaseOccurrences[0].unitPriceCents) : "Sem histórico";
+
+        renderImage(product);
+        renderGtins(product.gtins, product.primaryGtin);
+        renderCodes("localCodeList", product.localCodes, "Nenhum código local");
+
+        document.getElementById("merchantCodeCount").textContent =
+            plural(product.merchantCodes.length, "associação confirmada",
+                "associações confirmadas");
+        document.getElementById("merchantCodeEmpty").hidden =
+            product.merchantCodes.length !== 0;
+        var merchantList = document.getElementById("merchantCodeList");
+        product.merchantCodes.forEach(function (association) {
+            merchantList.appendChild(merchantCodeElement(association));
+        });
+
+        var occurrences = product.purchaseOccurrences;
+        document.getElementById("priceHistoryEmpty").hidden = occurrences.length !== 0;
+        document.getElementById("priceHistorySummary").textContent =
+            occurrences.length === 0 ? "Sem preços pagos" :
+                plural(occurrences.length, "registro encontrado", "registros encontrados");
+        var historyList = document.getElementById("priceHistoryList");
+        occurrences.forEach(function (occurrence) {
+            historyList.appendChild(occurrenceElement(occurrence));
+        });
+
+        productStatus.hidden = true;
+        productContent.hidden = false;
+        connection.classList.remove("offline");
+        connectionText.textContent = "Conectado";
+    }
+
+    function showError(message) {
+        productStatus.className = "history-status error";
+        productStatus.textContent = message;
+        connection.classList.add("offline");
+        connectionText.textContent = "Sem conexão";
+    }
+
+    var purchaseMatch = window.location.search.match(/[?&]compra=([1-9][0-9]*)/);
+    if (purchaseMatch) {
+        var backLink = document.getElementById("backLink");
+        backLink.href = "/compras/" + purchaseMatch[1];
+        backLink.textContent = "‹ Voltar à compra";
+    }
+
+    var productMatch = window.location.pathname.match(/^\/produtos\/([1-9][0-9]*)$/);
+    if (!productMatch) {
+        showError("Endereço de produto inválido.");
+        return;
+    }
+    activeProductId = productMatch[1];
+
+    document.getElementById("addGtinForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var input = document.getElementById("newGtin");
+        var submit = event.currentTarget.querySelector("button");
+        var gtin = input.value.trim();
+        submit.disabled = true;
+        mutateGtin("add", gtin, "GTIN adicionado ao produto real.").then(function () {
+            input.value = "";
+        }).catch(function () {
+            input.focus();
+        }).then(function () {
+            submit.disabled = false;
+        });
+    });
+
+    fetch("/api/v1/products/" + activeProductId, { cache: "no-store" })
+        .then(function (response) {
+            return response.json().catch(function () {
+                return { error: "Resposta inválida da DragonBoard" };
+            }).then(function (body) {
+                if (!response.ok) {
+                    throw new Error(body.error || "Não foi possível carregar o produto");
+                }
+                return body;
+            });
+        })
+        .then(render)
+        .catch(function (error) {
+            showError(error.message);
+        });
+}());
