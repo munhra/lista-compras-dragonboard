@@ -8,6 +8,8 @@
     var purchaseStateAction = document.getElementById("purchaseStateAction");
     var administrationFeedback =
         document.getElementById("purchaseAdministrationFeedback");
+    var itemAssociationFeedback =
+        document.getElementById("itemAssociationFeedback");
     var currentPurchase = null;
 
     function money(cents) {
@@ -61,7 +63,207 @@
         return item;
     }
 
-    function receiptItemElement(item, index, purchaseId) {
+    function responseJson(response) {
+        return response.json().catch(function () {
+            return { error: "Resposta inválida da DragonBoard" };
+        }).then(function (body) {
+            if (!response.ok) throw new Error(body.error || "Operação não concluída");
+            return body;
+        });
+    }
+
+    function postForm(url, values) {
+        var body = new URLSearchParams();
+        Object.keys(values).forEach(function (name) {
+            if (values[name] !== null && typeof values[name] !== "undefined") {
+                body.set(name, values[name]);
+            }
+        });
+        return fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                "X-DragonBoard-Request": "1"
+            },
+            body: body.toString()
+        }).then(responseJson);
+    }
+
+    function setItemFeedback(kind, title, detail) {
+        itemAssociationFeedback.hidden = false;
+        itemAssociationFeedback.className = "import-status " + kind;
+        itemAssociationFeedback.textContent = "";
+        itemAssociationFeedback.appendChild(element("strong", "", title));
+        if (detail) itemAssociationFeedback.appendChild(element("p", "", detail));
+    }
+
+    function associationResultMessage(result) {
+        return result.linkedItemCount + (result.linkedItemCount === 1 ?
+            " ocorrência das NFC-e foi vinculada." :
+            " ocorrências das NFC-e foram vinculadas.");
+    }
+
+    function finishAssociation(result) {
+        return loadPurchase().then(function () {
+            setItemFeedback("success",
+                result.createdProduct ? "Produto criado e associado" :
+                    "Produto existente associado",
+                result.productName + " · " + associationResultMessage(result));
+        });
+    }
+
+    function associate(item, product, button) {
+        if (!window.confirm("Associar “" + item.receiptDescription +
+                "” ao produto “" + product.name + "”?")) return;
+        button.disabled = true;
+        postForm("/api/v1/pending-items/" + item.id + "/associate", {
+            productId: product.id
+        }).then(finishAssociation).catch(function (error) {
+            button.disabled = false;
+            setItemFeedback("error", "Não foi possível associar", error.message);
+        });
+    }
+
+    function productResult(item, product) {
+        var row = element("li", "product-search-result");
+        var details = element("div", "");
+        details.appendChild(element("strong", "", product.name));
+        var meta = [];
+        if (product.brand) meta.push(product.brand);
+        if (product.primaryCode) meta.push(product.primaryCode);
+        meta.push("unidade " + product.unit);
+        details.appendChild(element("span", "", meta.join(" · ")));
+        var button = element("button", "primary-small", "Associar");
+        button.type = "button";
+        button.addEventListener("click", function () {
+            associate(item, product, button);
+        });
+        row.appendChild(details);
+        row.appendChild(button);
+        return row;
+    }
+
+    function searchEditor(item) {
+        var editor = element("div", "association-editor");
+        editor.appendChild(element("h4", "", "Pesquisar produto existente"));
+        editor.appendChild(element("p", "editor-help",
+            "Pesquise por nome, GTIN ou código local do aplicativo."));
+        var form = element("form", "product-search-form");
+        var input = document.createElement("input");
+        input.type = "search";
+        input.required = true;
+        input.minLength = 2;
+        input.placeholder = "Ex.: arroz, marca ou GTIN";
+        input.setAttribute("aria-label", "Pesquisar produto");
+        var submit = element("button", "secondary-action", "Pesquisar");
+        submit.type = "submit";
+        form.appendChild(input);
+        form.appendChild(submit);
+        var results = element("ol", "product-search-results");
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            submit.disabled = true;
+            results.textContent = "";
+            results.appendChild(element("li", "search-message", "Pesquisando…"));
+            fetch("/api/v1/products/search?q=" +
+                    encodeURIComponent(input.value.trim()) + "&limit=12", {
+                cache: "no-store"
+            }).then(responseJson).then(function (data) {
+                results.textContent = "";
+                if (data.products.length === 0) {
+                    results.appendChild(element("li", "search-message",
+                        "Nenhum produto encontrado. Tente outro termo ou crie um produto."));
+                } else {
+                    data.products.forEach(function (product) {
+                        results.appendChild(productResult(item, product));
+                    });
+                }
+            }).catch(function (error) {
+                results.textContent = "";
+                results.appendChild(element("li", "search-message error", error.message));
+            }).then(function () {
+                submit.disabled = false;
+            });
+        });
+        editor.appendChild(form);
+        editor.appendChild(results);
+        window.setTimeout(function () { input.focus(); }, 0);
+        return editor;
+    }
+
+    function createEditor(item) {
+        var editor = element("div", "association-editor create-editor");
+        editor.appendChild(element("h4", "", "Criar produto real"));
+        editor.appendChild(element("p", "editor-help",
+            "Esta ação é explícita e não usa o preço pago como preço da lista."));
+        var form = element("form", "create-product-form");
+
+        function field(labelText, name, value, required) {
+            var label = element("label", "");
+            label.appendChild(element("span", "", labelText));
+            var input = document.createElement("input");
+            input.name = name;
+            input.value = value || "";
+            input.required = !!required;
+            label.appendChild(input);
+            return label;
+        }
+
+        form.appendChild(field("Nome", "name", item.receiptDescription, true));
+        form.appendChild(field("Marca", "brand", "", false));
+        form.appendChild(field("Categoria", "category", "", false));
+        form.appendChild(field("Unidade padrão", "unit", item.unit, true));
+        var submit = element("button", "primary-action", "Criar e associar");
+        submit.type = "submit";
+        form.appendChild(submit);
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            var data = new FormData(form);
+            var name = String(data.get("name") || "").trim();
+            if (!window.confirm("Criar o produto real “" + name +
+                    "” e associar este item?")) return;
+            submit.disabled = true;
+            postForm("/api/v1/pending-items/" + item.id + "/create-product", {
+                name: name,
+                brand: data.get("brand"),
+                category: data.get("category"),
+                unit: data.get("unit")
+            }).then(finishAssociation).catch(function (error) {
+                submit.disabled = false;
+                setItemFeedback("error", "Não foi possível criar o produto", error.message);
+            });
+        });
+        editor.appendChild(form);
+        window.setTimeout(function () { form.querySelector("input").focus(); }, 0);
+        return editor;
+    }
+
+    function associationActions(item) {
+        var host = element("div", "receipt-association");
+        var actions = element("div", "pending-actions");
+        var searchButton = element(
+            "button", "primary-action", "Associar produto existente");
+        var createButton = element(
+            "button", "secondary-action", "Criar novo produto");
+        searchButton.type = "button";
+        createButton.type = "button";
+        actions.appendChild(searchButton);
+        actions.appendChild(createButton);
+        host.appendChild(actions);
+        var editorHost = element("div", "editor-host");
+        host.appendChild(editorHost);
+        searchButton.addEventListener("click", function () {
+            editorHost.textContent = "";
+            editorHost.appendChild(searchEditor(item));
+        });
+        createButton.addEventListener("click", function () {
+            editorHost.textContent = "";
+            editorHost.appendChild(createEditor(item));
+        });
+        return host;
+    }
+
+    function receiptItemElement(item, index, purchase) {
         var row = element("li", "receipt-item");
         var ordinal = element("div", "receipt-item-number", String(index + 1));
         var main = element("div", "receipt-item-main");
@@ -76,7 +278,7 @@
             var productLink = element("a", "canonical-product product-link",
                 "Produto real: " + (item.productName || "Produto #" + item.productId) +
                 " ›");
-            productLink.href = "/produtos/" + item.productId + "?compra=" + purchaseId;
+            productLink.href = "/produtos/" + item.productId + "?compra=" + purchase.id;
             main.appendChild(productLink);
         } else {
             main.appendChild(element("p", "canonical-product pending",
@@ -87,6 +289,14 @@
         codes.appendChild(codeDetail("Código do estabelecimento", item.merchantCode));
         codes.appendChild(codeDetail("GTIN informado", item.reportedGtin));
         main.appendChild(codes);
+        if (item.productId === null) {
+            if (purchase.archivedAt) {
+                main.appendChild(element("p", "editor-help",
+                    "Restaure a compra para associar este item."));
+            } else {
+                main.appendChild(associationActions(item));
+            }
+        }
 
         var values = element("div", "receipt-item-values");
         values.appendChild(element("strong", "", money(item.totalCents)));
@@ -145,7 +355,7 @@
         var list = document.getElementById("receiptItemList");
         list.textContent = "";
         purchase.items.forEach(function (item, index) {
-            list.appendChild(receiptItemElement(item, index, purchase.id));
+            list.appendChild(receiptItemElement(item, index, purchase));
         });
 
         var administration = document.getElementById("purchaseAdministration");
@@ -186,6 +396,7 @@
         if (!window.confirm(confirmation)) return;
 
         purchaseStateAction.disabled = true;
+        itemAssociationFeedback.hidden = true;
         administrationFeedback.hidden = false;
         administrationFeedback.className = "import-status";
         administrationFeedback.textContent = restoring ?
@@ -234,19 +445,13 @@
 
     purchaseStateAction.addEventListener("click", changeArchiveState);
 
-    fetch("/api/v1/purchases/" + match[1], { cache: "no-store" })
-        .then(function (response) {
-            return response.json().catch(function () {
-                return { error: "Resposta inválida da DragonBoard" };
-            }).then(function (body) {
-                if (!response.ok) {
-                    throw new Error(body.error || "Não foi possível carregar a compra");
-                }
-                return body;
-            });
-        })
-        .then(render)
-        .catch(function (error) {
-            showError(error.message);
-        });
+    function loadPurchase() {
+        return fetch("/api/v1/purchases/" + match[1], { cache: "no-store" })
+            .then(responseJson)
+            .then(render);
+    }
+
+    loadPurchase().catch(function (error) {
+        showError(error.message);
+    });
 }());
