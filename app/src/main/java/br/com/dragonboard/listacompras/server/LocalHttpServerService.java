@@ -35,6 +35,7 @@ public final class LocalHttpServerService extends Service {
                 container.productCatalogService,
                 container.shoppingItemService,
                 container.pendingAssociationService, container.purchaseHistoryService,
+                container.reportingService,
                 container.nfceImportService, container.qrImageDecoder,
                 container.backupPreferences, container.databaseBackupManager);
         try {

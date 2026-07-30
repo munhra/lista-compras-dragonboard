@@ -66,6 +66,7 @@ Rotas disponíveis nesta fase:
 | `/` | Resumo responsivo da lista aberta |
 | `/compras` | Histórico e administração das compras importadas |
 | `/compras/{id}` | Detalhes e itens de uma compra |
+| `/relatorios` | Totais mensais, gastos por estabelecimento e evolução de preços |
 | `/produtos-comprados` | Produtos das notas disponíveis para associação |
 | `/pendencias` | Atalho compatível para produtos comprados |
 | `/produtos` | Itens impressos e suas alternativas concretas |
@@ -76,6 +77,8 @@ Rotas disponíveis nesta fase:
 | `/api/v1/dashboard` | Resumo em JSON e itens recentes |
 | `/api/v1/products` | Consulta paginada e cadastro do catálogo |
 | `/api/v1/shopping-items` | Gestão dos itens planejados e associações |
+| `/api/v1/reports/summary` | Indicadores de compras por período |
+| `/api/v1/reports/products/{id}/prices` | Evolução do preço de um produto |
 | `/health` | Estado básico do servidor |
 
 HTML, CSS e JavaScript são empacotados no APK. O painel não usa CDN, fontes remotas, telemetria ou APIs externas. Se o Wi-Fi ainda não tiver recebido um endereço, o aplicativo mostrará que está aguardando a rede.

@@ -13,6 +13,7 @@ NFC-e emitidas no estado de São Paulo. Nenhuma porta precisa ser exposta no rot
 Leitor HID -> MainActivity -> ShoppingListService ----+
                                                      +-> ShoppingListRepository -> shopping.db
 Navegador -> LocalHttpServer -> DashboardService ----+
+                            +-> ReportingService -----+
                             +-> NfceImportService ----+
 Android/JobScheduler -> DatabaseBackupManager -> DocumentsProvider
 ```
@@ -22,6 +23,9 @@ Android/JobScheduler -> DatabaseBackupManager -> DocumentsProvider
 - `ProductRepository`, `ShoppingItemRepository` e `ShoppingListRepository` concentram SQL e transações.
 - `ShoppingListService` oferece as operações usadas pela Activity: adicionar, limpar, desfazer, finalizar e consultar.
 - `DashboardService` monta a leitura usada pelo servidor.
+- `ReportingService` calcula indicadores a partir das NFC-e não arquivadas, sem tabelas
+  de agregação. Totais mensais usam o cabeçalho da compra e recorrem à soma dos itens
+  somente quando o total da NFC-e não está disponível.
 - `LocalHttpServerService` mantém o NanoHTTPD ativo independentemente da recriação da Activity.
 - `LocalHttpServer` aceita apenas rotas e métodos explicitamente definidos.
 - `NfceImportService` valida o QR Code, consulta o DANFE público da SEFAZ-SP e grava
@@ -43,6 +47,8 @@ O helper SQLite é compartilhado dentro do processo. Alterações são transacio
 - API de leitura: `GET`/`HEAD` em `/`, `/assets/app.css`, `/assets/app.js`, `/health`
   e `/api/v1/dashboard`.
 - API NFC-e: `POST /api/v1/nfce/decode-qr` e `POST /api/v1/nfce/import`.
+- Relatórios: `GET /relatorios`, `GET /api/v1/reports/summary` e
+  `GET /api/v1/reports/products/{id}/prices`.
 - Segurança: rotas fechadas por padrão, CSP, `nosniff`, limite de upload, allowlist HTTPS
   da SEFAZ-SP e cabeçalho customizado nas mutações para bloquear formulários cross-site.
 
@@ -120,4 +126,6 @@ o item é resolvido apenas por associações previamente confirmadas por CNPJ.
 
 ## Próximas evoluções
 
-Os mesmos repositórios suportarão pesquisa/cadastro de produtos, histórico, exportação CSV/JSON, total mensal e previsão simples. O histórico não precisa de uma tabela de agregados: totais e intervalos podem ser calculados a partir das listas fechadas e de seus itens.
+Os mesmos repositórios poderão suportar exportação CSV/JSON e previsão simples.
+Os relatórios atuais calculam totais e intervalos diretamente a partir de `purchases`
+e `purchase_items`, excluindo compras arquivadas e preservando os snapshots de preço.

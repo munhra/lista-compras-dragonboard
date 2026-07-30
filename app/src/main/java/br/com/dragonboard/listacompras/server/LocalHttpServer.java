@@ -21,6 +21,13 @@ import br.com.dragonboard.listacompras.MerchantCodeAssociation;
 import br.com.dragonboard.listacompras.ProductDetails;
 import br.com.dragonboard.listacompras.ProductImageData;
 import br.com.dragonboard.listacompras.ProductPurchaseOccurrence;
+import br.com.dragonboard.listacompras.MerchantSpending;
+import br.com.dragonboard.listacompras.MonthlySpending;
+import br.com.dragonboard.listacompras.ProductPricePoint;
+import br.com.dragonboard.listacompras.ProductPriceReport;
+import br.com.dragonboard.listacompras.ProductPriceSeries;
+import br.com.dragonboard.listacompras.ReportPeriod;
+import br.com.dragonboard.listacompras.SpendingReport;
 import br.com.dragonboard.listacompras.ShoppingItem;
 import br.com.dragonboard.listacompras.ShoppingItemCode;
 import br.com.dragonboard.listacompras.nfce.NfceAccessKeyInfo;
@@ -39,6 +46,7 @@ import br.com.dragonboard.listacompras.service.ProductDetailsService;
 import br.com.dragonboard.listacompras.service.ProductImageService;
 import br.com.dragonboard.listacompras.service.ProductCatalogService;
 import br.com.dragonboard.listacompras.service.PurchaseHistoryService;
+import br.com.dragonboard.listacompras.service.ReportingService;
 import br.com.dragonboard.listacompras.service.ShoppingItemService;
 
 import fi.iki.elonen.NanoHTTPD;
@@ -68,6 +76,7 @@ public final class LocalHttpServer extends NanoHTTPD {
     private final ShoppingItemService shoppingItemService;
     private final PendingAssociationService pendingAssociationService;
     private final PurchaseHistoryService purchaseHistoryService;
+    private final ReportingService reportingService;
     private final NfceImportService nfceImportService;
     private final QrImageDecoder qrImageDecoder;
     private final BackupPreferences backupPreferences;
@@ -80,6 +89,7 @@ public final class LocalHttpServer extends NanoHTTPD {
                            ShoppingItemService shoppingItemService,
                            PendingAssociationService pendingAssociationService,
                            PurchaseHistoryService purchaseHistoryService,
+                           ReportingService reportingService,
                            NfceImportService nfceImportService,
                            QrImageDecoder qrImageDecoder,
                            BackupPreferences backupPreferences,
@@ -93,6 +103,7 @@ public final class LocalHttpServer extends NanoHTTPD {
         this.shoppingItemService = shoppingItemService;
         this.pendingAssociationService = pendingAssociationService;
         this.purchaseHistoryService = purchaseHistoryService;
+        this.reportingService = reportingService;
         this.nfceImportService = nfceImportService;
         this.qrImageDecoder = qrImageDecoder;
         this.backupPreferences = backupPreferences;
@@ -249,6 +260,9 @@ public final class LocalHttpServer extends NanoHTTPD {
         if ("/configuracoes".equals(uri)) {
             return asset("web/settings.html", "text/html; charset=utf-8", false);
         }
+        if ("/relatorios".equals(uri)) {
+            return asset("web/reports.html", "text/html; charset=utf-8", false);
+        }
         if ("/itens-planejados".equals(uri)) {
             return asset("web/shopping-items.html", "text/html; charset=utf-8", false);
         }
@@ -293,6 +307,10 @@ public final class LocalHttpServer extends NanoHTTPD {
             return asset("web/settings.js",
                     "application/javascript; charset=utf-8", true);
         }
+        if ("/assets/reports.js".equals(uri)) {
+            return asset("web/reports.js",
+                    "application/javascript; charset=utf-8", true);
+        }
         if ("/health".equals(uri)) return health();
         if ("/api/v1/dashboard".equals(uri)) return dashboard();
         if ("/api/v1/purchases".equals(uri)) return purchases(session);
@@ -300,7 +318,13 @@ public final class LocalHttpServer extends NanoHTTPD {
         if ("/api/v1/products".equals(uri)) return productCatalog(session);
         if ("/api/v1/shopping-items".equals(uri)) return shoppingItems();
         if ("/api/v1/backup/status".equals(uri)) return backupStatus();
+        if ("/api/v1/reports/summary".equals(uri)) return spendingReport(session);
         if ("/api/v1/products/search".equals(uri)) return searchProducts(session);
+        Long reportProductId = suffixedPathIdentifier(
+                uri, "/api/v1/reports/products/", "/prices");
+        if (reportProductId != null) {
+            return productPriceReport(session, reportProductId);
+        }
         Long purchaseId = pathIdentifier(uri, "/api/v1/purchases/");
         if (purchaseId != null) return purchaseDetails(purchaseId);
         Long productImageId = suffixedPathIdentifier(
@@ -323,6 +347,103 @@ public final class LocalHttpServer extends NanoHTTPD {
         body.put("lastError", nullableJson(backupPreferences.getLastError()));
         body.put("databaseVersion", ShoppingDb.DB_VERSION);
         return json(Response.Status.OK, body);
+    }
+
+    private Response spendingReport(IHTTPSession session) throws JSONException {
+        SpendingReport report = reportingService.getSpendingReport(
+                session.getParms().get("from"), session.getParms().get("to"));
+        JSONObject body = new JSONObject();
+        body.put("period", reportPeriodJson(report.period));
+        body.put("totalCents", report.totalCents);
+        body.put("purchaseCount", report.purchaseCount);
+        body.put("merchantCount", report.merchantCount);
+        body.put("averagePurchaseCents", report.averagePurchaseCents);
+
+        JSONArray months = new JSONArray();
+        for (MonthlySpending month : report.months) {
+            JSONObject item = new JSONObject();
+            item.put("month", month.month);
+            item.put("totalCents", month.totalCents);
+            item.put("purchaseCount", month.purchaseCount);
+            months.put(item);
+        }
+        body.put("months", months);
+
+        JSONArray merchants = new JSONArray();
+        for (MerchantSpending merchant : report.merchants) {
+            JSONObject item = new JSONObject();
+            item.put("merchantId", merchant.merchantId);
+            item.put("merchantCnpj", merchant.merchantCnpj);
+            item.put("merchantName", nullableJson(merchant.merchantName));
+            item.put("totalCents", merchant.totalCents);
+            item.put("purchaseCount", merchant.purchaseCount);
+            merchants.put(item);
+        }
+        body.put("merchants", merchants);
+        body.put("generatedAt", System.currentTimeMillis());
+        return json(Response.Status.OK, body);
+    }
+
+    private Response productPriceReport(IHTTPSession session, long productId)
+            throws JSONException {
+        ProductPriceReport report = reportingService.getProductPriceReport(
+                productId, session.getParms().get("from"), session.getParms().get("to"));
+        if (report == null) {
+            return jsonError(Response.Status.NOT_FOUND, "Produto não encontrado");
+        }
+        JSONObject body = new JSONObject();
+        body.put("productId", report.productId);
+        body.put("productName", report.productName);
+        body.put("brand", nullableJson(report.brand));
+        body.put("category", nullableJson(report.category));
+        body.put("period", reportPeriodJson(report.period));
+        body.put("occurrenceCount", report.occurrenceCount);
+
+        JSONArray series = new JSONArray();
+        for (ProductPriceSeries priceSeries : report.series) {
+            JSONObject jsonSeries = new JSONObject();
+            jsonSeries.put("unit", priceSeries.unit);
+            jsonSeries.put("firstPriceCents", priceSeries.firstPriceCents);
+            jsonSeries.put("latestPriceCents", priceSeries.latestPriceCents);
+            jsonSeries.put("minimumPriceCents", priceSeries.minimumPriceCents);
+            jsonSeries.put("maximumPriceCents", priceSeries.maximumPriceCents);
+            jsonSeries.put("changeCents", priceSeries.changeCents);
+            jsonSeries.put("changePercent", priceSeries.changePercent == null ?
+                    JSONObject.NULL : priceSeries.changePercent);
+            JSONArray points = new JSONArray();
+            for (ProductPricePoint point : priceSeries.points) {
+                JSONObject item = new JSONObject();
+                item.put("purchaseItemId", point.purchaseItemId);
+                item.put("purchaseId", point.purchaseId);
+                item.put("effectiveAt", point.effectiveAt);
+                item.put("issuedAt", point.issuedAt == null ? JSONObject.NULL :
+                        point.issuedAt);
+                item.put("importedAt", point.importedAt);
+                item.put("merchantCnpj", point.merchantCnpj);
+                item.put("merchantName", nullableJson(point.merchantName));
+                item.put("quantity", point.quantity);
+                item.put("unit", point.unit);
+                item.put("unitPriceCents", point.unitPriceCents);
+                item.put("discountCents", point.discountCents);
+                item.put("totalCents", point.totalCents);
+                points.put(item);
+            }
+            jsonSeries.put("points", points);
+            series.put(jsonSeries);
+        }
+        body.put("series", series);
+        body.put("generatedAt", System.currentTimeMillis());
+        return json(Response.Status.OK, body);
+    }
+
+    private JSONObject reportPeriodJson(ReportPeriod period) throws JSONException {
+        JSONObject body = new JSONObject();
+        body.put("from", period.fromDate);
+        body.put("toExclusive", period.toDateExclusive);
+        body.put("fromInclusiveAt", period.fromInclusive);
+        body.put("toExclusiveAt", period.toExclusive);
+        body.put("timeZone", period.timeZoneId);
+        return body;
     }
 
     private Response openNativeBackupAction(String action) throws JSONException {
@@ -463,6 +584,9 @@ public final class LocalHttpServer extends NanoHTTPD {
             jsonItem.put("quantity", item.quantity);
             jsonItem.put("unitPriceCents", item.priceCents);
             jsonItem.put("subtotalCents", item.priceCents * item.quantity);
+            jsonItem.put("imageUrl", item.productId == null || item.imagePath == null ||
+                    item.imagePath.trim().length() == 0 ? JSONObject.NULL :
+                    "/api/v1/products/" + item.productId + "/image");
             jsonItem.put("lastAddedAt", item.lastAddedAt);
             recent.put(jsonItem);
         }

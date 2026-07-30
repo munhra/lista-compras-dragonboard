@@ -39,7 +39,21 @@
 
         var mark = document.createElement("div");
         mark.className = "item-mark";
-        mark.textContent = initials(item.name);
+        var fallback = document.createElement("span");
+        fallback.textContent = initials(item.name);
+        mark.appendChild(fallback);
+        if (item.imageUrl) {
+            var image = document.createElement("img");
+            image.alt = "";
+            image.addEventListener("load", function () {
+                mark.classList.add("has-image");
+            });
+            image.addEventListener("error", function () {
+                mark.classList.remove("has-image");
+            });
+            mark.appendChild(image);
+            image.src = item.imageUrl;
+        }
 
         var details = document.createElement("div");
         var name = document.createElement("p");

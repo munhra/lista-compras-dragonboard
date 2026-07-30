@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164e2c">
+    <title>Relatórios e indicadores</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260727-10">
+    <script src="/assets/reports.js?v=20260727-1" defer></script>
+</head>
+<body>
+<main class="shell">
+    <header class="hero compact-hero">
+        <div>
+            <p class="eyebrow">DragonBoard · painel local</p>
+            <h1>Relatórios e indicadores</h1>
+        </div>
+        <div class="hero-actions">
+            <nav class="panel-nav" aria-label="Navegação principal">
+                <a href="/">Início</a>
+                <a href="/compras">Compras</a>
+                <a class="active" href="/relatorios" aria-current="page">Relatórios</a>
+                <a href="/produtos-comprados">Produtos comprados</a>
+                <a href="/produtos">Produtos</a>
+                <a class="settings-nav-link" href="/configuracoes"
+                   aria-label="Configurações" title="Configurações">
+                    <span aria-hidden="true">&#9881;</span>
+                </a>
+            </nav>
+            <div class="connection">
+                <span class="connection-dot"></span>
+                <span id="connectionText">Conectando…</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="report-filter-panel" aria-labelledby="reportFilterTitle">
+        <div>
+            <p class="eyebrow dark">Período compartilhado</p>
+            <h2 id="reportFilterTitle">Compras consideradas</h2>
+            <p id="reportPeriodDescription">Últimos 12 meses-calendário, incluindo o atual.</p>
+        </div>
+        <form id="reportPeriodForm" class="report-period-form">
+            <label>
+                Período
+                <select id="reportPeriodPreset">
+                    <option value="3">Últimos 3 meses</option>
+                    <option value="6">Últimos 6 meses</option>
+                    <option value="12" selected>Últimos 12 meses</option>
+                    <option value="24">Últimos 24 meses</option>
+                    <option value="custom">Personalizado</option>
+                </select>
+            </label>
+            <div id="customPeriodFields" class="custom-period-fields" hidden>
+                <label>
+                    De
+                    <input id="reportFrom" type="date">
+                </label>
+                <label>
+                    Até
+                    <input id="reportTo" type="date">
+                </label>
+            </div>
+            <button class="primary-small" type="submit">Atualizar relatórios</button>
+        </form>
+    </section>
+
+    <div id="reportStatus" class="history-status" role="status" aria-live="polite">
+        Calculando indicadores…
+    </div>
+
+    <div id="reportContent" hidden>
+        <section class="report-summary" aria-label="Indicadores gerais">
+            <article class="report-summary-card total-card">
+                <span>Gasto no período</span>
+                <strong id="reportTotal">R$ 0,00</strong>
+            </article>
+            <article class="report-summary-card">
+                <span>Compras</span>
+                <strong id="reportPurchases">0</strong>
+            </article>
+            <article class="report-summary-card">
+                <span>Ticket médio</span>
+                <strong id="reportAverage">R$ 0,00</strong>
+            </article>
+            <article class="report-summary-card">
+                <span>Estabelecimentos</span>
+                <strong id="reportMerchants">0</strong>
+            </article>
+        </section>
+
+        <section class="report-panel" aria-labelledby="monthlyReportTitle">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow dark">Valor total das NFC-e</p>
+                    <h2 id="monthlyReportTitle">Total comprado por mês</h2>
+                </div>
+                <p id="monthlyReportSummary" class="last-update"></p>
+            </div>
+            <div id="monthlyEmpty" class="empty-state" hidden>
+                <div class="empty-icon">R$</div>
+                <h3>Nenhuma compra no período</h3>
+                <p>Altere o período ou importe novas NFC-e para formar o histórico.</p>
+            </div>
+            <div id="monthlyChart" class="monthly-chart" role="img"
+                 aria-label="Gráfico do total comprado por mês"></div>
+            <ol id="monthlyList" class="report-value-list"></ol>
+        </section>
+
+        <section class="report-panel" aria-labelledby="merchantReportTitle">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow dark">Participação no período</p>
+                    <h2 id="merchantReportTitle">Gastos por estabelecimento</h2>
+                </div>
+                <p id="merchantReportSummary" class="last-update"></p>
+            </div>
+            <div id="merchantEmpty" class="empty-state" hidden>
+                <div class="empty-icon">%</div>
+                <h3>Nenhum estabelecimento encontrado</h3>
+                <p>Os estabelecimentos aparecem a partir das NFC-e não arquivadas.</p>
+            </div>
+            <ol id="merchantChart" class="merchant-chart"></ol>
+        </section>
+
+        <section class="report-panel product-report-panel"
+                 aria-labelledby="productPriceTitle">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow dark">Preços efetivamente pagos</p>
+                    <h2 id="productPriceTitle">Evolução do preço de um produto</h2>
+                </div>
+                <p id="productReportSummary" class="last-update">
+                    Selecione um produto concreto
+                </p>
+            </div>
+
+            <form id="reportProductSearch" class="report-product-search">
+                <label for="reportProductQuery">Pesquisar por nome, marca ou GTIN</label>
+                <div>
+                    <input id="reportProductQuery" type="search" minlength="2" required
+                           autocomplete="off" placeholder="Ex.: arroz, café ou GTIN">
+                    <button class="secondary-action" type="submit">Pesquisar</button>
+                </div>
+            </form>
+            <ol id="reportProductResults" class="report-product-results"
+                aria-live="polite"></ol>
+
+            <div id="productPriceStatus" class="history-status" hidden
+                 role="status" aria-live="polite"></div>
+            <div id="productPriceEmpty" class="empty-state">
+                <div class="empty-icon">↗</div>
+                <h3>Escolha um produto</h3>
+                <p>O gráfico será formado pelas ocorrências associadas nas NFC-e.</p>
+            </div>
+            <div id="productPriceContent" hidden>
+                <div class="product-report-heading">
+                    <div>
+                        <span>Produto selecionado</span>
+                        <h3 id="selectedProductName">Produto</h3>
+                        <p id="selectedProductMeta"></p>
+                    </div>
+                    <a id="selectedProductLink" class="secondary-action" href="#">
+                        Abrir produto
+                    </a>
+                </div>
+                <div id="priceSeries"></div>
+            </div>
+        </section>
+    </div>
+
+    <footer>Relatórios calculados localmente pela DragonBoard · Porta 8080</footer>
+</main>
+</body>
+</html>

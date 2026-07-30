@@ -5,12 +5,14 @@ import android.content.Context;
 import br.com.dragonboard.listacompras.repository.ProductRepository;
 import br.com.dragonboard.listacompras.repository.PendingAssociationRepository;
 import br.com.dragonboard.listacompras.repository.PurchaseRepository;
+import br.com.dragonboard.listacompras.repository.ReportingRepository;
 import br.com.dragonboard.listacompras.repository.ShoppingListRepository;
 import br.com.dragonboard.listacompras.repository.ShoppingItemRepository;
 import br.com.dragonboard.listacompras.service.DashboardService;
 import br.com.dragonboard.listacompras.service.NfceImportService;
 import br.com.dragonboard.listacompras.service.PendingAssociationService;
 import br.com.dragonboard.listacompras.service.PurchaseHistoryService;
+import br.com.dragonboard.listacompras.service.ReportingService;
 import br.com.dragonboard.listacompras.service.ProductDetailsService;
 import br.com.dragonboard.listacompras.service.ProductImageService;
 import br.com.dragonboard.listacompras.service.ProductCatalogService;
@@ -27,6 +29,7 @@ public final class AppContainer {
     public final ProductRepository products;
     public final PendingAssociationRepository pendingAssociations;
     public final PurchaseRepository purchases;
+    public final ReportingRepository reports;
     public final ShoppingListRepository shoppingLists;
     public final ShoppingItemRepository shoppingItems;
     public final ShoppingListService shoppingListService;
@@ -37,6 +40,7 @@ public final class AppContainer {
     public final ProductCatalogService productCatalogService;
     public final PendingAssociationService pendingAssociationService;
     public final PurchaseHistoryService purchaseHistoryService;
+    public final ReportingService reportingService;
     public final NfceImportService nfceImportService;
     public final QrImageDecoder qrImageDecoder;
     public final ServerStatus serverStatus;
@@ -48,6 +52,7 @@ public final class AppContainer {
         products = new ProductRepository(database);
         pendingAssociations = new PendingAssociationRepository(database);
         purchases = new PurchaseRepository(database);
+        reports = new ReportingRepository(database);
         shoppingLists = new ShoppingListRepository(database);
         shoppingItems = new ShoppingItemRepository(database);
         shoppingListService = new ShoppingListService(shoppingLists);
@@ -59,6 +64,7 @@ public final class AppContainer {
         pendingAssociationService = new PendingAssociationService(
                 pendingAssociations, products);
         purchaseHistoryService = new PurchaseHistoryService(purchases);
+        reportingService = new ReportingService(reports);
         nfceImportService = new NfceImportService(new NfceSpClient(new NfceSpParser()),
                 products, purchases);
         qrImageDecoder = new QrImageDecoder();

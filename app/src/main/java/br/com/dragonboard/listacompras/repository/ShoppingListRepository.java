@@ -171,6 +171,9 @@ public final class ShoppingListRepository {
         String limitSql = limit > 0 ? " LIMIT " + limit : "";
         Cursor cursor = db.rawQuery("SELECT i.scanned_code, i.item_name, i.quantity, " +
                         "i.unit_price_cents, " +
+                        "(SELECT link.product_id FROM shopping_item_products link " +
+                        "WHERE link.shopping_item_id = i.shopping_item_id " +
+                        "ORDER BY link.preference_order, link.product_id LIMIT 1), " +
                         "(SELECT p.image_path FROM shopping_item_products link " +
                         "JOIN products p ON p.id = link.product_id " +
                         "WHERE link.shopping_item_id = i.shopping_item_id " +
@@ -182,7 +185,8 @@ public final class ShoppingListRepository {
         try {
             while (cursor.moveToNext()) {
                 items.add(new CartItem(cursor.getString(0), cursor.getString(1), cursor.getInt(2),
-                        cursor.getLong(3), cursor.getString(4), cursor.getLong(5)));
+                        cursor.getLong(3), cursor.isNull(4) ? null : cursor.getLong(4),
+                        cursor.getString(5), cursor.getLong(6)));
             }
         } finally {
             cursor.close();
