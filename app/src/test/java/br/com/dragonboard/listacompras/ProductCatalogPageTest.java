@@ -10,7 +10,7 @@ import static org.junit.Assert.assertTrue;
 public final class ProductCatalogPageTest {
     @Test public void reportsAdditionalCatalogRows() {
         ProductCatalogItem product = new ProductCatalogItem(
-                1, "Produto", 0, null, null, "un",
+                1, "Produto", 0, null, null, null, "un",
                 false, null, 0, 0, 0, true);
         ProductCatalogPage page = new ProductCatalogPage(
                 Collections.singletonList(product), 1, 0, 2);

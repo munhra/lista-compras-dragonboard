@@ -120,6 +120,10 @@ public final class ProductImageService {
         return repository.findStoredImage(productId);
     }
 
+    public void removeDeletedProductFile(String relativePath) {
+        if (isManagedImagePath(relativePath)) deleteQuietly(resolve(relativePath));
+    }
+
     public void restoreManagedFiles() {
         try {
             List<ProductImageData> images = repository.listStoredImages();

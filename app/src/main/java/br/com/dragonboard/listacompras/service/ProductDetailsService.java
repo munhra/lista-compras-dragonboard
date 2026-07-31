@@ -1,6 +1,8 @@
 package br.com.dragonboard.listacompras.service;
 
+import br.com.dragonboard.listacompras.ProductDeletionImpact;
 import br.com.dragonboard.listacompras.ProductDetails;
+import br.com.dragonboard.listacompras.ProductSourceReleaseResult;
 import br.com.dragonboard.listacompras.repository.ProductRepository;
 
 public final class ProductDetailsService {
@@ -36,6 +38,25 @@ public final class ProductDetailsService {
         requireProductId(productId);
         repository.removeGtin(productId, gtin);
         return repository.findDetails(productId);
+    }
+
+    public ProductDeletionImpact getDeletionImpact(long productId) {
+        requireProductId(productId);
+        return repository.findDeletionImpact(productId);
+    }
+
+    public ProductDeletionImpact deleteProductAndReleaseItems(long productId) {
+        requireProductId(productId);
+        return repository.deleteProductAndReleaseItems(productId);
+    }
+
+    public ProductSourceReleaseResult releasePurchaseSource(
+            long productId, long merchantId, String merchantCode) {
+        requireProductId(productId);
+        if (merchantId <= 0) {
+            throw new IllegalArgumentException("Estabelecimento inválido");
+        }
+        return repository.releasePurchaseSource(productId, merchantId, merchantCode);
     }
 
     private void requireProductId(long productId) {

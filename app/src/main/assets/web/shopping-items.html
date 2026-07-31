@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#164e2c">
-    <title>Itens da lista impressa</title>
-    <link rel="stylesheet" href="/assets/app.css?v=20260727-10">
-    <script src="/assets/shopping-items.js?v=20260727-1" defer></script>
+    <title>Categorias da lista</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260731-1">
+    <script src="/assets/shopping-items.js?v=20260731-2" defer></script>
 </head>
 <body>
 <main class="shell">
     <header class="hero compact-hero">
         <div>
             <p class="eyebrow">DragonBoard · painel local</p>
-            <h1>Itens da lista impressa</h1>
+            <h1>Categorias da lista</h1>
         </div>
         <div class="hero-actions">
             <nav class="panel-nav" aria-label="Navegação principal">
@@ -21,7 +21,7 @@
                 <a href="/compras">Compras</a>
                 <a href="/relatorios">Relatórios</a>
                 <a href="/produtos-comprados">Produtos comprados</a>
-                <a class="active" href="/produtos" aria-current="page">Produtos</a>
+                <a class="active" href="/categorias" aria-current="page">Categorias</a>
                 <a class="settings-nav-link" href="/configuracoes"
                    aria-label="Configurações" title="Configurações">
                     <span aria-hidden="true">&#9881;</span>
@@ -38,23 +38,23 @@
 
     <section class="planning-intro">
         <div>
-            <p class="eyebrow dark">Uma folha, até 50 escolhas</p>
-            <h2>O código impresso representa o que você pretende comprar</h2>
+            <p class="eyebrow dark">Necessidades de compra</p>
+            <h2>A categoria representa o que está faltando em casa</h2>
             <p>
-                Cada item usa um código interno <code>SHOP:nnn</code>. Produtos concretos,
-                GTINs e códigos dos supermercados permanecem separados e podem ser associados
-                como alternativas para satisfazer essa escolha.
+                “Cerveja”, por exemplo, pode reunir várias marcas e apresentações reais.
+                Somente categorias marcadas como imprimíveis ocupam uma posição na folha e
+                recebem um código <code>SHOP:nnn</code>.
             </p>
         </div>
         <div class="planning-capacity">
             <strong id="planningCount">—</strong>
-            <span>itens ativos de 50</span>
+            <span>categorias imprimíveis de 50</span>
         </div>
     </section>
 
     <div class="planning-toolbar">
         <form id="planningListSearch" class="planning-list-search">
-            <label for="planningListQuery">Pesquisar produtos</label>
+            <label for="planningListQuery">Pesquisar categorias</label>
             <div>
                 <input id="planningListQuery" type="search"
                        placeholder="Nome, SHOP:nnn ou produto associado">
@@ -65,11 +65,12 @@
             Limpar busca
         </button>
         <button id="newShoppingItem" class="primary-action" type="button">
-            Novo item impresso
+            Nova categoria
         </button>
     </div>
     <p class="planning-order-note">
-        A ordem e o código são permanentes para não invalidar folhas já impressas.
+        Códigos já impressos são permanentes. Desmarcar “imprimível” apenas retira a categoria
+        das próximas folhas.
     </p>
 
     <div id="planningFeedback" class="import-status" role="status"
@@ -79,8 +80,8 @@
              aria-labelledby="planningEditorTitle">
         <div class="catalog-editor-heading">
             <div>
-                <p class="eyebrow dark">Intenção de compra</p>
-                <h2 id="planningEditorTitle">Novo item impresso</h2>
+                <p class="eyebrow dark">Categoria de compra</p>
+                <h2 id="planningEditorTitle">Nova categoria</h2>
             </div>
             <button id="closePlanningEditor" class="text-button" type="button">Fechar</button>
         </div>
@@ -89,34 +90,34 @@
             <label class="wide-field">
                 <span>Nome *</span>
                 <input id="planningName" required maxlength="160"
-                       placeholder="Ex.: Café em cápsulas">
-            </label>
-            <label>
-                <span>Marca opcional</span>
-                <input id="planningBrand" maxlength="100">
-            </label>
-            <label>
-                <span>Categoria</span>
-                <input id="planningCategory" maxlength="100">
+                       placeholder="Ex.: Cerveja">
             </label>
             <label>
                 <span>Unidade padrão *</span>
-                <input id="planningUnit" value="un" required maxlength="20">
+                <input id="planningUnit" value="UN" required maxlength="20">
             </label>
-            <label>
-                <span>Preço planejado</span>
+            <label class="printable-field">
+                <input id="planningManualPriceEnabled" type="checkbox">
+                <span>Substituir a m&eacute;dia hist&oacute;rica por um pre&ccedil;o manual</span>
+            </label>
+            <label id="planningPriceField" hidden>
+                <span>Pre&ccedil;o manual</span>
                 <input id="planningPrice" inputmode="decimal" value="0,00">
             </label>
+            <label class="printable-field">
+                <input id="planningPrintable" type="checkbox" checked>
+                <span>Incluir na página de códigos impressos</span>
+            </label>
             <p class="catalog-form-note">
-                O preço é apenas uma previsão da lista. Os valores pagos continuam nos
-                snapshots das NFC-e.
+                A previs&atilde;o usa a m&eacute;dia dos pre&ccedil;os unit&aacute;rios informados nas NFC-e,
+                sem descontar promo&ccedil;&otilde;es. O pre&ccedil;o manual, quando ativado, tem prioridade.
             </p>
             <p id="planningImageHelp" class="catalog-form-note" hidden>
                 <span id="planningImageHelpText"></span>
                 <a id="planningImageLink" href="#">Editar imagem do produto principal</a>
             </p>
             <button id="savePlanningItem" class="primary-action" type="submit">
-                Salvar item
+                Salvar categoria
             </button>
         </form>
     </section>
@@ -125,8 +126,8 @@
              aria-labelledby="associationEditorTitle">
         <div class="catalog-editor-heading">
             <div>
-                <p class="eyebrow dark">Alternativas concretas</p>
-                <h2 id="associationEditorTitle">Associar produto</h2>
+                <p class="eyebrow dark">Produtos reais</p>
+                <h2 id="associationEditorTitle">Associar produto à categoria</h2>
                 <p id="associationItemContext" class="last-update"></p>
             </div>
             <button id="closeAssociationEditor" class="text-button" type="button">Fechar</button>
@@ -137,8 +138,8 @@
             <button type="submit">Pesquisar</button>
         </form>
         <p class="association-search-note">
-            A pesquisa mostra produtos reais ainda livres e produtos comprados nas NFC-e que
-            ainda não foram cadastrados. Produtos já ligados a outro item impresso são ocultados.
+            Produtos ligados a outra categoria são ocultados. Itens comprados ainda sem
+            cadastro também podem originar um produto real nesta categoria.
         </p>
         <div id="planningProductResults" class="product-search-results"></div>
     </section>
@@ -146,23 +147,23 @@
     <section class="catalog-panel" aria-labelledby="planningListTitle">
         <div class="section-heading">
             <div>
-                <p class="eyebrow dark">Códigos internos</p>
-                <h2 id="planningListTitle">Itens que podem ser impressos</h2>
+                <p class="eyebrow dark">Organização da lista</p>
+                <h2 id="planningListTitle">Categorias cadastradas</h2>
             </div>
             <p id="planningSummary" class="last-update">Carregando…</p>
         </div>
         <div id="planningStatus" class="history-status" role="status" aria-live="polite">
-            Consultando itens planejados…
+            Consultando categorias…
         </div>
         <div id="planningEmpty" class="empty-state" hidden>
             <div class="empty-icon">+</div>
-            <h3 id="planningEmptyTitle">Nenhum item planejado</h3>
-            <p id="planningEmptyText">Crie o primeiro código interno para a folha de compras.</p>
+            <h3 id="planningEmptyTitle">Nenhuma categoria</h3>
+            <p id="planningEmptyText">Crie a primeira categoria da lista.</p>
         </div>
         <ol id="planningList" class="planning-list"></ol>
     </section>
 
-    <footer>Itens planejados e produtos concretos armazenados localmente · Porta 8080</footer>
+    <footer>Categorias e produtos reais armazenados localmente · Porta 8080</footer>
 </main>
 </body>
 </html>

@@ -16,6 +16,10 @@ public final class PendingPurchaseItem {
     public final long unitPriceCents;
     public final long discountCents;
     public final long totalCents;
+    public final Long productId;
+    public final String productName;
+    public final Long categoryId;
+    public final String categoryName;
 
     public PendingPurchaseItem(long id, long purchaseId, String accessKey,
                                String merchantCnpj, String merchantName,
@@ -23,6 +27,20 @@ public final class PendingPurchaseItem {
                                String reportedGtin, String receiptDescription,
                                String quantity, String unit, long unitPriceCents,
                                long discountCents, long totalCents) {
+        this(id, purchaseId, accessKey, merchantCnpj, merchantName, issuedAt,
+                importedAt, merchantCode, reportedGtin, receiptDescription,
+                quantity, unit, unitPriceCents, discountCents, totalCents,
+                null, null, null, null);
+    }
+
+    public PendingPurchaseItem(long id, long purchaseId, String accessKey,
+                               String merchantCnpj, String merchantName,
+                               Long issuedAt, long importedAt, String merchantCode,
+                               String reportedGtin, String receiptDescription,
+                               String quantity, String unit, long unitPriceCents,
+                               long discountCents, long totalCents, Long productId,
+                               String productName, Long categoryId,
+                               String categoryName) {
         this.id = id;
         this.purchaseId = purchaseId;
         this.accessKey = accessKey;
@@ -38,5 +56,9 @@ public final class PendingPurchaseItem {
         this.unitPriceCents = unitPriceCents;
         this.discountCents = discountCents;
         this.totalCents = totalCents;
+        this.productId = productId;
+        this.productName = productName;
+        this.categoryId = categoryId;
+        this.categoryName = categoryName;
     }
 }

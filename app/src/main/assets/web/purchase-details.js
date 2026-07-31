@@ -198,8 +198,8 @@
             "Esta ação é explícita e não usa o preço pago como preço da lista."));
         var form = element("form", "create-product-form");
 
-        function field(labelText, name, value, required) {
-            var label = element("label", "");
+        function field(labelText, name, value, required, className) {
+            var label = element("label", className || "");
             label.appendChild(element("span", "", labelText));
             var input = document.createElement("input");
             input.name = name;
@@ -209,10 +209,21 @@
             return label;
         }
 
-        form.appendChild(field("Nome", "name", item.receiptDescription, true));
-        form.appendChild(field("Marca", "brand", "", false));
-        form.appendChild(field("Categoria", "category", "", false));
-        form.appendChild(field("Unidade padrão", "unit", item.unit, true));
+        form.appendChild(field("Nome", "name", item.receiptDescription, true,
+            "product-name-field"));
+        form.appendChild(field("Marca", "brand", "", false, "product-brand-field"));
+        var categoryField = element("div", "category-field");
+        categoryField.appendChild(element("span", "", "Categoria"));
+        var categoryHost = element("div", "");
+        categoryField.appendChild(categoryHost);
+        form.appendChild(categoryField);
+        var categoryCombobox = window.DragonCategoryCombobox.create(categoryHost, {
+            inputName: "categoryId",
+            ariaLabel: "Categoria do produto",
+            placeholder: "Digite para pesquisar categorias"
+        });
+        form.appendChild(field("Unidade padrão", "unit", item.unit, true,
+            "product-unit-field"));
         var submit = element("button", "primary-action", "Criar e associar");
         submit.type = "submit";
         form.appendChild(submit);
@@ -220,13 +231,19 @@
             event.preventDefault();
             var data = new FormData(form);
             var name = String(data.get("name") || "").trim();
+            try {
+                categoryCombobox.validate();
+            } catch (error) {
+                setItemFeedback("error", "Verifique os dados", error.message);
+                return;
+            }
             if (!window.confirm("Criar o produto real “" + name +
                     "” e associar este item?")) return;
             submit.disabled = true;
             postForm("/api/v1/pending-items/" + item.id + "/create-product", {
                 name: name,
                 brand: data.get("brand"),
-                category: data.get("category"),
+                categoryId: categoryCombobox.value(),
                 unit: data.get("unit")
             }).then(finishAssociation).catch(function (error) {
                 submit.disabled = false;

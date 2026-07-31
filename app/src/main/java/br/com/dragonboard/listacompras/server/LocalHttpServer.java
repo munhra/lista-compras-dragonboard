@@ -6,6 +6,7 @@ import android.content.Intent;
 import br.com.dragonboard.listacompras.MainActivity;
 import br.com.dragonboard.listacompras.ShoppingDb;
 import br.com.dragonboard.listacompras.CartItem;
+import br.com.dragonboard.listacompras.CategoryPriceReport;
 import br.com.dragonboard.listacompras.DashboardSummary;
 import br.com.dragonboard.listacompras.AssociationResult;
 import br.com.dragonboard.listacompras.PendingAssociationPage;
@@ -13,6 +14,7 @@ import br.com.dragonboard.listacompras.PendingPurchaseItem;
 import br.com.dragonboard.listacompras.Product;
 import br.com.dragonboard.listacompras.ProductCatalogItem;
 import br.com.dragonboard.listacompras.ProductCatalogPage;
+import br.com.dragonboard.listacompras.ProductDeletionImpact;
 import br.com.dragonboard.listacompras.PurchaseDetails;
 import br.com.dragonboard.listacompras.PurchaseHistoryPage;
 import br.com.dragonboard.listacompras.PurchaseItemSnapshot;
@@ -21,6 +23,8 @@ import br.com.dragonboard.listacompras.MerchantCodeAssociation;
 import br.com.dragonboard.listacompras.ProductDetails;
 import br.com.dragonboard.listacompras.ProductImageData;
 import br.com.dragonboard.listacompras.ProductPurchaseOccurrence;
+import br.com.dragonboard.listacompras.ProductPurchaseSource;
+import br.com.dragonboard.listacompras.ProductSourceReleaseResult;
 import br.com.dragonboard.listacompras.MerchantSpending;
 import br.com.dragonboard.listacompras.MonthlySpending;
 import br.com.dragonboard.listacompras.ProductPricePoint;
@@ -60,7 +64,9 @@ import java.io.InputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.ByteArrayInputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class LocalHttpServer extends NanoHTTPD {
@@ -164,6 +170,16 @@ public final class LocalHttpServer extends NanoHTTPD {
                 if (imageProductId != null) {
                     return secure(removeProductImage(imageProductId));
                 }
+                Long deleteProductId = suffixedPathIdentifier(
+                        uri, "/api/v1/products/", "/delete-and-release");
+                if (deleteProductId != null) {
+                    return secure(deleteProductAndReleaseItems(session, deleteProductId));
+                }
+                Long sourceProductId = suffixedPathIdentifier(
+                        uri, "/api/v1/products/", "/purchase-sources/release");
+                if (sourceProductId != null) {
+                    return secure(releaseProductPurchaseSource(session, sourceProductId));
+                }
                 Long gtinProductId = suffixedPathIdentifier(
                         uri, "/api/v1/products/", "/gtins/add");
                 if (gtinProductId != null) {
@@ -179,30 +195,48 @@ public final class LocalHttpServer extends NanoHTTPD {
                 if (gtinProductId != null) {
                     return secure(removeProductGtin(session, gtinProductId));
                 }
-                if ("/api/v1/shopping-items".equals(uri)) {
+                if ("/api/v1/categories".equals(uri) ||
+                        "/api/v1/shopping-items".equals(uri)) {
                     return secure(createShoppingItem(session));
                 }
                 Long shoppingItemId = suffixedPathIdentifier(
+                        uri, "/api/v1/categories/", "/update");
+                if (shoppingItemId == null) shoppingItemId = suffixedPathIdentifier(
                         uri, "/api/v1/shopping-items/", "/update");
                 if (shoppingItemId != null) {
                     return secure(updateShoppingItem(session, shoppingItemId));
                 }
                 shoppingItemId = suffixedPathIdentifier(
+                        uri, "/api/v1/categories/", "/products/add");
+                if (shoppingItemId == null) shoppingItemId = suffixedPathIdentifier(
                         uri, "/api/v1/shopping-items/", "/products/add");
                 if (shoppingItemId != null) {
                     return secure(associateShoppingItemProduct(session, shoppingItemId));
                 }
                 shoppingItemId = suffixedPathIdentifier(
+                        uri, "/api/v1/categories/", "/products/remove");
+                if (shoppingItemId == null) shoppingItemId = suffixedPathIdentifier(
                         uri, "/api/v1/shopping-items/", "/products/remove");
                 if (shoppingItemId != null) {
                     return secure(removeShoppingItemProduct(session, shoppingItemId));
                 }
                 shoppingItemId = suffixedPathIdentifier(
+                        uri, "/api/v1/categories/", "/products/primary");
+                if (shoppingItemId == null) shoppingItemId = suffixedPathIdentifier(
                         uri, "/api/v1/shopping-items/", "/products/primary");
                 if (shoppingItemId != null) {
                     return secure(setPrimaryShoppingItemProduct(session, shoppingItemId));
                 }
                 shoppingItemId = suffixedPathIdentifier(
+                        uri, "/api/v1/categories/", "/products/units/update");
+                if (shoppingItemId == null) shoppingItemId = suffixedPathIdentifier(
+                        uri, "/api/v1/shopping-items/", "/products/units/update");
+                if (shoppingItemId != null) {
+                    return secure(updateShoppingItemProductUnits(session, shoppingItemId));
+                }
+                shoppingItemId = suffixedPathIdentifier(
+                        uri, "/api/v1/categories/", "/pending-items/create-product");
+                if (shoppingItemId == null) shoppingItemId = suffixedPathIdentifier(
                         uri, "/api/v1/shopping-items/", "/pending-items/create-product");
                 if (shoppingItemId != null) {
                     return secure(createPendingProductForShoppingItem(
@@ -212,6 +246,11 @@ public final class LocalHttpServer extends NanoHTTPD {
                         uri, "/api/v1/products/", "/update");
                 if (catalogProductId != null) {
                     return secure(updateProduct(session, catalogProductId));
+                }
+                catalogProductId = suffixedPathIdentifier(
+                        uri, "/api/v1/products/", "/unit/update");
+                if (catalogProductId != null) {
+                    return secure(updateProductUnit(session, catalogProductId));
                 }
                 Long pendingItemId = suffixedPathIdentifier(
                         uri, "/api/v1/pending-items/", "/associate");
@@ -251,7 +290,7 @@ public final class LocalHttpServer extends NanoHTTPD {
         if ("/produtos-comprados".equals(uri) || "/pendencias".equals(uri)) {
             return asset("web/pending-items.html", "text/html; charset=utf-8", false);
         }
-        if ("/produtos".equals(uri)) {
+        if ("/categorias".equals(uri) || "/produtos".equals(uri)) {
             return asset("web/shopping-items.html", "text/html; charset=utf-8", false);
         }
         if ("/produtos-reais".equals(uri)) {
@@ -303,6 +342,10 @@ public final class LocalHttpServer extends NanoHTTPD {
             return asset("web/shopping-items.js",
                     "application/javascript; charset=utf-8", true);
         }
+        if ("/assets/category-combobox.js".equals(uri)) {
+            return asset("web/category-combobox.js",
+                    "application/javascript; charset=utf-8", true);
+        }
         if ("/assets/settings.js".equals(uri)) {
             return asset("web/settings.js",
                     "application/javascript; charset=utf-8", true);
@@ -316,7 +359,9 @@ public final class LocalHttpServer extends NanoHTTPD {
         if ("/api/v1/purchases".equals(uri)) return purchases(session);
         if ("/api/v1/pending-items".equals(uri)) return pendingItems(session);
         if ("/api/v1/products".equals(uri)) return productCatalog(session);
-        if ("/api/v1/shopping-items".equals(uri)) return shoppingItems();
+        if ("/api/v1/categories".equals(uri) ||
+                "/api/v1/shopping-items".equals(uri)) return shoppingItems();
+        if ("/api/v1/categories/search".equals(uri)) return searchCategories(session);
         if ("/api/v1/backup/status".equals(uri)) return backupStatus();
         if ("/api/v1/reports/summary".equals(uri)) return spendingReport(session);
         if ("/api/v1/products/search".equals(uri)) return searchProducts(session);
@@ -324,6 +369,11 @@ public final class LocalHttpServer extends NanoHTTPD {
                 uri, "/api/v1/reports/products/", "/prices");
         if (reportProductId != null) {
             return productPriceReport(session, reportProductId);
+        }
+        Long reportCategoryId = suffixedPathIdentifier(
+                uri, "/api/v1/reports/categories/", "/prices");
+        if (reportCategoryId != null) {
+            return categoryPriceReport(session, reportCategoryId);
         }
         Long purchaseId = pathIdentifier(uri, "/api/v1/purchases/");
         if (purchaseId != null) return purchaseDetails(purchaseId);
@@ -399,8 +449,34 @@ public final class LocalHttpServer extends NanoHTTPD {
         body.put("period", reportPeriodJson(report.period));
         body.put("occurrenceCount", report.occurrenceCount);
 
+        body.put("series", priceSeriesJson(report.series));
+        body.put("generatedAt", System.currentTimeMillis());
+        return json(Response.Status.OK, body);
+    }
+
+    private Response categoryPriceReport(IHTTPSession session, long categoryId)
+            throws JSONException {
+        CategoryPriceReport report = reportingService.getCategoryPriceReport(
+                categoryId, session.getParms().get("from"), session.getParms().get("to"));
+        if (report == null) {
+            return jsonError(Response.Status.NOT_FOUND, "Categoria n\u00e3o encontrada");
+        }
+        JSONObject body = new JSONObject();
+        body.put("categoryId", report.categoryId);
+        body.put("categoryName", report.categoryName);
+        body.put("defaultUnit", report.defaultUnit);
+        body.put("productCount", report.productCount);
+        body.put("period", reportPeriodJson(report.period));
+        body.put("occurrenceCount", report.occurrenceCount);
+        body.put("series", priceSeriesJson(report.series));
+        body.put("generatedAt", System.currentTimeMillis());
+        return json(Response.Status.OK, body);
+    }
+
+    private JSONArray priceSeriesJson(List<ProductPriceSeries> reportSeries)
+            throws JSONException {
         JSONArray series = new JSONArray();
-        for (ProductPriceSeries priceSeries : report.series) {
+        for (ProductPriceSeries priceSeries : reportSeries) {
             JSONObject jsonSeries = new JSONObject();
             jsonSeries.put("unit", priceSeries.unit);
             jsonSeries.put("firstPriceCents", priceSeries.firstPriceCents);
@@ -415,6 +491,9 @@ public final class LocalHttpServer extends NanoHTTPD {
                 JSONObject item = new JSONObject();
                 item.put("purchaseItemId", point.purchaseItemId);
                 item.put("purchaseId", point.purchaseId);
+                item.put("productId", point.productId == null ? JSONObject.NULL :
+                        point.productId);
+                item.put("productName", nullableJson(point.productName));
                 item.put("effectiveAt", point.effectiveAt);
                 item.put("issuedAt", point.issuedAt == null ? JSONObject.NULL :
                         point.issuedAt);
@@ -431,9 +510,7 @@ public final class LocalHttpServer extends NanoHTTPD {
             jsonSeries.put("points", points);
             series.put(jsonSeries);
         }
-        body.put("series", series);
-        body.put("generatedAt", System.currentTimeMillis());
-        return json(Response.Status.OK, body);
+        return series;
     }
 
     private JSONObject reportPeriodJson(ReportPeriod period) throws JSONException {
@@ -707,6 +784,8 @@ public final class LocalHttpServer extends NanoHTTPD {
         body.put("plannedPriceCents", product.plannedPriceCents);
         body.put("brand", nullableJson(product.brand));
         body.put("category", nullableJson(product.category));
+        body.put("categoryId", product.categoryId == null ? JSONObject.NULL :
+                product.categoryId);
         body.put("unit", product.unit);
         body.put("createdAt", product.createdAt);
         body.put("updatedAt", product.updatedAt);
@@ -715,6 +794,9 @@ public final class LocalHttpServer extends NanoHTTPD {
         body.put("imageSource", nullableJson(product.imageSource));
         body.put("imageSourceUrl", nullableJson(product.imageSourceUrl));
         body.put("imageUpdatedAt", nullableJson(product.imageUpdatedAt));
+        ProductDeletionImpact deletionImpact =
+                productDetailsService.getDeletionImpact(product.id);
+        body.put("deletionImpact", deletionImpactJson(deletionImpact));
 
         JSONArray gtins = new JSONArray();
         for (String gtin : product.gtins) gtins.put(gtin);
@@ -758,6 +840,22 @@ public final class LocalHttpServer extends NanoHTTPD {
         return json(Response.Status.OK, body);
     }
 
+    private JSONObject deletionImpactJson(ProductDeletionImpact impact)
+            throws JSONException {
+        JSONObject body = new JSONObject();
+        body.put("trackedCreationOrigin", impact.hasTrackedCreationOrigin());
+        body.put("sourcePurchaseItemId", impact.sourcePurchaseItemId == null ?
+                JSONObject.NULL : impact.sourcePurchaseItemId);
+        body.put("linkedPurchaseItemCount", impact.linkedPurchaseItemCount);
+        body.put("purchaseCount", impact.purchaseCount);
+        body.put("gtinCount", impact.gtinCount);
+        body.put("localCodeCount", impact.localCodeCount);
+        body.put("merchantCodeCount", impact.merchantCodeCount);
+        body.put("categoryCount", impact.categoryCount);
+        body.put("hasImage", impact.hasImage());
+        return body;
+    }
+
     private Response productImage(long productId) throws IOException {
         ProductImageData stored = productImageService.getStoredImage(productId);
         if (stored != null && stored.data != null && stored.data.length > 0) {
@@ -789,7 +887,8 @@ public final class LocalHttpServer extends NanoHTTPD {
         int limit = queryInteger(session, "limit", PendingAssociationService.DEFAULT_LIMIT);
         int offset = queryInteger(session, "offset", 0);
         PendingAssociationPage page = pendingAssociationService.getPage(
-                session.getParms().get("q"), limit, offset);
+                session.getParms().get("q"), session.getParms().get("scope"),
+                limit, offset);
         JSONArray items = new JSONArray();
         for (PendingPurchaseItem item : page.items) {
             JSONObject jsonItem = new JSONObject();
@@ -809,6 +908,12 @@ public final class LocalHttpServer extends NanoHTTPD {
             jsonItem.put("unitPriceCents", item.unitPriceCents);
             jsonItem.put("discountCents", item.discountCents);
             jsonItem.put("totalCents", item.totalCents);
+            jsonItem.put("productId", item.productId == null ? JSONObject.NULL :
+                    item.productId);
+            jsonItem.put("productName", nullableJson(item.productName));
+            jsonItem.put("categoryId", item.categoryId == null ? JSONObject.NULL :
+                    item.categoryId);
+            jsonItem.put("categoryName", nullableJson(item.categoryName));
             items.put(jsonItem);
         }
         JSONObject body = new JSONObject();
@@ -816,6 +921,7 @@ public final class LocalHttpServer extends NanoHTTPD {
         body.put("limit", page.limit);
         body.put("offset", page.offset);
         body.put("totalCount", page.totalCount);
+        body.put("scope", page.scope);
         body.put("hasMore", page.hasMore());
         return json(Response.Status.OK, body);
     }
@@ -878,6 +984,8 @@ public final class LocalHttpServer extends NanoHTTPD {
             item.put("plannedPriceCents", product.plannedPriceCents);
             item.put("brand", nullableJson(product.brand));
             item.put("category", nullableJson(product.category));
+            item.put("categoryId", product.categoryId == null ?
+                    JSONObject.NULL : product.categoryId);
             item.put("unit", product.unit);
             item.put("hasImage", product.hasImage);
             item.put("imageUrl", product.hasImage ?
@@ -901,15 +1009,38 @@ public final class LocalHttpServer extends NanoHTTPD {
 
     private Response shoppingItems() throws JSONException {
         JSONArray items = new JSONArray();
-        int activeCount = 0;
+        int printableCount = 0;
         for (ShoppingItem item : shoppingItemService.listAll()) {
             items.put(shoppingItemJson(item));
-            if (item.active) activeCount++;
+            if (item.active && item.printable) printableCount++;
         }
         JSONObject body = new JSONObject();
         body.put("items", items);
-        body.put("activeCount", activeCount);
+        body.put("categories", items);
+        body.put("activeCount", printableCount);
+        body.put("printableCount", printableCount);
         body.put("maximumActiveItems", ShoppingItemCode.MAX_PRINTED_ITEMS);
+        return json(Response.Status.OK, body);
+    }
+
+    private Response searchCategories(IHTTPSession session) throws JSONException {
+        String query = session.getParms().get("q");
+        int limit = Math.max(1, Math.min(queryInteger(session, "limit", 12), 50));
+        JSONArray categories = new JSONArray();
+        for (ShoppingItem item : shoppingItemService.search(query, limit)) {
+            JSONObject category = new JSONObject();
+            category.put("id", item.id);
+            category.put("name", item.name);
+            category.put("internalCode", item.printable ?
+                    item.internalCode : JSONObject.NULL);
+            category.put("printable", item.printable);
+            category.put("unit", item.unit);
+            category.put("productCount", item.products.size());
+            category.put("historicalPriceCount", item.historicalPriceCount);
+            categories.put(category);
+        }
+        JSONObject body = new JSONObject();
+        body.put("categories", categories);
         return json(Response.Status.OK, body);
     }
 
@@ -919,11 +1050,16 @@ public final class LocalHttpServer extends NanoHTTPD {
         body.put("internalCode", item.internalCode);
         body.put("name", item.name);
         body.put("plannedPriceCents", item.priceCents);
+        body.put("referencePriceCents", item.referencePriceCents);
+        body.put("manualPriceCents", item.manualPriceCents == null ? JSONObject.NULL :
+                item.manualPriceCents);
+        body.put("priceSource", item.priceSource);
         body.put("brand", nullableJson(item.brand));
         body.put("category", nullableJson(item.category));
         body.put("unit", item.unit);
         body.put("displayOrder", item.displayOrder);
         body.put("active", item.active);
+        body.put("printable", item.printable);
         body.put("primaryProductId", item.primaryProductId == null ? JSONObject.NULL :
                 item.primaryProductId);
         body.put("averagePaidPriceCents", item.averagePaidPriceCents == null ?
@@ -941,6 +1077,18 @@ public final class LocalHttpServer extends NanoHTTPD {
             linked.put("brand", nullableJson(product.brand));
             linked.put("category", nullableJson(product.category));
             linked.put("unit", product.unit);
+            JSONArray sources = new JSONArray();
+            for (ProductPurchaseSource source : product.purchaseSources) {
+                JSONObject purchaseSource = new JSONObject();
+                purchaseSource.put("merchantId", source.merchantId);
+                purchaseSource.put("merchantCnpj", source.merchantCnpj);
+                purchaseSource.put("merchantName", nullableJson(source.merchantName));
+                purchaseSource.put("merchantCode", nullableJson(source.merchantCode));
+                purchaseSource.put("receiptDescription", source.receiptDescription);
+                purchaseSource.put("occurrenceCount", source.occurrenceCount);
+                sources.put(purchaseSource);
+            }
+            linked.put("purchaseSources", sources);
             products.put(linked);
         }
         body.put("products", products);
@@ -952,10 +1100,10 @@ public final class LocalHttpServer extends NanoHTTPD {
         session.parseBody(new HashMap<String, String>());
         ShoppingItem item = shoppingItemService.create(
                 session.getParms().get("name"),
-                session.getParms().get("brand"),
-                session.getParms().get("category"),
                 session.getParms().get("unit"),
-                formNonNegativeLong(session, "plannedPriceCents", "Preço inválido"));
+                formOptionalNonNegativeLong(
+                        session, "manualPriceCents", "Preço manual inválido"),
+                formBoolean(session, "printable", true));
         return json(Response.Status.OK, shoppingItemJson(item));
     }
 
@@ -965,10 +1113,10 @@ public final class LocalHttpServer extends NanoHTTPD {
         ShoppingItem item = shoppingItemService.update(
                 itemId,
                 session.getParms().get("name"),
-                session.getParms().get("brand"),
-                session.getParms().get("category"),
                 session.getParms().get("unit"),
-                formNonNegativeLong(session, "plannedPriceCents", "Preço inválido"));
+                formOptionalNonNegativeLong(
+                        session, "manualPriceCents", "Preço manual inválido"),
+                formBoolean(session, "printable", true));
         return json(Response.Status.OK, shoppingItemJson(item));
     }
 
@@ -996,6 +1144,16 @@ public final class LocalHttpServer extends NanoHTTPD {
         return json(Response.Status.OK, shoppingItemJson(item));
     }
 
+    private Response updateShoppingItemProductUnits(IHTTPSession session, long itemId)
+            throws IOException, ResponseException, JSONException {
+        session.parseBody(new HashMap<String, String>());
+        ShoppingItem item = shoppingItemService.updateProductUnits(
+                itemId,
+                formPositiveLongList(session, "productIds", "Produtos inv\u00e1lidos"),
+                session.getParms().get("unit"));
+        return json(Response.Status.OK, shoppingItemJson(item));
+    }
+
     private Response createPendingProductForShoppingItem(
             IHTTPSession session, long shoppingItemId)
             throws IOException, ResponseException, JSONException {
@@ -1007,7 +1165,6 @@ public final class LocalHttpServer extends NanoHTTPD {
                         pendingItemId, shoppingItemId,
                         session.getParms().get("name"),
                         session.getParms().get("brand"),
-                        session.getParms().get("category"),
                         session.getParms().get("unit"));
         JSONObject body = shoppingItemJson(shoppingItemService.get(shoppingItemId));
         body.put("createdProductId", result.productId);
@@ -1021,7 +1178,7 @@ public final class LocalHttpServer extends NanoHTTPD {
         Product product = productCatalogService.create(
                 session.getParms().get("name"),
                 session.getParms().get("brand"),
-                session.getParms().get("category"),
+                formOptionalPositiveLong(session, "categoryId", "Categoria inválida"),
                 session.getParms().get("unit"),
                 formNonNegativeLong(session, "plannedPriceCents", "Preço inválido"),
                 session.getParms().get("gtin"));
@@ -1066,10 +1223,67 @@ public final class LocalHttpServer extends NanoHTTPD {
                 productId,
                 session.getParms().get("name"),
                 session.getParms().get("brand"),
-                session.getParms().get("category"),
+                formOptionalPositiveLong(session, "categoryId", "Categoria inválida"),
                 session.getParms().get("unit"),
                 formNonNegativeLong(session, "plannedPriceCents", "Preço inválido"));
         return productMutationResult(product, false);
+    }
+
+    private Response updateProductUnit(IHTTPSession session, long productId)
+            throws IOException, ResponseException, JSONException {
+        session.parseBody(new HashMap<String, String>());
+        Product product = productCatalogService.updateUnit(
+                productId, session.getParms().get("unit"));
+        JSONObject body = new JSONObject();
+        body.put("id", product.id);
+        body.put("name", product.name);
+        body.put("unit", product.unit);
+        return json(Response.Status.OK, body);
+    }
+
+    private Response deleteProductAndReleaseItems(IHTTPSession session, long productId)
+            throws IOException, ResponseException, JSONException {
+        session.parseBody(new HashMap<String, String>());
+        long confirmedProductId = formPositiveLong(
+                session, "confirmProductId", "Confirmação do produto inválida");
+        if (confirmedProductId != productId) {
+            throw new IllegalArgumentException("Confirmação não corresponde ao produto");
+        }
+        ProductDeletionImpact impact =
+                productDetailsService.deleteProductAndReleaseItems(productId);
+        productImageService.removeDeletedProductFile(impact.imagePath);
+        JSONObject body = deletionImpactJson(impact);
+        body.put("deleted", true);
+        body.put("productId", impact.productId);
+        body.put("productName", impact.productName);
+        body.put("releasedItemCount", impact.linkedPurchaseItemCount);
+        body.put("preservedPurchaseCount", impact.purchaseCount);
+        return json(Response.Status.OK, body);
+    }
+
+    private Response releaseProductPurchaseSource(IHTTPSession session, long productId)
+            throws IOException, ResponseException, JSONException {
+        session.parseBody(new HashMap<String, String>());
+        long confirmedProductId = formPositiveLong(
+                session, "confirmProductId", "Confirmação do produto inválida");
+        if (confirmedProductId != productId) {
+            throw new IllegalArgumentException(
+                    "Confirmação não corresponde ao produto");
+        }
+        ProductSourceReleaseResult result =
+                productDetailsService.releasePurchaseSource(
+                        productId,
+                        formPositiveLong(session, "merchantId",
+                                "Estabelecimento inválido"),
+                        session.getParms().get("merchantCode"));
+        JSONObject body = new JSONObject();
+        body.put("released", true);
+        body.put("productId", result.productId);
+        body.put("merchantId", result.merchantId);
+        body.put("merchantCode", result.merchantCode);
+        body.put("releasedItemCount", result.releasedItemCount);
+        body.put("preservedPurchaseCount", result.preservedPurchaseCount);
+        return json(Response.Status.OK, body);
     }
 
     private Response productMutationResult(Product product, boolean created)
@@ -1095,7 +1309,7 @@ public final class LocalHttpServer extends NanoHTTPD {
                 itemId,
                 session.getParms().get("name"),
                 session.getParms().get("brand"),
-                session.getParms().get("category"),
+                formOptionalPositiveLong(session, "categoryId", "Categoria inválida"),
                 session.getParms().get("unit"));
         return associationResult(result);
     }
@@ -1118,6 +1332,61 @@ public final class LocalHttpServer extends NanoHTTPD {
         } catch (NumberFormatException error) {
             throw new IllegalArgumentException(message, error);
         }
+    }
+
+    private Long formOptionalPositiveLong(IHTTPSession session, String name,
+                                          String message) {
+        String value = session.getParms().get(name);
+        if (value == null || value.trim().length() == 0) return null;
+        try {
+            long parsed = Long.parseLong(value.trim());
+            if (parsed <= 0) throw new NumberFormatException();
+            return parsed;
+        } catch (NumberFormatException error) {
+            throw new IllegalArgumentException(message, error);
+        }
+    }
+
+    private Long formOptionalNonNegativeLong(IHTTPSession session, String name,
+                                             String message) {
+        String value = session.getParms().get(name);
+        if (value == null || value.trim().length() == 0) return null;
+        try {
+            long parsed = Long.parseLong(value.trim());
+            if (parsed < 0) throw new NumberFormatException();
+            return parsed;
+        } catch (NumberFormatException error) {
+            throw new IllegalArgumentException(message, error);
+        }
+    }
+
+    private List<Long> formPositiveLongList(IHTTPSession session, String name,
+                                            String message) {
+        String value = session.getParms().get(name);
+        List<Long> result = new ArrayList<Long>();
+        if (value == null || value.trim().length() == 0) {
+            throw new IllegalArgumentException(message);
+        }
+        String[] parts = value.split(",");
+        if (parts.length > 100) throw new IllegalArgumentException(message);
+        try {
+            for (String part : parts) {
+                long parsed = Long.parseLong(part.trim());
+                if (parsed <= 0) throw new NumberFormatException();
+                if (!result.contains(parsed)) result.add(parsed);
+            }
+        } catch (NumberFormatException error) {
+            throw new IllegalArgumentException(message, error);
+        }
+        if (result.isEmpty()) throw new IllegalArgumentException(message);
+        return result;
+    }
+
+    private boolean formBoolean(IHTTPSession session, String name, boolean defaultValue) {
+        String value = session.getParms().get(name);
+        if (value == null || value.trim().length() == 0) return defaultValue;
+        return "1".equals(value) || "true".equalsIgnoreCase(value) ||
+                "on".equalsIgnoreCase(value);
     }
 
     private long formNonNegativeLong(IHTTPSession session, String name, String message) {

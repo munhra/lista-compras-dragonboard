@@ -12,6 +12,8 @@ import java.util.List;
 public final class PendingAssociationService {
     public static final int DEFAULT_LIMIT = 20;
     public static final int MAX_LIMIT = 50;
+    public static final String SCOPE_AVAILABLE = "available";
+    public static final String SCOPE_ALL = "all";
 
     private final PendingAssociationRepository pending;
     private final ProductRepository products;
@@ -27,13 +29,32 @@ public final class PendingAssociationService {
     }
 
     public PendingAssociationPage getPage(String query, int limit, int offset) {
+        return getPage(query, SCOPE_AVAILABLE, limit, offset);
+    }
+
+    public PendingAssociationPage getPage(String query, String scope,
+                                          int limit, int offset) {
         if (limit < 1 || limit > MAX_LIMIT) {
             throw new IllegalArgumentException("Limite deve estar entre 1 e " + MAX_LIMIT);
         }
         if (offset < 0) throw new IllegalArgumentException("Offset inválido");
         String term = query == null ? "" : query.trim();
-        return new PendingAssociationPage(pending.listPending(term, limit, offset),
-                limit, offset, pending.countPending(term));
+        String normalizedScope = normalizeScope(scope);
+        boolean includeAssociated = SCOPE_ALL.equals(normalizedScope);
+        return new PendingAssociationPage(
+                pending.listReceiptItems(term, includeAssociated, limit, offset),
+                limit, offset,
+                pending.countReceiptItems(term, includeAssociated),
+                normalizedScope);
+    }
+
+    public static String normalizeScope(String scope) {
+        if (scope == null || scope.trim().length() == 0 ||
+                SCOPE_AVAILABLE.equals(scope.trim())) {
+            return SCOPE_AVAILABLE;
+        }
+        if (SCOPE_ALL.equals(scope.trim())) return SCOPE_ALL;
+        throw new IllegalArgumentException("Filtro de produtos comprados inv\u00e1lido");
     }
 
     public List<Product> searchProducts(String query, int limit) {
@@ -66,15 +87,15 @@ public final class PendingAssociationService {
     }
 
     public AssociationResult createProductAndAssociate(long itemId, String name,
-                                                       String brand, String category,
+                                                       String brand, Long categoryId,
                                                        String unit) {
-        return pending.createProductAndAssociate(itemId, name, brand, category, unit);
+        return pending.createProductAndAssociate(itemId, name, brand, categoryId, unit);
     }
 
     public AssociationResult createProductAndAssociateShoppingItem(
             long pendingItemId, long shoppingItemId, String name, String brand,
-            String category, String unit) {
+            String unit) {
         return pending.createProductAndAssociateShoppingItem(
-                pendingItemId, shoppingItemId, name, brand, category, unit);
+                pendingItemId, shoppingItemId, name, brand, unit);
     }
 }

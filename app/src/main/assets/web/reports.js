@@ -17,6 +17,23 @@
     var productPriceContent = document.getElementById("productPriceContent");
     var SVG_NS = "http://www.w3.org/2000/svg";
 
+    document.getElementById("productPriceTitle").textContent =
+        "Evolu\u00e7\u00e3o do pre\u00e7o por categoria";
+    document.getElementById("productReportSummary").textContent =
+        "Selecione uma categoria";
+    document.querySelector("label[for='reportProductQuery']").textContent =
+        "Pesquisar categoria ou produto associado";
+    document.getElementById("reportProductQuery").placeholder =
+        "Ex.: cebola, cerveja ou caf\u00e9";
+    document.querySelector("#productPriceEmpty h3").textContent =
+        "Escolha uma categoria";
+    document.querySelector("#productPriceEmpty p").textContent =
+        "O gr\u00e1fico reunir\u00e1 todos os produtos associados \u00e0 categoria.";
+    document.querySelector("#productPriceContent .product-report-heading span").textContent =
+        "Categoria selecionada";
+    document.getElementById("selectedProductLink").textContent = "Abrir categorias";
+    document.getElementById("selectedProductLink").href = "/categorias";
+
     function money(cents) {
         return (cents / 100).toLocaleString("pt-BR", {
             style: "currency", currency: "BRL"
@@ -234,24 +251,27 @@
             connection.classList.add("offline");
             connectionText.textContent = "Sem conexão";
         });
-        if (selectedProductId !== null) loadProductPrices(selectedProductId);
+        if (selectedProductId !== null) loadCategoryPrices(selectedProductId);
     }
 
-    function productResult(product) {
+    function productResult(category) {
         var row = element("li", "report-product-result");
         var details = element("div", "");
-        details.appendChild(element("strong", "", product.name));
+        details.appendChild(element("strong", "", category.name));
         var meta = [];
-        if (product.brand) meta.push(product.brand);
-        if (product.primaryCode) meta.push(product.primaryCode);
-        meta.push("unidade " + product.unit);
+        if (category.internalCode) meta.push(category.internalCode);
+        meta.push("unidade " + category.unit);
+        meta.push(category.productCount + (category.productCount === 1 ?
+            " produto associado" : " produtos associados"));
+        meta.push(category.historicalPriceCount + (category.historicalPriceCount === 1 ?
+            " pre\u00e7o hist\u00f3rico" : " pre\u00e7os hist\u00f3ricos"));
         details.appendChild(element("span", "", meta.join(" · ")));
         var button = element("button", "primary-small", "Ver evolução");
         button.type = "button";
         button.addEventListener("click", function () {
-            selectedProductId = product.id;
+            selectedProductId = category.id;
             productResults.textContent = "";
-            loadProductPrices(product.id);
+            loadCategoryPrices(category.id);
         });
         row.appendChild(details);
         row.appendChild(button);
@@ -320,6 +340,7 @@
             });
             var title = svgNode("title", {});
             title.textContent = fullDate(coordinate.point.effectiveAt) + " · " +
+                (coordinate.point.productName ? coordinate.point.productName + " · " : "") +
                 merchantName(coordinate.point) + " · " +
                 money(coordinate.point.unitPriceCents);
             circle.appendChild(title);
@@ -376,8 +397,11 @@
             link.href = "/compras/" + point.purchaseId;
             var context = element("div", "");
             context.appendChild(element("strong", "", merchantName(point)));
+            if (point.productName) {
+                context.appendChild(element("span", "", point.productName));
+            }
             context.appendChild(element("span", "", fullDate(point.effectiveAt) +
-                " · " + point.quantity + " " + point.unit));
+                " · " + point.quantity + " " + series.unit));
             var value = element("div", "");
             value.appendChild(element("strong", "", money(point.unitPriceCents)));
             value.appendChild(element("span", "", "Total " + money(point.totalCents)));
@@ -390,19 +414,19 @@
         return section;
     }
 
-    function renderProductPrices(data) {
+    function renderCategoryPrices(data) {
         productPriceStatus.hidden = true;
         productPriceEmpty.hidden = data.occurrenceCount !== 0;
-        productPriceContent.hidden = false;
-        document.getElementById("selectedProductName").textContent = data.productName;
+        productPriceContent.hidden = data.occurrenceCount === 0;
+        document.getElementById("selectedProductName").textContent = data.categoryName;
         var meta = [];
-        if (data.brand) meta.push(data.brand);
-        if (data.category) meta.push(data.category);
+        meta.push(data.productCount + (data.productCount === 1 ?
+            " produto associado" : " produtos associados"));
+        meta.push("unidade padr\u00e3o " + data.defaultUnit);
         meta.push(data.occurrenceCount + (data.occurrenceCount === 1 ?
             " ocorrência" : " ocorrências"));
         document.getElementById("selectedProductMeta").textContent = meta.join(" · ");
-        document.getElementById("selectedProductLink").href =
-            "/produtos/" + data.productId;
+        document.getElementById("selectedProductLink").href = "/categorias";
         document.getElementById("productReportSummary").textContent =
             data.occurrenceCount === 0 ? "Sem preços no período" :
                 data.occurrenceCount + (data.occurrenceCount === 1 ?
@@ -414,16 +438,18 @@
         });
     }
 
-    function loadProductPrices(productId) {
+    function loadCategoryPrices(categoryId) {
         if (!currentPeriod) return;
         productPriceStatus.hidden = false;
         productPriceStatus.className = "history-status";
         productPriceStatus.textContent = "Calculando a evolução do produto…";
         productPriceEmpty.hidden = true;
+        productPriceStatus.textContent =
+            "Calculando a evolu\u00e7\u00e3o da categoria\u2026";
         productPriceContent.hidden = true;
-        fetch("/api/v1/reports/products/" + productId + "/prices" +
+        fetch("/api/v1/reports/categories/" + categoryId + "/prices" +
             periodQuery(currentPeriod), { cache: "no-store" })
-            .then(responseJson).then(renderProductPrices).catch(function (error) {
+            .then(responseJson).then(renderCategoryPrices).catch(function (error) {
                 productPriceStatus.hidden = false;
                 productPriceStatus.className = "history-status error";
                 productPriceStatus.textContent = error.message;
@@ -451,18 +477,18 @@
             var input = document.getElementById("reportProductQuery");
             productResults.textContent = "";
             productResults.appendChild(element("li", "search-message", "Pesquisando…"));
-            fetch("/api/v1/products/search?q=" +
+            fetch("/api/v1/categories/search?q=" +
                 encodeURIComponent(input.value.trim()) + "&limit=12", {
                 cache: "no-store"
             }).then(responseJson).then(function (data) {
                 productResults.textContent = "";
-                if (data.products.length === 0) {
+                if (data.categories.length === 0) {
                     productResults.appendChild(element(
-                        "li", "search-message", "Nenhum produto encontrado."));
+                        "li", "search-message", "Nenhuma categoria encontrada."));
                     return;
                 }
-                data.products.forEach(function (product) {
-                    productResults.appendChild(productResult(product));
+                data.categories.forEach(function (category) {
+                    productResults.appendChild(productResult(category));
                 });
             }).catch(function (error) {
                 productResults.textContent = "";

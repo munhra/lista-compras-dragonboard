@@ -8,9 +8,13 @@ import br.com.dragonboard.listacompras.GtinValidator;
 import br.com.dragonboard.listacompras.MerchantCodeAssociation;
 import br.com.dragonboard.listacompras.Product;
 import br.com.dragonboard.listacompras.ProductCatalogItem;
+import br.com.dragonboard.listacompras.ProductDeletionImpact;
 import br.com.dragonboard.listacompras.ProductDetails;
 import br.com.dragonboard.listacompras.ProductImageData;
 import br.com.dragonboard.listacompras.ProductPurchaseOccurrence;
+import br.com.dragonboard.listacompras.ProductSourceReleaseResult;
+import br.com.dragonboard.listacompras.UnitNormalizer;
+import br.com.dragonboard.listacompras.PurchaseSnapshotIntegrity;
 import br.com.dragonboard.listacompras.ShoppingDb;
 
 import java.util.ArrayList;
@@ -57,7 +61,10 @@ public final class ProductRepository {
         arguments.add(String.valueOf(limit));
         arguments.add(String.valueOf(offset));
         Cursor cursor = helper.getReadableDatabase().rawQuery(
-                "SELECT p.id, p.name, p.price_cents, p.brand, p.category, p.unit, " +
+                "SELECT p.id, p.name, p.price_cents, p.brand, p.category, " +
+                        "(SELECT category_link.shopping_item_id " +
+                        "FROM shopping_item_products category_link " +
+                        "WHERE category_link.product_id = p.id LIMIT 1), p.unit, " +
                         "CASE WHEN p.image_path IS NOT NULL AND trim(p.image_path) <> '' " +
                         "THEN 1 ELSE 0 END, " +
                         "(SELECT g.gtin FROM product_gtins g WHERE g.product_id = p.id " +
@@ -71,9 +78,10 @@ public final class ProductRepository {
                         "WHERE i.product_id = p.id " +
                         "AND purchase_history.archived_at IS NULL), " +
                         "CASE WHEN p.brand IS NULL OR trim(p.brand) = '' OR " +
-                        "p.category IS NULL OR trim(p.category) = '' THEN 1 ELSE 0 END " +
+                        "NOT EXISTS (SELECT 1 FROM shopping_item_products category_link " +
+                        "WHERE category_link.product_id = p.id) THEN 1 ELSE 0 END " +
                         "FROM products p " + where +
-                        " ORDER BY p.name COLLATE NOCASE, p.id LIMIT ? OFFSET ?",
+                        " ORDER BY p.name COLLATE LOCALIZED, p.id LIMIT ? OFFSET ?",
                 arguments.toArray(new String[arguments.size()]));
         try {
             List<ProductCatalogItem> products = new ArrayList<ProductCatalogItem>();
@@ -84,13 +92,14 @@ public final class ProductRepository {
                         cursor.getLong(2),
                         cursor.getString(3),
                         cursor.getString(4),
-                        cursor.getString(5),
-                        cursor.getInt(6) == 1,
-                        cursor.getString(7),
-                        cursor.getInt(8),
+                        cursor.isNull(5) ? null : cursor.getLong(5),
+                        cursor.getString(6),
+                        cursor.getInt(7) == 1,
+                        cursor.getString(8),
                         cursor.getInt(9),
                         cursor.getInt(10),
-                        cursor.getInt(11) == 1));
+                        cursor.getInt(11),
+                        cursor.getInt(12) == 1));
             }
             return products;
         } finally {
@@ -131,7 +140,8 @@ public final class ProductRepository {
             conditions.add("(p.image_path IS NULL OR trim(p.image_path) = '')");
         } else if ("incomplete".equals(filter)) {
             conditions.add("(p.brand IS NULL OR trim(p.brand) = '' OR " +
-                    "p.category IS NULL OR trim(p.category) = '')");
+                    "NOT EXISTS (SELECT 1 FROM shopping_item_products category_link " +
+                    "WHERE category_link.product_id = p.id))");
         }
         if (conditions.isEmpty()) return "";
         StringBuilder where = new StringBuilder("WHERE ");
@@ -142,7 +152,7 @@ public final class ProductRepository {
         return where.toString();
     }
 
-    public long createCanonicalProduct(String name, String brand, String category,
+    public long createCanonicalProduct(String name, String brand, Long categoryId,
                                        String unit, long plannedPriceCents, String gtin) {
         if (plannedPriceCents < 0) throw new IllegalArgumentException("Preço inválido");
         String normalizedGtin = null;
@@ -161,11 +171,12 @@ public final class ProductRepository {
             values.put("name", requireCode(name, "Nome do produto inválido"));
             values.put("price_cents", plannedPriceCents);
             values.put("brand", emptyToNull(brand));
-            values.put("category", emptyToNull(category));
+            values.putNull("category");
             values.put("unit", normalizeUnit(unit));
             values.put("created_at", now);
             values.put("updated_at", now);
             long productId = db.insertOrThrow("products", null, values);
+            setCategory(db, productId, categoryId);
             if (normalizedGtin != null) {
                 ContentValues code = new ContentValues();
                 code.put("gtin", normalizedGtin);
@@ -182,7 +193,7 @@ public final class ProductRepository {
     }
 
     public boolean updateCatalogDetails(long productId, String name, String brand,
-                                        String category, String unit,
+                                        Long categoryId, String unit,
                                         long plannedPriceCents) {
         if (productId <= 0) throw new IllegalArgumentException("Produto inválido");
         if (plannedPriceCents < 0) throw new IllegalArgumentException("Preço inválido");
@@ -190,11 +201,60 @@ public final class ProductRepository {
         values.put("name", requireCode(name, "Nome do produto inválido"));
         values.put("price_cents", plannedPriceCents);
         values.put("brand", emptyToNull(brand));
-        values.put("category", emptyToNull(category));
         values.put("unit", normalizeUnit(unit));
         values.put("updated_at", System.currentTimeMillis());
-        return helper.getWritableDatabase().update(
-                "products", values, "id = ?", new String[]{String.valueOf(productId)}) == 1;
+        SQLiteDatabase db = helper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            boolean updated = db.update(
+                    "products", values, "id = ?",
+                    new String[]{String.valueOf(productId)}) == 1;
+            if (updated) setCategory(db, productId, categoryId);
+            db.setTransactionSuccessful();
+            return updated;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private void setCategory(SQLiteDatabase db, long productId, Long categoryId) {
+        db.delete("shopping_item_products", "product_id = ?",
+                new String[]{String.valueOf(productId)});
+        ContentValues product = new ContentValues();
+        if (categoryId == null) {
+            product.putNull("category");
+            db.update("products", product, "id = ?",
+                    new String[]{String.valueOf(productId)});
+            return;
+        }
+
+        Cursor category = db.rawQuery(
+                "SELECT name FROM shopping_items WHERE id = ? AND active = 1",
+                new String[]{String.valueOf(categoryId)});
+        Cursor order = null;
+        try {
+            if (!category.moveToFirst()) {
+                throw new IllegalArgumentException("Categoria não encontrada");
+            }
+            order = db.rawQuery(
+                    "SELECT COALESCE(MAX(preference_order), 0) + 1 " +
+                            "FROM shopping_item_products WHERE shopping_item_id = ?",
+                    new String[]{String.valueOf(categoryId)});
+            order.moveToFirst();
+            ContentValues association = new ContentValues();
+            association.put("shopping_item_id", categoryId);
+            association.put("product_id", productId);
+            association.put("preference_order", order.getInt(0));
+            association.put("linked_at", System.currentTimeMillis());
+            db.insertOrThrow("shopping_item_products", null, association);
+
+            product.put("category", category.getString(0));
+            db.update("products", product, "id = ?",
+                    new String[]{String.valueOf(productId)});
+        } finally {
+            if (order != null) order.close();
+            category.close();
+        }
     }
 
     private Long codeOwner(SQLiteDatabase db, String table, String column, String code) {
@@ -212,7 +272,10 @@ public final class ProductRepository {
         if (productId <= 0) throw new IllegalArgumentException("Produto inválido");
         SQLiteDatabase db = helper.getReadableDatabase();
         Cursor product = db.rawQuery(
-                "SELECT id, name, price_cents, brand, category, unit, created_at, updated_at, " +
+                "SELECT id, name, price_cents, brand, category, " +
+                        "(SELECT link.shopping_item_id FROM shopping_item_products link " +
+                        "WHERE link.product_id = products.id LIMIT 1), " +
+                        "unit, created_at, updated_at, " +
                         "image_path, image_source, image_source_url, image_updated_at " +
                         "FROM products WHERE id = ?",
                 new String[]{String.valueOf(productId)});
@@ -224,13 +287,14 @@ public final class ProductRepository {
                     product.getLong(2),
                     product.getString(3),
                     product.getString(4),
-                    product.getString(5),
-                    product.getLong(6),
+                    product.isNull(5) ? null : product.getLong(5),
+                    product.getString(6),
                     product.getLong(7),
-                    product.getString(8),
+                    product.getLong(8),
                     product.getString(9),
                     product.getString(10),
                     product.getString(11),
+                    product.getString(12),
                     findPrimaryGtin(db, productId),
                     findGtins(db, productId),
                     findCodes(db, "product_local_codes", "code", productId),
@@ -238,6 +302,147 @@ public final class ProductRepository {
                     findPurchaseOccurrences(db, productId));
         } finally {
             product.close();
+        }
+    }
+
+    public ProductDeletionImpact findDeletionImpact(long productId) {
+        if (productId <= 0) throw new IllegalArgumentException("Produto inválido");
+        return findDeletionImpact(helper.getReadableDatabase(), productId);
+    }
+
+    public ProductDeletionImpact deleteProductAndReleaseItems(long productId) {
+        if (productId <= 0) throw new IllegalArgumentException("Produto inválido");
+        SQLiteDatabase db = helper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            ProductDeletionImpact impact = findDeletionImpact(db, productId);
+            if (impact == null) {
+                throw new IllegalArgumentException("Produto não encontrado");
+            }
+            long snapshotCountBefore = scalarCount(
+                    db, "SELECT COUNT(*) FROM purchase_items", null);
+            long unlinkedCountBefore = scalarCount(
+                    db, "SELECT COUNT(*) FROM purchase_items WHERE product_id IS NULL", null);
+            if (db.delete("products", "id = ?",
+                    new String[]{String.valueOf(productId)}) != 1) {
+                throw new IllegalStateException("Não foi possível excluir o produto");
+            }
+            long snapshotCountAfter = scalarCount(
+                    db, "SELECT COUNT(*) FROM purchase_items", null);
+            long unlinkedCountAfter = scalarCount(
+                    db, "SELECT COUNT(*) FROM purchase_items WHERE product_id IS NULL", null);
+            PurchaseSnapshotIntegrity.requireProductReleasePreserved(
+                    snapshotCountBefore, snapshotCountAfter,
+                    unlinkedCountBefore, unlinkedCountAfter,
+                    impact.linkedPurchaseItemCount);
+            db.setTransactionSuccessful();
+            return impact;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public ProductSourceReleaseResult releasePurchaseSource(
+            long productId, long merchantId, String merchantCode) {
+        if (productId <= 0) throw new IllegalArgumentException("Produto inválido");
+        if (merchantId <= 0) {
+            throw new IllegalArgumentException("Estabelecimento inválido");
+        }
+        String code = requireCode(
+                merchantCode, "Código do estabelecimento inválido");
+        SQLiteDatabase db = helper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            String sourceWhere =
+                    "product_id = ? AND merchant_code = ? AND purchase_id IN " +
+                            "(SELECT id FROM purchases WHERE merchant_id = ?)";
+            String[] sourceArguments = new String[]{
+                    String.valueOf(productId), code, String.valueOf(merchantId)
+            };
+            long expectedReleasedItems = scalarCount(
+                    db, "SELECT COUNT(*) FROM purchase_items WHERE " + sourceWhere,
+                    sourceArguments);
+            if (expectedReleasedItems == 0) {
+                throw new IllegalArgumentException(
+                        "Fonte comercial não encontrada neste produto");
+            }
+            long preservedPurchaseCount = scalarCount(
+                    db, "SELECT COUNT(DISTINCT purchase_id) FROM purchase_items WHERE " +
+                            sourceWhere, sourceArguments);
+            long snapshotCountBefore = scalarCount(
+                    db, "SELECT COUNT(*) FROM purchase_items", null);
+            long unlinkedCountBefore = scalarCount(
+                    db, "SELECT COUNT(*) FROM purchase_items WHERE product_id IS NULL", null);
+
+            ContentValues release = new ContentValues();
+            release.putNull("product_id");
+            int releasedItemCount = db.update(
+                    "purchase_items", release, sourceWhere, sourceArguments);
+            db.delete("merchant_product_codes",
+                    "merchant_id = ? AND merchant_code = ? AND product_id = ?",
+                    new String[]{String.valueOf(merchantId), code,
+                            String.valueOf(productId)});
+
+            long snapshotCountAfter = scalarCount(
+                    db, "SELECT COUNT(*) FROM purchase_items", null);
+            long unlinkedCountAfter = scalarCount(
+                    db, "SELECT COUNT(*) FROM purchase_items WHERE product_id IS NULL", null);
+            PurchaseSnapshotIntegrity.requireProductReleasePreserved(
+                    snapshotCountBefore, snapshotCountAfter,
+                    unlinkedCountBefore, unlinkedCountAfter,
+                    expectedReleasedItems);
+            db.setTransactionSuccessful();
+            return new ProductSourceReleaseResult(
+                    productId, merchantId, code, releasedItemCount,
+                    (int) preservedPurchaseCount);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private ProductDeletionImpact findDeletionImpact(SQLiteDatabase db, long productId) {
+        Cursor cursor = db.rawQuery(
+                "SELECT p.name, p.image_path, " +
+                        "(SELECT o.purchase_item_id FROM product_creation_origins o " +
+                        "WHERE o.product_id = p.id), " +
+                        "(SELECT COUNT(*) FROM purchase_items i " +
+                        "WHERE i.product_id = p.id), " +
+                        "(SELECT COUNT(DISTINCT i.purchase_id) FROM purchase_items i " +
+                        "WHERE i.product_id = p.id), " +
+                        "(SELECT COUNT(*) FROM product_gtins g WHERE g.product_id = p.id), " +
+                        "(SELECT COUNT(*) FROM product_local_codes l " +
+                        "WHERE l.product_id = p.id), " +
+                        "(SELECT COUNT(*) FROM merchant_product_codes m " +
+                        "WHERE m.product_id = p.id), " +
+                        "(SELECT COUNT(*) FROM shopping_item_products c " +
+                        "WHERE c.product_id = p.id) " +
+                        "FROM products p WHERE p.id = ?",
+                new String[]{String.valueOf(productId)});
+        try {
+            if (!cursor.moveToFirst()) return null;
+            return new ProductDeletionImpact(
+                    productId,
+                    cursor.getString(0),
+                    cursor.isNull(2) ? null : cursor.getLong(2),
+                    cursor.getInt(3),
+                    cursor.getInt(4),
+                    cursor.getInt(5),
+                    cursor.getInt(6),
+                    cursor.getInt(7),
+                    cursor.getInt(8),
+                    cursor.getString(1));
+        } finally {
+            cursor.close();
+        }
+    }
+
+    private long scalarCount(SQLiteDatabase db, String sql, String[] arguments) {
+        Cursor cursor = db.rawQuery(sql, arguments);
+        try {
+            cursor.moveToFirst();
+            return cursor.getLong(0);
+        } finally {
+            cursor.close();
         }
     }
 
@@ -407,7 +612,7 @@ public final class ProductRepository {
                         "FROM merchant_product_codes c " +
                         "JOIN merchants m ON m.id = c.merchant_id " +
                         "WHERE c.product_id = ? " +
-                        "ORDER BY m.name COLLATE NOCASE, m.cnpj, c.merchant_code",
+                        "ORDER BY m.name COLLATE LOCALIZED, m.cnpj, c.merchant_code",
                 new String[]{String.valueOf(productId)});
         try {
             List<MerchantCodeAssociation> codes =
@@ -659,7 +864,7 @@ public final class ProductRepository {
                         "WHERE i.product_id = p.id AND purchase_search.archived_at IS NULL AND " +
                         "i.receipt_description LIKE ? ESCAPE '\\')) " +
                         availability +
-                        "ORDER BY p.name COLLATE NOCASE LIMIT " + safeLimit,
+                        "ORDER BY p.name COLLATE LOCALIZED, p.id LIMIT " + safeLimit,
                 new String[]{term, term, term, term, term, term, term});
         List<Product> products = new ArrayList<Product>();
         try {
@@ -676,6 +881,15 @@ public final class ProductRepository {
         values.put("name", requireCode(name, "Nome do produto inválido"));
         values.put("brand", emptyToNull(brand));
         values.put("category", emptyToNull(category));
+        values.put("unit", normalizeUnit(unit));
+        values.put("updated_at", System.currentTimeMillis());
+        return helper.getWritableDatabase().update(
+                "products", values, "id = ?", new String[]{String.valueOf(productId)}) == 1;
+    }
+
+    public boolean updateUnit(long productId, String unit) {
+        if (productId <= 0) throw new IllegalArgumentException("Produto inv\u00e1lido");
+        ContentValues values = new ContentValues();
         values.put("unit", normalizeUnit(unit));
         values.put("updated_at", System.currentTimeMillis());
         return helper.getWritableDatabase().update(
@@ -788,7 +1002,7 @@ public final class ProductRepository {
     }
 
     private String normalizeUnit(String value) {
-        return value == null || value.trim().length() == 0 ? "un" : value.trim();
+        return UnitNormalizer.normalize(value);
     }
 
     private String emptyToNull(String value) {

@@ -8,6 +8,7 @@ public final class ProductDetails {
     public final long plannedPriceCents;
     public final String brand;
     public final String category;
+    public final Long categoryId;
     public final String unit;
     public final long createdAt;
     public final long updatedAt;
@@ -22,7 +23,7 @@ public final class ProductDetails {
     public final List<ProductPurchaseOccurrence> purchaseOccurrences;
 
     public ProductDetails(long id, String name, long plannedPriceCents,
-                          String brand, String category, String unit,
+                          String brand, String category, Long categoryId, String unit,
                           long createdAt, long updatedAt, String imagePath,
                           String imageSource, String imageSourceUrl,
                           String imageUpdatedAt, String primaryGtin, List<String> gtins,
@@ -34,6 +35,7 @@ public final class ProductDetails {
         this.plannedPriceCents = plannedPriceCents;
         this.brand = brand;
         this.category = category;
+        this.categoryId = categoryId;
         this.unit = unit;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;

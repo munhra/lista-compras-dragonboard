@@ -52,4 +52,13 @@ public final class ReportingServiceTest {
         ReportPeriod period = service.resolvePeriod("2020-01-01", "2030-01-01");
         assertTrue(period.toExclusive > period.fromInclusive);
     }
+
+    @Test public void normalizesEquivalentReceiptUnitsForTheSameSeries() {
+        assertEquals("UN", ReportingService.normalizeReportUnit("un"));
+        assertEquals("UN", ReportingService.normalizeReportUnit(" UN "));
+        assertEquals("KG", ReportingService.normalizeReportUnit("kg0001"));
+        assertEquals("UN", ReportingService.normalizeReportUnit("un0001"));
+        assertEquals("sem unidade", ReportingService.normalizeReportUnit(" "));
+        assertEquals("sem unidade", ReportingService.normalizeReportUnit(null));
+    }
 }

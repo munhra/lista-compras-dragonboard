@@ -1,13 +1,16 @@
 package br.com.dragonboard.listacompras.service;
 
 import br.com.dragonboard.listacompras.MerchantSpending;
+import br.com.dragonboard.listacompras.CategoryPriceReport;
 import br.com.dragonboard.listacompras.MonthlySpending;
 import br.com.dragonboard.listacompras.Product;
 import br.com.dragonboard.listacompras.ProductPricePoint;
 import br.com.dragonboard.listacompras.ProductPriceReport;
 import br.com.dragonboard.listacompras.ProductPriceSeries;
 import br.com.dragonboard.listacompras.ReportPeriod;
+import br.com.dragonboard.listacompras.ReportCategory;
 import br.com.dragonboard.listacompras.SpendingReport;
+import br.com.dragonboard.listacompras.UnitNormalizer;
 import br.com.dragonboard.listacompras.repository.ReportingRepository;
 
 import java.time.DateTimeException;
@@ -57,11 +60,24 @@ public final class ReportingService {
         Product product = repository.findProduct(productId);
         if (product == null) return null;
         List<ProductPricePoint> points = repository.listProductPrices(productId, period);
+        return new ProductPriceReport(product, period, buildPriceSeries(points));
+    }
+
+    public CategoryPriceReport getCategoryPriceReport(long categoryId, String fromDate,
+                                                      String toDateExclusive) {
+        if (categoryId <= 0) throw new IllegalArgumentException("Categoria inv\u00e1lida");
+        ReportPeriod period = resolvePeriod(fromDate, toDateExclusive);
+        ReportCategory category = repository.findCategory(categoryId);
+        if (category == null) return null;
+        List<ProductPricePoint> points = repository.listCategoryPrices(categoryId, period);
+        return new CategoryPriceReport(category, period, buildPriceSeries(points));
+    }
+
+    private List<ProductPriceSeries> buildPriceSeries(List<ProductPricePoint> points) {
         Map<String, List<ProductPricePoint>> byUnit =
                 new LinkedHashMap<String, List<ProductPricePoint>>();
         for (ProductPricePoint point : points) {
-            String unit = point.unit == null || point.unit.trim().length() == 0 ?
-                    "sem unidade" : point.unit.trim();
+            String unit = normalizeReportUnit(point.unit);
             List<ProductPricePoint> seriesPoints = byUnit.get(unit);
             if (seriesPoints == null) {
                 seriesPoints = new ArrayList<ProductPricePoint>();
@@ -73,7 +89,11 @@ public final class ReportingService {
         for (Map.Entry<String, List<ProductPricePoint>> entry : byUnit.entrySet()) {
             series.add(new ProductPriceSeries(entry.getKey(), entry.getValue()));
         }
-        return new ProductPriceReport(product, period, series);
+        return series;
+    }
+
+    static String normalizeReportUnit(String unit) {
+        return UnitNormalizer.normalizeForReport(unit);
     }
 
     public ReportPeriod resolvePeriod(String fromDate, String toDateExclusive) {

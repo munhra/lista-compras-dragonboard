@@ -8,6 +8,7 @@ import br.com.dragonboard.listacompras.MonthlySpending;
 import br.com.dragonboard.listacompras.Product;
 import br.com.dragonboard.listacompras.ProductPricePoint;
 import br.com.dragonboard.listacompras.ReportPeriod;
+import br.com.dragonboard.listacompras.ReportCategory;
 import br.com.dragonboard.listacompras.ShoppingDb;
 
 import java.util.ArrayList;
@@ -58,7 +59,7 @@ public final class ReportingRepository {
                         " >= CAST(? AS INTEGER) " +
                         "AND " + EFFECTIVE_DATE + " < CAST(? AS INTEGER) " +
                         "GROUP BY m.id, m.cnpj, m.name " +
-                        "ORDER BY spent DESC, m.name COLLATE NOCASE, m.cnpj",
+                        "ORDER BY spent DESC, m.name COLLATE LOCALIZED, m.cnpj",
                 periodArguments(period));
         try {
             List<MerchantSpending> merchants = new ArrayList<MerchantSpending>();
@@ -113,6 +114,64 @@ public final class ReportingRepository {
                         cursor.getString(5), cursor.getString(6), cursor.getString(7),
                         cursor.getString(8), cursor.getLong(9), cursor.getLong(10),
                         cursor.getLong(11)));
+            }
+            return points;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    public ReportCategory findCategory(long categoryId) {
+        Cursor cursor = helper.getReadableDatabase().rawQuery(
+                "SELECT s.id, s.name, s.unit, COUNT(link.product_id) " +
+                        "FROM shopping_items s " +
+                        "LEFT JOIN shopping_item_products link " +
+                        "ON link.shopping_item_id = s.id " +
+                        "WHERE s.id = ? GROUP BY s.id, s.name, s.unit",
+                new String[]{String.valueOf(categoryId)});
+        try {
+            if (!cursor.moveToFirst()) return null;
+            return new ReportCategory(cursor.getLong(0), cursor.getString(1),
+                    cursor.getString(2), cursor.getInt(3));
+        } finally {
+            cursor.close();
+        }
+    }
+
+    public List<ProductPricePoint> listCategoryPrices(
+            long categoryId, ReportPeriod period) {
+        Cursor cursor = helper.getReadableDatabase().rawQuery(
+                "SELECT i.id, purchase_history.id, product.id, product.name, " +
+                        "COALESCE(purchase_history.issued_at, purchase_history.created_at), " +
+                        "purchase_history.issued_at, purchase_history.created_at, " +
+                        "m.cnpj, m.name, i.quantity, i.unit, i.unit_price_cents, " +
+                        "i.discount_cents, i.total_cents " +
+                        "FROM shopping_item_products link " +
+                        "JOIN products product ON product.id = link.product_id " +
+                        "JOIN purchase_items i ON i.product_id = product.id " +
+                        "JOIN purchases purchase_history ON purchase_history.id = i.purchase_id " +
+                        "JOIN merchants m ON m.id = purchase_history.merchant_id " +
+                        "WHERE link.shopping_item_id = ? " +
+                        "AND purchase_history.archived_at IS NULL " +
+                        "AND COALESCE(purchase_history.issued_at, purchase_history.created_at) " +
+                        ">= CAST(? AS INTEGER) " +
+                        "AND COALESCE(purchase_history.issued_at, purchase_history.created_at) " +
+                        "< CAST(? AS INTEGER) " +
+                        "ORDER BY COALESCE(purchase_history.issued_at, " +
+                        "purchase_history.created_at), i.id",
+                new String[]{String.valueOf(categoryId),
+                        String.valueOf(period.fromInclusive),
+                        String.valueOf(period.toExclusive)});
+        try {
+            List<ProductPricePoint> points = new ArrayList<ProductPricePoint>();
+            while (cursor.moveToNext()) {
+                points.add(new ProductPricePoint(
+                        cursor.getLong(0), cursor.getLong(1), cursor.getLong(2),
+                        cursor.getString(3), cursor.getLong(4),
+                        cursor.isNull(5) ? null : cursor.getLong(5), cursor.getLong(6),
+                        cursor.getString(7), cursor.getString(8), cursor.getString(9),
+                        cursor.getString(10), cursor.getLong(11), cursor.getLong(12),
+                        cursor.getLong(13)));
             }
             return points;
         } finally {

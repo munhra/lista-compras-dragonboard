@@ -6,6 +6,10 @@ import br.com.dragonboard.listacompras.repository.ShoppingItemRepository;
 
 import java.util.List;
 
+/**
+ * Serviço de categorias da lista. Os nomes legados ShoppingItem permanecem
+ * internamente para que a migração do banco e os backups anteriores sejam seguros.
+ */
 public final class ShoppingItemService {
     private final ShoppingItemRepository repository;
 
@@ -17,26 +21,44 @@ public final class ShoppingItemService {
         return repository.listAll();
     }
 
+    public List<ShoppingItem> search(String query, int limit) {
+        return repository.search(query, limit);
+    }
+
     public ShoppingItem get(long itemId) {
         return requiredItem(itemId);
     }
 
-    public ShoppingItem create(String name, String brand, String category, String unit,
-                               long priceCents) {
-        if (repository.countActive() >= ShoppingItemCode.MAX_PRINTED_ITEMS) {
+    public ShoppingItem create(String name, String unit, Long manualPriceCents,
+                               boolean printable) {
+        if (printable &&
+                repository.countPrintableActive() >= ShoppingItemCode.MAX_PRINTED_ITEMS) {
             throw new IllegalArgumentException(
-                    "O catálogo impresso já possui o limite de 50 itens");
+                    "A página impressa já possui o limite de 50 categorias");
         }
-        int position = firstAvailablePosition();
-        long id = repository.create(ShoppingItemCode.forPosition(position), name, brand,
-                category, unit, priceCents, position);
+        int position = printable ? firstAvailablePosition() : nextDisplayOrder();
+        String code = printable ? ShoppingItemCode.forPosition(position) :
+                nonPrintableCode();
+        long id = repository.create(code, name, unit, 0, manualPriceCents,
+                position, printable);
         return repository.findById(id);
     }
 
-    public ShoppingItem update(long itemId, String name, String brand, String category,
-                               String unit, long priceCents) {
-        if (!repository.update(itemId, name, brand, category, unit, priceCents)) {
-            throw new IllegalArgumentException("Item planejado não encontrado");
+    public ShoppingItem update(long itemId, String name, String unit,
+                               Long manualPriceCents,
+                               boolean printable) {
+        ShoppingItem current = requiredItem(itemId);
+        if (printable && !current.printable &&
+                repository.countPrintableActive() >= ShoppingItemCode.MAX_PRINTED_ITEMS) {
+            throw new IllegalArgumentException(
+                    "A página impressa já possui o limite de 50 categorias");
+        }
+        String code = current.internalCode;
+        if (printable && !ShoppingItemCode.isValid(code)) {
+            code = ShoppingItemCode.forPosition(firstAvailablePosition());
+        }
+        if (!repository.update(itemId, code, name, unit, manualPriceCents, printable)) {
+            throw new IllegalArgumentException("Categoria não encontrada");
         }
         return repository.findById(itemId);
     }
@@ -56,15 +78,39 @@ public final class ShoppingItemService {
     public ShoppingItem setPrimaryProduct(long itemId, long productId) {
         if (!repository.setPrimaryProduct(itemId, productId)) {
             throw new IllegalArgumentException(
-                    "O produto não está associado a este item impresso");
+                    "O produto não está associado a esta categoria");
         }
+        return requiredItem(itemId);
+    }
+
+    public ShoppingItem updateProductUnits(long itemId, List<Long> productIds, String unit) {
+        requiredItem(itemId);
+        repository.updateProductUnits(itemId, productIds, unit);
         return requiredItem(itemId);
     }
 
     private ShoppingItem requiredItem(long itemId) {
         ShoppingItem item = repository.findById(itemId);
-        if (item == null) throw new IllegalArgumentException("Item planejado não encontrado");
+        if (item == null) throw new IllegalArgumentException("Categoria não encontrada");
         return item;
+    }
+
+    private int nextDisplayOrder() {
+        int order = 0;
+        for (ShoppingItem item : repository.listAll()) {
+            order = Math.max(order, item.displayOrder);
+        }
+        return order + 1;
+    }
+
+    private String nonPrintableCode() {
+        long candidate = System.currentTimeMillis();
+        String code = "CATEGORY:" + candidate;
+        while (repository.codeExists(code)) {
+            candidate++;
+            code = "CATEGORY:" + candidate;
+        }
+        return code;
     }
 
     private int firstAvailablePosition() {

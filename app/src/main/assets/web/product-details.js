@@ -10,12 +10,46 @@
     var saveProductImage = document.getElementById("saveProductImage");
     var removeProductImage = document.getElementById("removeProductImage");
     var productImageFeedback = document.getElementById("productImageFeedback");
+    var deleteProductButton = document.getElementById("deleteProductButton");
+    var productDeletionFeedback = document.getElementById("productDeletionFeedback");
+    var activeDeletionImpact = null;
+    var activeProductName = "";
+    var productDetailsForm = document.getElementById("productDetailsForm");
+    var productEditName = document.getElementById("productEditName");
+    var productEditBrand = document.getElementById("productEditBrand");
+    var productEditUnit = document.getElementById("productEditUnit");
+    var productEditPrice = document.getElementById("productEditPrice");
+    var saveProductDetails = document.getElementById("saveProductDetails");
+    var productEditFeedback = document.getElementById("productEditFeedback");
+    var productEditCategory = window.DragonCategoryCombobox.create(
+        document.getElementById("productEditCategory"), {
+            inputName: "categoryId",
+            ariaLabel: "Categoria do produto",
+            placeholder: "Digite para pesquisar categorias"
+        });
 
     function money(cents) {
         if (cents === null || typeof cents === "undefined") return "Não informado";
         return (cents / 100).toLocaleString("pt-BR", {
             style: "currency", currency: "BRL"
         });
+    }
+
+    function priceInputValue(cents) {
+        return (cents / 100).toFixed(2).replace(".", ",");
+    }
+
+    function centsFromInput(value) {
+        var normalized = value.trim();
+        if (normalized.indexOf(",") >= 0) {
+            normalized = normalized.replace(/\./g, "").replace(",", ".");
+        }
+        if (normalized === "") return 0;
+        var amount = Number(normalized);
+        if (!isFinite(amount) || amount < 0) {
+            throw new Error("Preço de referência inválido");
+        }
+        return Math.round(amount * 100);
     }
 
     function dateTime(milliseconds) {
@@ -306,6 +340,82 @@
         });
     }
 
+    function impactFact(value, label) {
+        var card = element("article", "");
+        card.appendChild(element("strong", "", String(value)));
+        card.appendChild(element("span", "", label));
+        return card;
+    }
+
+    function renderDeletion(product) {
+        var impact = product.deletionImpact;
+        activeDeletionImpact = impact;
+        activeProductName = product.name;
+        var tracked = impact.trackedCreationOrigin;
+        document.getElementById("productDeletionTitle").textContent =
+            tracked ? "Desfazer criação" : "Excluir produto real";
+        document.getElementById("productDeletionDescription").textContent =
+            impact.linkedPurchaseItemCount > 0 ?
+                "O produto derivado será removido do catálogo. Todos os itens e valores " +
+                    "originais das NFC-e continuarão preservados e voltarão a ficar " +
+                    "disponíveis para associação." :
+                "O produto será removido do catálogo. Nenhum snapshot fiscal está ligado a ele.";
+        document.getElementById("productDeletionOrigin").textContent = tracked ?
+            "Criação originada pelo item fiscal #" + impact.sourcePurchaseItemId + "." :
+            "Origem não registrada: revise o impacto com atenção antes de excluir.";
+        deleteProductButton.textContent = tracked ?
+            "Desfazer criação" : "Excluir e liberar itens";
+
+        var impactList = document.getElementById("productDeletionImpact");
+        impactList.textContent = "";
+        impactList.appendChild(impactFact(
+            impact.linkedPurchaseItemCount, impact.linkedPurchaseItemCount === 1 ?
+                "item fiscal será liberado" : "itens fiscais serão liberados"));
+        impactList.appendChild(impactFact(
+            impact.purchaseCount, impact.purchaseCount === 1 ?
+                "nota continuará preservada" : "notas continuarão preservadas"));
+        impactList.appendChild(impactFact(
+            impact.gtinCount + impact.localCodeCount + impact.merchantCodeCount,
+            "códigos derivados serão removidos"));
+        impactList.appendChild(impactFact(
+            impact.categoryCount, impact.categoryCount === 1 ?
+                "associação com categoria será removida" :
+                "associações com categoria serão removidas"));
+    }
+
+    function deleteProductAndReleaseItems() {
+        if (!activeDeletionImpact) return;
+        var impact = activeDeletionImpact;
+        var message = "Excluir o produto real “" + activeProductName + "”?\\n\\n" +
+            plural(impact.linkedPurchaseItemCount, "item fiscal será liberado",
+                "itens fiscais serão liberados") + " em " +
+            plural(impact.purchaseCount, "nota preservada", "notas preservadas") + ".\\n\\n" +
+            "Nenhuma compra ou linha da NFC-e será apagada. Os códigos, a imagem e a " +
+            "associação do produto com a categoria serão removidos.";
+        if (!window.confirm(message)) return;
+        deleteProductButton.disabled = true;
+        productDeletionFeedback.hidden = false;
+        productDeletionFeedback.className = "inline-feedback";
+        productDeletionFeedback.textContent =
+            "Removendo somente o produto derivado e preservando as notas…";
+        postForm("/api/v1/products/" + activeProductId + "/delete-and-release", {
+            confirmProductId: activeProductId
+        }).then(function (result) {
+            productDeletionFeedback.textContent =
+                plural(result.releasedItemCount, "item fiscal liberado",
+                    "itens fiscais liberados") +
+                ". As notas permaneceram preservadas.";
+            window.setTimeout(function () {
+                window.location.href = purchaseMatch ?
+                    "/compras/" + purchaseMatch[1] : "/produtos-comprados";
+            }, 700);
+        }).catch(function (error) {
+            deleteProductButton.disabled = false;
+            productDeletionFeedback.className = "inline-feedback error";
+            productDeletionFeedback.textContent = error.message;
+        });
+    }
+
     function render(product) {
         document.title = product.name + " · Produto";
         document.getElementById("productName").textContent = product.name;
@@ -322,7 +432,18 @@
             product.purchaseOccurrences.length > 0 ?
                 money(product.purchaseOccurrences[0].unitPriceCents) : "Sem histórico";
 
+        productEditName.value = product.name;
+        productEditBrand.value = product.brand || "";
+        productEditUnit.value = product.unit;
+        productEditPrice.value = priceInputValue(product.plannedPriceCents);
+        productEditCategory.setSelection(product.categoryId ? {
+            id: product.categoryId,
+            name: product.category,
+            printable: false
+        } : null);
+
         renderImage(product);
+        renderDeletion(product);
         renderGtins(product.gtins, product.primaryGtin);
         renderCodes("localCodeList", product.localCodes, "Nenhum código local");
 
@@ -332,6 +453,7 @@
         document.getElementById("merchantCodeEmpty").hidden =
             product.merchantCodes.length !== 0;
         var merchantList = document.getElementById("merchantCodeList");
+        merchantList.textContent = "";
         product.merchantCodes.forEach(function (association) {
             merchantList.appendChild(merchantCodeElement(association));
         });
@@ -342,6 +464,7 @@
             occurrences.length === 0 ? "Sem preços pagos" :
                 plural(occurrences.length, "registro encontrado", "registros encontrados");
         var historyList = document.getElementById("priceHistoryList");
+        historyList.textContent = "";
         occurrences.forEach(function (occurrence) {
             historyList.appendChild(occurrenceElement(occurrence));
         });
@@ -357,6 +480,21 @@
         productStatus.textContent = message;
         connection.classList.add("offline");
         connectionText.textContent = "Sem conexão";
+    }
+
+    function loadProduct() {
+        return fetch("/api/v1/products/" + activeProductId, { cache: "no-store" })
+            .then(function (response) {
+                return response.json().catch(function () {
+                    return { error: "Resposta inválida da DragonBoard" };
+                }).then(function (body) {
+                    if (!response.ok) {
+                        throw new Error(body.error ||
+                            "Não foi possível carregar o produto");
+                    }
+                    return body;
+                });
+            }).then(render);
     }
 
     var purchaseMatch = window.location.search.match(/[?&]compra=([1-9][0-9]*)/);
@@ -396,20 +534,43 @@
     });
     document.getElementById("productImageForm").addEventListener("submit", uploadImage);
     removeProductImage.addEventListener("click", removeImage);
+    deleteProductButton.addEventListener("click", deleteProductAndReleaseItems);
 
-    fetch("/api/v1/products/" + activeProductId, { cache: "no-store" })
-        .then(function (response) {
-            return response.json().catch(function () {
-                return { error: "Resposta inválida da DragonBoard" };
-            }).then(function (body) {
-                if (!response.ok) {
-                    throw new Error(body.error || "Não foi possível carregar o produto");
-                }
-                return body;
+    productDetailsForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var values;
+        try {
+            productEditCategory.validate();
+            values = {
+                name: productEditName.value.trim(),
+                brand: productEditBrand.value.trim(),
+                categoryId: productEditCategory.value(),
+                unit: productEditUnit.value.trim(),
+                plannedPriceCents: centsFromInput(productEditPrice.value)
+            };
+        } catch (error) {
+            productEditFeedback.hidden = false;
+            productEditFeedback.className = "inline-feedback error wide-field";
+            productEditFeedback.textContent = error.message;
+            return;
+        }
+        saveProductDetails.disabled = true;
+        productEditFeedback.hidden = false;
+        productEditFeedback.className = "inline-feedback wide-field";
+        productEditFeedback.textContent = "Salvando produto…";
+        postForm("/api/v1/products/" + activeProductId + "/update", values)
+            .then(loadProduct).then(function () {
+                productEditFeedback.textContent =
+                    "Produto atualizado. Os itens originais das NFC-e foram preservados.";
+            }).catch(function (error) {
+                productEditFeedback.className = "inline-feedback error wide-field";
+                productEditFeedback.textContent = error.message;
+            }).then(function () {
+                saveProductDetails.disabled = false;
             });
-        })
-        .then(render)
-        .catch(function (error) {
-            showError(error.message);
-        });
+    });
+
+    loadProduct().catch(function (error) {
+        showError(error.message);
+    });
 }());

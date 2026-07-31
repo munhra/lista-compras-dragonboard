@@ -19,7 +19,12 @@
     var editingId = document.getElementById("editingProductId");
     var nameInput = document.getElementById("productFormName");
     var brandInput = document.getElementById("productFormBrand");
-    var categoryInput = document.getElementById("productFormCategory");
+    var categoryCombobox = window.DragonCategoryCombobox.create(
+        document.getElementById("productFormCategory"), {
+            inputName: "categoryId",
+            ariaLabel: "Categoria do produto",
+            placeholder: "Digite para pesquisar categorias"
+        });
     var unitInput = document.getElementById("productFormUnit");
     var priceInput = document.getElementById("productFormPrice");
     var gtinField = document.getElementById("productGtinField");
@@ -174,8 +179,9 @@
 
     function resetEditor() {
         form.reset();
+        categoryCombobox.clear();
         editingId.value = "";
-        unitInput.value = "un";
+        unitInput.value = "UN";
         priceInput.value = "0,00";
         gtinField.hidden = false;
         editorTitle.textContent = "Cadastrar produto";
@@ -198,7 +204,11 @@
         editingId.value = String(product.id);
         nameInput.value = product.name;
         brandInput.value = product.brand || "";
-        categoryInput.value = product.category || "";
+        categoryCombobox.setSelection(product.categoryId ? {
+            id: product.categoryId,
+            name: product.category,
+            printable: false
+        } : null);
         unitInput.value = product.unit;
         priceInput.value = priceInputValue(product.plannedPriceCents);
         gtinField.hidden = true;
@@ -272,10 +282,11 @@
         var id = editingId.value;
         var values;
         try {
+            categoryCombobox.validate();
             values = {
                 name: nameInput.value.trim(),
                 brand: brandInput.value.trim(),
-                category: categoryInput.value.trim(),
+                categoryId: categoryCombobox.value(),
                 unit: unitInput.value.trim(),
                 plannedPriceCents: centsFromInput(priceInput.value),
                 gtin: id ? "" : gtinInput.value.trim()

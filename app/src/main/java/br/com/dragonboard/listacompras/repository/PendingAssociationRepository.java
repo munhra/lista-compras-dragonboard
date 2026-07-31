@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase;
 import br.com.dragonboard.listacompras.AssociationResult;
 import br.com.dragonboard.listacompras.GtinValidator;
 import br.com.dragonboard.listacompras.PendingPurchaseItem;
+import br.com.dragonboard.listacompras.UnitNormalizer;
 import br.com.dragonboard.listacompras.ShoppingDb;
 
 import java.util.ArrayList;
@@ -26,44 +27,44 @@ public final class PendingAssociationRepository {
     }
 
     public List<PendingPurchaseItem> listPending(String query, int limit, int offset) {
+        return listReceiptItems(query, false, limit, offset);
+    }
+
+    public List<PendingPurchaseItem> listReceiptItems(String query,
+                                                      boolean includeAssociated,
+                                                      int limit, int offset) {
         if (limit < 1) throw new IllegalArgumentException("Limite inválido");
         if (offset < 0) throw new IllegalArgumentException("Offset inválido");
         String term = query == null ? "" : query.trim();
         List<String> arguments = new ArrayList<String>();
-        String filter = pendingFilter(term, arguments);
+        String filter = receiptItemFilter(term, arguments);
         arguments.add(String.valueOf(limit));
         arguments.add(String.valueOf(offset));
         Cursor cursor = helper.getReadableDatabase().rawQuery(
                 "SELECT i.id, n.id, n.access_key, m.cnpj, m.name, n.issued_at, " +
                         "n.created_at, i.merchant_code, i.reported_gtin, " +
                         "i.receipt_description, i.quantity, i.unit, i.unit_price_cents, " +
-                        "i.discount_cents, i.total_cents " +
+                        "i.discount_cents, i.total_cents, p.id, p.name, " +
+                        "category_item.id, category_item.name " +
                         "FROM purchase_items i " +
                         "JOIN purchases n ON n.id = i.purchase_id " +
                         "JOIN merchants m ON m.id = n.merchant_id " +
-                        "WHERE n.archived_at IS NULL AND i.product_id IS NULL " + filter +
-                        "ORDER BY COALESCE(n.issued_at, n.created_at) DESC, i.id DESC " +
+                        "LEFT JOIN products p ON p.id = i.product_id " +
+                        "LEFT JOIN shopping_item_products category_link " +
+                        "ON category_link.product_id = p.id " +
+                        "LEFT JOIN shopping_items category_item " +
+                        "ON category_item.id = category_link.shopping_item_id " +
+                        "WHERE n.archived_at IS NULL " +
+                        (includeAssociated ? "" : "AND i.product_id IS NULL ") + filter +
+                        "ORDER BY i.receipt_description COLLATE LOCALIZED, " +
+                        "m.name COLLATE LOCALIZED, " +
+                        "COALESCE(n.issued_at, n.created_at) DESC, i.id DESC " +
                         "LIMIT ? OFFSET ?",
                 arguments.toArray(new String[arguments.size()]));
         try {
             List<PendingPurchaseItem> items = new ArrayList<PendingPurchaseItem>();
             while (cursor.moveToNext()) {
-                items.add(new PendingPurchaseItem(
-                        cursor.getLong(0),
-                        cursor.getLong(1),
-                        cursor.getString(2),
-                        cursor.getString(3),
-                        cursor.getString(4),
-                        cursor.isNull(5) ? null : cursor.getLong(5),
-                        cursor.getLong(6),
-                        cursor.getString(7),
-                        cursor.getString(8),
-                        cursor.getString(9),
-                        cursor.getString(10),
-                        cursor.getString(11),
-                        cursor.getLong(12),
-                        cursor.getLong(13),
-                        cursor.getLong(14)));
+                items.add(readReceiptItem(cursor));
             }
             return items;
         } finally {
@@ -76,14 +77,24 @@ public final class PendingAssociationRepository {
     }
 
     public long countPending(String query) {
+        return countReceiptItems(query, false);
+    }
+
+    public long countReceiptItems(String query, boolean includeAssociated) {
         String term = query == null ? "" : query.trim();
         List<String> arguments = new ArrayList<String>();
-        String filter = pendingFilter(term, arguments);
+        String filter = receiptItemFilter(term, arguments);
         Cursor cursor = helper.getReadableDatabase().rawQuery(
                 "SELECT COUNT(*) FROM purchase_items i " +
                         "JOIN purchases n ON n.id = i.purchase_id " +
                         "JOIN merchants m ON m.id = n.merchant_id " +
-                        "WHERE n.archived_at IS NULL AND i.product_id IS NULL " + filter,
+                        "LEFT JOIN products p ON p.id = i.product_id " +
+                        "LEFT JOIN shopping_item_products category_link " +
+                        "ON category_link.product_id = p.id " +
+                        "LEFT JOIN shopping_items category_item " +
+                        "ON category_item.id = category_link.shopping_item_id " +
+                        "WHERE n.archived_at IS NULL " +
+                        (includeAssociated ? "" : "AND i.product_id IS NULL ") + filter,
                 arguments.toArray(new String[arguments.size()]));
         try {
             cursor.moveToFirst();
@@ -93,15 +104,17 @@ public final class PendingAssociationRepository {
         }
     }
 
-    private String pendingFilter(String query, List<String> arguments) {
+    private String receiptItemFilter(String query, List<String> arguments) {
         if (query.length() == 0) return "";
         String pattern = "%" + escapeLike(query) + "%";
-        for (int index = 0; index < 6; index++) arguments.add(pattern);
+        for (int index = 0; index < 8; index++) arguments.add(pattern);
         return "AND (i.receipt_description LIKE ? ESCAPE '\\' OR " +
                 "i.merchant_code LIKE ? ESCAPE '\\' OR " +
                 "i.reported_gtin LIKE ? ESCAPE '\\' OR " +
                 "m.name LIKE ? ESCAPE '\\' OR m.cnpj LIKE ? ESCAPE '\\' OR " +
-                "n.access_key LIKE ? ESCAPE '\\') ";
+                "n.access_key LIKE ? ESCAPE '\\' OR " +
+                "p.name LIKE ? ESCAPE '\\' OR " +
+                "category_item.name LIKE ? ESCAPE '\\') ";
     }
 
     public List<PendingPurchaseItem> searchPending(String query, int limit) {
@@ -120,7 +133,9 @@ public final class PendingAssociationRepository {
                         "i.reported_gtin LIKE ? ESCAPE '\\' OR " +
                         "i.merchant_code LIKE ? ESCAPE '\\' OR " +
                         "m.name LIKE ? ESCAPE '\\') " +
-                        "ORDER BY COALESCE(n.issued_at, n.created_at) DESC, i.id DESC LIMIT ?",
+                        "ORDER BY i.receipt_description COLLATE LOCALIZED, " +
+                        "m.name COLLATE LOCALIZED, " +
+                        "COALESCE(n.issued_at, n.created_at) DESC, i.id DESC LIMIT ?",
                 new String[]{pattern, pattern, pattern, pattern,
                         String.valueOf(safeLimit * 4)});
         try {
@@ -152,24 +167,24 @@ public final class PendingAssociationRepository {
     }
 
     public AssociationResult createProductAndAssociate(long itemId, String name,
-                                                       String brand, String category,
+                                                       String brand, Long categoryId,
                                                        String unit) {
-        return createProductAndAssociate(itemId, null, name, brand, category, unit);
+        return createProductAndAssociate(itemId, categoryId, name, brand, unit);
     }
 
     public AssociationResult createProductAndAssociateShoppingItem(
             long itemId, long shoppingItemId, String name, String brand,
-            String category, String unit) {
+            String unit) {
         if (shoppingItemId <= 0) {
-            throw new IllegalArgumentException("Item planejado inválido");
+            throw new IllegalArgumentException("Categoria inválida");
         }
         return createProductAndAssociate(itemId, shoppingItemId,
-                name, brand, category, unit);
+                name, brand, unit);
     }
 
     private AssociationResult createProductAndAssociate(long itemId, Long shoppingItemId,
                                                         String name, String brand,
-                                                        String category, String unit) {
+                                                        String unit) {
         SQLiteDatabase db = helper.getWritableDatabase();
         db.beginTransaction();
         try {
@@ -181,11 +196,16 @@ public final class PendingAssociationRepository {
             product.put("name", productName);
             product.put("price_cents", 0);
             putNullable(product, "brand", brand);
-            putNullable(product, "category", category);
+            product.putNull("category");
             product.put("unit", normalizeUnit(unit, item.unit));
             product.put("created_at", now);
             product.put("updated_at", now);
             long productId = db.insertOrThrow("products", null, product);
+            ContentValues origin = new ContentValues();
+            origin.put("product_id", productId);
+            origin.put("purchase_item_id", item.itemId);
+            origin.put("created_at", now);
+            db.insertOrThrow("product_creation_origins", null, origin);
             registerCodes(db, item, productId);
             int linkedCount = linkMatchingPendingItems(db, item, productId);
             if (shoppingItemId != null) {
@@ -204,7 +224,7 @@ public final class PendingAssociationRepository {
                 new String[]{String.valueOf(shoppingItemId)});
         try {
             if (!cursor.moveToFirst()) {
-                throw new IllegalArgumentException("Item planejado não encontrado");
+                throw new IllegalArgumentException("Categoria não encontrada");
             }
         } finally {
             cursor.close();
@@ -225,8 +245,26 @@ public final class PendingAssociationRepository {
             values.put("preference_order", order.getInt(0));
             values.put("linked_at", System.currentTimeMillis());
             db.insertOrThrow("shopping_item_products", null, values);
+            ContentValues product = new ContentValues();
+            product.put("category", categoryName(db, shoppingItemId));
+            db.update("products", product, "id = ?",
+                    new String[]{String.valueOf(productId)});
         } finally {
             order.close();
+        }
+    }
+
+    private String categoryName(SQLiteDatabase db, long shoppingItemId) {
+        Cursor cursor = db.rawQuery(
+                "SELECT name FROM shopping_items WHERE id = ?",
+                new String[]{String.valueOf(shoppingItemId)});
+        try {
+            if (!cursor.moveToFirst()) {
+                throw new IllegalArgumentException("Categoria não encontrada");
+            }
+            return cursor.getString(0);
+        } finally {
+            cursor.close();
         }
     }
 
@@ -360,8 +398,8 @@ public final class PendingAssociationRepository {
     }
 
     private String normalizeUnit(String unit, String fallback) {
-        if (unit != null && unit.trim().length() > 0) return unit.trim();
-        return fallback == null || fallback.trim().length() == 0 ? "un" : fallback.trim();
+        String selected = unit != null && unit.trim().length() > 0 ? unit : fallback;
+        return UnitNormalizer.normalize(selected);
     }
 
     private String requireText(String value, String message) {
@@ -379,6 +417,18 @@ public final class PendingAssociationRepository {
                 cursor.getString(7), cursor.getString(8), cursor.getString(9),
                 cursor.getString(10), cursor.getString(11), cursor.getLong(12),
                 cursor.getLong(13), cursor.getLong(14));
+    }
+
+    private PendingPurchaseItem readReceiptItem(Cursor cursor) {
+        return new PendingPurchaseItem(
+                cursor.getLong(0), cursor.getLong(1), cursor.getString(2),
+                cursor.getString(3), cursor.getString(4),
+                cursor.isNull(5) ? null : cursor.getLong(5), cursor.getLong(6),
+                cursor.getString(7), cursor.getString(8), cursor.getString(9),
+                cursor.getString(10), cursor.getString(11), cursor.getLong(12),
+                cursor.getLong(13), cursor.getLong(14),
+                cursor.isNull(15) ? null : cursor.getLong(15), cursor.getString(16),
+                cursor.isNull(17) ? null : cursor.getLong(17), cursor.getString(18));
     }
 
     private String candidateIdentity(PendingPurchaseItem item) {

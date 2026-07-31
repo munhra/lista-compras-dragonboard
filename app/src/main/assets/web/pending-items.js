@@ -3,6 +3,7 @@
 
     var PAGE_SIZE = 20;
     var offset = 0;
+    var scope = "available";
     var loading = false;
     var reloadRequested = false;
     var pendingList = document.getElementById("pendingList");
@@ -15,6 +16,8 @@
     var connectionText = document.getElementById("connectionText");
     var purchasedQuery = document.getElementById("purchasedQuery");
     var clearPurchasedSearch = document.getElementById("clearPurchasedSearch");
+    var availablePurchasedItems = document.getElementById("availablePurchasedItems");
+    var allPurchasedItems = document.getElementById("allPurchasedItems");
 
     function money(cents) {
         return (cents / 100).toLocaleString("pt-BR", {
@@ -201,8 +204,8 @@
             "Esta ação é explícita e não usa o preço pago como preço da lista."));
         var form = element("form", "create-product-form");
 
-        function field(labelText, name, value, required) {
-            var label = element("label", "");
+        function field(labelText, name, value, required, className) {
+            var label = element("label", className || "");
             label.appendChild(element("span", "", labelText));
             var input = document.createElement("input");
             input.name = name;
@@ -212,10 +215,21 @@
             return label;
         }
 
-        form.appendChild(field("Nome", "name", item.receiptDescription, true));
-        form.appendChild(field("Marca", "brand", "", false));
-        form.appendChild(field("Categoria", "category", "", false));
-        form.appendChild(field("Unidade padrão", "unit", item.unit, true));
+        form.appendChild(field("Nome", "name", item.receiptDescription, true,
+            "product-name-field"));
+        form.appendChild(field("Marca", "brand", "", false, "product-brand-field"));
+        var categoryField = element("div", "category-field");
+        categoryField.appendChild(element("span", "", "Categoria"));
+        var categoryHost = element("div", "");
+        categoryField.appendChild(categoryHost);
+        form.appendChild(categoryField);
+        var categoryCombobox = window.DragonCategoryCombobox.create(categoryHost, {
+            inputName: "categoryId",
+            ariaLabel: "Categoria do produto",
+            placeholder: "Digite para pesquisar categorias"
+        });
+        form.appendChild(field("Unidade padrão", "unit", item.unit, true,
+            "product-unit-field"));
         var submit = element("button", "primary-action", "Criar e associar");
         submit.type = "submit";
         form.appendChild(submit);
@@ -223,6 +237,12 @@
             event.preventDefault();
             var data = new FormData(form);
             var name = String(data.get("name") || "").trim();
+            try {
+                categoryCombobox.validate();
+            } catch (error) {
+                setFeedback("error", "Verifique os dados", error.message);
+                return;
+            }
             if (!window.confirm("Criar o produto real “" + name +
                     "” e associar este item?")) return;
             submit.classList.add("disabled");
@@ -230,7 +250,7 @@
             postForm("/api/v1/pending-items/" + item.id + "/create-product", {
                 name: name,
                 brand: data.get("brand"),
-                category: data.get("category"),
+                categoryId: categoryCombobox.value(),
                 unit: data.get("unit")
             }).then(reloadPending).catch(function (error) {
                 submit.classList.remove("disabled");
@@ -256,6 +276,10 @@
         heading.appendChild(title);
         heading.appendChild(element("span", "purchase-badge warning", "A associar"));
         row.appendChild(heading);
+        if (item.productId) {
+            heading.lastChild.className = "purchase-badge success";
+            heading.lastChild.textContent = "Associado";
+        }
 
         var snapshot = element("div", "pending-snapshot");
         var codes = element("div", "pending-codes");
@@ -265,6 +289,18 @@
             "GTIN informado: " + (item.reportedGtin || "não informado")));
         codes.appendChild(element("a", "", "Ver compra ›"));
         codes.lastChild.href = "/compras/" + item.purchaseId;
+        if (item.productId) {
+            var productLink = element("a", "",
+                "Produto associado: " + (item.productName || ("#" + item.productId)));
+            productLink.href = "/produtos/" + item.productId;
+            codes.appendChild(productLink);
+        }
+        if (item.categoryId) {
+            var categoryLink = element("a", "",
+                "Categoria: " + (item.categoryName || ("#" + item.categoryId)));
+            categoryLink.href = "/categorias";
+            codes.appendChild(categoryLink);
+        }
         snapshot.appendChild(codes);
         var values = element("div", "pending-values");
         values.appendChild(element("strong", "", money(item.totalCents)));
@@ -277,6 +313,18 @@
         row.appendChild(snapshot);
 
         var actions = element("div", "pending-actions");
+        if (item.productId) {
+            var openProduct = element("a", "secondary-action", "Abrir produto");
+            openProduct.href = "/produtos/" + item.productId;
+            actions.appendChild(openProduct);
+            if (item.categoryId) {
+                var openCategory = element("a", "secondary-action", "Abrir categoria");
+                openCategory.href = "/categorias";
+                actions.appendChild(openCategory);
+            }
+            row.appendChild(actions);
+            return row;
+        }
         var searchButton = element("button", "primary-action", "Associar produto existente");
         var createButton = element("button", "secondary-action", "Criar novo produto");
         searchButton.type = "button";
@@ -313,6 +361,15 @@
             "Tente outro nome, estabelecimento, GTIN ou código." :
             "Todos os produtos importados já estão ligados ao catálogo concreto.";
         pendingEmpty.hidden = data.totalCount !== 0;
+        if (scope === "all") {
+            pendingCount.textContent = plural(data.totalCount,
+                "produto extra\u00eddo", "produtos extra\u00eddos");
+            document.getElementById("purchasedEmptyTitle").textContent = hasQuery ?
+                "Nenhum produto encontrado" : "Nenhum produto extra\u00eddo";
+            document.getElementById("purchasedEmptyText").textContent = hasQuery ?
+                "Tente outro nome, estabelecimento, GTIN ou c\u00f3digo." :
+                "As compras ativas ainda n\u00e3o possuem itens importados.";
+        }
         pendingStatus.hidden = true;
         loadMore.hidden = !data.hasMore;
         loadMore.textContent = "Carregar mais itens";
@@ -325,6 +382,7 @@
         loading = true;
         loadMore.disabled = true;
         fetch("/api/v1/pending-items?limit=" + PAGE_SIZE + "&offset=" + offset +
+                "&scope=" + scope +
                 "&q=" + encodeURIComponent(purchasedQuery.value.trim()), {
             cache: "no-store"
         }).then(responseJson).then(renderPage).catch(function (error) {
@@ -345,6 +403,28 @@
         });
     }
 
+    function selectScope(nextScope) {
+        if (scope === nextScope) return;
+        scope = nextScope;
+        var showingAll = scope === "all";
+        availablePurchasedItems.classList.toggle("active", !showingAll);
+        availablePurchasedItems.setAttribute("aria-selected", String(!showingAll));
+        allPurchasedItems.classList.toggle("active", showingAll);
+        allPurchasedItems.setAttribute("aria-selected", String(showingAll));
+        document.getElementById("associationIntroTitle").textContent = showingAll ?
+            "Todos os produtos extra\u00eddos das notas" :
+            "Produtos dispon\u00edveis para associa\u00e7\u00e3o";
+        document.getElementById("associationIntroText").textContent = showingAll ?
+            "Consulte todos os itens preservados nas NFC-e ativas e veja quais j\u00e1 possuem produto e categoria associados." :
+            "Estes produtos foram encontrados nas notas e ainda n\u00e3o possuem um produto concreto confirmado. Pesquise o cat\u00e1logo primeiro e crie um produto somente quando tiver certeza de que ele ainda n\u00e3o existe.";
+        document.getElementById("pendingTitle").textContent = showingAll ?
+            "Todos os produtos extra\u00eddos" :
+            "Dispon\u00edveis para associa\u00e7\u00e3o";
+        reloadList(showingAll ?
+            "Consultando todos os produtos extra\u00eddos\u2026" :
+            "Consultando produtos dispon\u00edveis para associa\u00e7\u00e3o\u2026");
+    }
+
     document.getElementById("purchasedSearchForm").addEventListener(
         "submit", function (event) {
             event.preventDefault();
@@ -353,6 +433,12 @@
     clearPurchasedSearch.addEventListener("click", function () {
         purchasedQuery.value = "";
         reloadList("Consultando todos os produtos comprados…");
+    });
+    availablePurchasedItems.addEventListener("click", function () {
+        selectScope("available");
+    });
+    allPurchasedItems.addEventListener("click", function () {
+        selectScope("all");
     });
     loadMore.addEventListener("click", loadPage);
     loadPage();

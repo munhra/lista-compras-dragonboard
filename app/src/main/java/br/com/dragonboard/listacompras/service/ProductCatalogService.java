@@ -29,18 +29,25 @@ public final class ProductCatalogService {
                 limit, offset, repository.countCatalog(safeQuery, safeFilter));
     }
 
-    public Product create(String name, String brand, String category, String unit,
+    public Product create(String name, String brand, Long categoryId, String unit,
                           long plannedPriceCents, String gtin) {
         long productId = repository.createCanonicalProduct(
-                name, brand, category, unit, plannedPriceCents, gtin);
+                name, brand, categoryId, unit, plannedPriceCents, gtin);
         return repository.findById(productId);
     }
 
-    public Product update(long productId, String name, String brand, String category,
+    public Product update(long productId, String name, String brand, Long categoryId,
                           String unit, long plannedPriceCents) {
-        if (!repository.updateCatalogDetails(productId, name, brand, category,
+        if (!repository.updateCatalogDetails(productId, name, brand, categoryId,
                 unit, plannedPriceCents)) {
             throw new IllegalArgumentException("Produto não encontrado");
+        }
+        return repository.findById(productId);
+    }
+
+    public Product updateUnit(long productId, String unit) {
+        if (!repository.updateUnit(productId, unit)) {
+            throw new IllegalArgumentException("Produto n\u00e3o encontrado");
         }
         return repository.findById(productId);
     }

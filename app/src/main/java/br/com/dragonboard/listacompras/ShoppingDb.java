@@ -19,7 +19,7 @@ import java.io.InputStreamReader;
 
 public final class ShoppingDb extends SQLiteOpenHelper {
     public static final String DB_NAME = "shopping.db";
-    public static final int DB_VERSION = 12;
+    public static final int DB_VERSION = 16;
     private final Context appContext;
 
     public ShoppingDb(Context context) {
@@ -86,6 +86,18 @@ public final class ShoppingDb extends SQLiteOpenHelper {
             if (oldVersion < 12) {
                 migrateToVersion12(db);
             }
+            if (oldVersion < 13) {
+                migrateToVersion13(db);
+            }
+            if (oldVersion < 14) {
+                migrateToVersion14(db);
+            }
+            if (oldVersion < 15) {
+                migrateToVersion15(db);
+            }
+            if (oldVersion < 16) {
+                migrateToVersion16(db);
+            }
             if (ownsTransaction) db.setTransactionSuccessful();
         } finally {
             if (ownsTransaction) db.endTransaction();
@@ -99,12 +111,13 @@ public final class ShoppingDb extends SQLiteOpenHelper {
         createShoppingItemTables(db);
         createShoppingListTables(db);
         createPurchaseTables(db);
+        createProductCreationOriginsTable(db);
     }
 
     private void createProductsTable(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE products (id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "name TEXT NOT NULL, price_cents INTEGER NOT NULL DEFAULT 0, brand TEXT, " +
-                "category TEXT, unit TEXT NOT NULL DEFAULT 'un', created_at INTEGER NOT NULL, " +
+                "category TEXT, unit TEXT NOT NULL DEFAULT 'UN', created_at INTEGER NOT NULL, " +
                 "updated_at INTEGER NOT NULL, image_path TEXT, image_source TEXT, " +
                 "image_source_url TEXT, image_updated_at TEXT)");
         db.execSQL("CREATE INDEX idx_products_name ON products(name COLLATE NOCASE)");
@@ -177,9 +190,12 @@ public final class ShoppingDb extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE shopping_items (" +
                 "id INTEGER PRIMARY KEY AUTOINCREMENT, internal_code TEXT NOT NULL UNIQUE, " +
                 "name TEXT NOT NULL, price_cents INTEGER NOT NULL DEFAULT 0, brand TEXT, " +
-                "category TEXT, unit TEXT NOT NULL DEFAULT 'un', " +
+                "category TEXT, unit TEXT NOT NULL DEFAULT 'UN', " +
                 "display_order INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1 " +
-                "CHECK(active IN (0, 1)), created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)");
+                "CHECK(active IN (0, 1)), printable INTEGER NOT NULL DEFAULT 1 " +
+                "CHECK(printable IN (0, 1)), created_at INTEGER NOT NULL, " +
+                "updated_at INTEGER NOT NULL, manual_price_cents INTEGER " +
+                "CHECK(manual_price_cents IS NULL OR manual_price_cents >= 0))");
         db.execSQL("CREATE INDEX idx_shopping_items_display " +
                 "ON shopping_items(active DESC, display_order, name COLLATE NOCASE)");
         db.execSQL("CREATE TABLE shopping_item_products (" +
@@ -212,6 +228,16 @@ public final class ShoppingDb extends SQLiteOpenHelper {
                 "FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE SET NULL)");
         db.execSQL("CREATE INDEX idx_purchase_items_purchase ON purchase_items(purchase_id)");
         db.execSQL("CREATE INDEX idx_purchase_items_product ON purchase_items(product_id)");
+    }
+
+    private void createProductCreationOriginsTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS product_creation_origins (" +
+                "product_id INTEGER PRIMARY KEY, purchase_item_id INTEGER NOT NULL UNIQUE, " +
+                "created_at INTEGER NOT NULL, " +
+                "FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE, " +
+                "FOREIGN KEY(purchase_item_id) REFERENCES purchase_items(id) ON DELETE CASCADE)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_product_creation_origins_item " +
+                "ON product_creation_origins(purchase_item_id)");
     }
 
     private void migrateToVersion8(SQLiteDatabase db) {
@@ -270,6 +296,48 @@ public final class ShoppingDb extends SQLiteOpenHelper {
 
     private void migrateToVersion12(SQLiteDatabase db) {
         createProductImagesTable(db);
+    }
+
+    private void migrateToVersion13(SQLiteDatabase db) {
+        if (!hasColumn(db, "shopping_items", "printable")) {
+            db.execSQL("ALTER TABLE shopping_items ADD COLUMN printable " +
+                    "INTEGER NOT NULL DEFAULT 1 CHECK(printable IN (0, 1))");
+        }
+        db.execSQL("UPDATE products SET category = (" +
+                "SELECT category_item.name FROM shopping_item_products category_link " +
+                "JOIN shopping_items category_item " +
+                "ON category_item.id = category_link.shopping_item_id " +
+                "WHERE category_link.product_id = products.id LIMIT 1) " +
+                "WHERE EXISTS (SELECT 1 FROM shopping_item_products category_link " +
+                "WHERE category_link.product_id = products.id)");
+        assertForeignKeyIntegrity(db);
+    }
+
+    private void migrateToVersion14(SQLiteDatabase db) {
+        createProductCreationOriginsTable(db);
+        assertForeignKeyIntegrity(db);
+    }
+
+    private void migrateToVersion15(SQLiteDatabase db) {
+        normalizeDefaultUnits(db, "products");
+        normalizeDefaultUnits(db, "shopping_items");
+        assertForeignKeyIntegrity(db);
+    }
+
+    private void migrateToVersion16(SQLiteDatabase db) {
+        if (!hasColumn(db, "shopping_items", "manual_price_cents")) {
+            db.execSQL("ALTER TABLE shopping_items ADD COLUMN manual_price_cents " +
+                    "INTEGER CHECK(manual_price_cents IS NULL OR manual_price_cents >= 0)");
+        }
+        assertForeignKeyIntegrity(db);
+    }
+
+    private void normalizeDefaultUnits(SQLiteDatabase db, String table) {
+        db.execSQL("UPDATE " + table + " SET unit = CASE " +
+                "WHEN unit IS NULL OR length(trim(unit)) = 0 THEN 'UN' " +
+                "WHEN upper(trim(unit)) = 'UN0001' THEN 'UN' " +
+                "WHEN upper(trim(unit)) = 'KG0001' THEN 'KG' " +
+                "ELSE upper(trim(unit)) END");
     }
 
     private void createLegacyShoppingItemsForList(SQLiteDatabase db) {
@@ -473,7 +541,7 @@ public final class ShoppingDb extends SQLiteOpenHelper {
         values.put("image_updated_at", imageUpdatedAt);
         values.put("updated_at", now);
         if (productId == null) {
-            values.put("unit", "un");
+            values.put("unit", UnitNormalizer.DEFAULT_UNIT);
             values.put("created_at", now);
             productId = db.insertOrThrow("products", null, values);
             insertProductCode(db, productId, code, now);
@@ -606,7 +674,7 @@ public final class ShoppingDb extends SQLiteOpenHelper {
         String internalCode = product.optString(
                 "shopping_code", ShoppingItemCode.forPosition(rank));
         if (!ShoppingItemCode.isValid(internalCode)) {
-            throw new JSONException("Código de item planejado inválido");
+            throw new JSONException("Código de categoria imprimível inválido");
         }
         String name = product.optString("shopping_name", product.getString("name"));
         Long itemId = findShoppingItemIdByCode(db, internalCode);
@@ -614,7 +682,8 @@ public final class ShoppingDb extends SQLiteOpenHelper {
             itemId = insertShoppingItem(db, internalCode, name,
                     product.optLong("price_cents", 0),
                     nullableString(product, "brand"), nullableString(product, "category"),
-                    product.optString("unit", "un"), rank, true);
+                    UnitNormalizer.normalize(product.optString(
+                            "unit", UnitNormalizer.DEFAULT_UNIT)), rank, true);
         }
         insertShoppingItemProduct(db, itemId, productId, 1);
     }
@@ -640,9 +709,10 @@ public final class ShoppingDb extends SQLiteOpenHelper {
         values.put("price_cents", priceCents);
         values.put("brand", brand);
         values.put("category", category);
-        values.put("unit", unit == null || unit.length() == 0 ? "un" : unit);
+        values.put("unit", UnitNormalizer.normalize(unit));
         values.put("display_order", displayOrder);
         values.put("active", active ? 1 : 0);
+        values.put("printable", 1);
         values.put("created_at", now);
         values.put("updated_at", now);
         return db.insertOrThrow("shopping_items", null, values);

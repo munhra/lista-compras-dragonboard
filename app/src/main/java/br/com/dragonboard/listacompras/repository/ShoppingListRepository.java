@@ -13,6 +13,30 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class ShoppingListRepository {
+    private static final String EFFECTIVE_PRICE_SQL =
+            "COALESCE(s.manual_price_cents, (" +
+                    "SELECT CAST(ROUND(AVG(history_item.unit_price_cents)) AS INTEGER) " +
+                    "FROM shopping_item_products history_link " +
+                    "JOIN purchase_items history_item " +
+                    "ON history_item.product_id = history_link.product_id " +
+                    "JOIN products history_product " +
+                    "ON history_product.id = history_link.product_id " +
+                    "JOIN purchases history_purchase " +
+                    "ON history_purchase.id = history_item.purchase_id " +
+                    "WHERE history_link.shopping_item_id = s.id " +
+                    "AND history_purchase.archived_at IS NULL AND " +
+                    "CASE WHEN history_item.unit IS NULL OR " +
+                    "length(trim(history_item.unit)) = 0 THEN 'UN' " +
+                    "WHEN upper(trim(history_item.unit)) = 'UN0001' THEN 'UN' " +
+                    "WHEN upper(trim(history_item.unit)) = 'KG0001' THEN 'KG' " +
+                    "ELSE upper(trim(history_item.unit)) END = " +
+                    "CASE WHEN history_product.unit IS NULL OR " +
+                    "length(trim(history_product.unit)) = 0 THEN 'UN' " +
+                    "WHEN upper(trim(history_product.unit)) = 'UN0001' THEN 'UN' " +
+                    "WHEN upper(trim(history_product.unit)) = 'KG0001' THEN 'KG' " +
+                    "ELSE upper(trim(history_product.unit)) END" +
+                    "), s.price_cents)";
+
     private final ShoppingDb helper;
 
     public ShoppingListRepository(ShoppingDb helper) {
@@ -44,9 +68,10 @@ public final class ShoppingListRepository {
             if (db.insertWithOnConflict("shopping_list_items", null, item,
                     SQLiteDatabase.CONFLICT_IGNORE) == -1) {
                 db.execSQL("UPDATE shopping_list_items SET quantity = quantity + 1, " +
-                                "last_added_at = ?, scanned_code = ? " +
+                                "unit_price_cents = ?, last_added_at = ?, scanned_code = ? " +
                                 "WHERE list_id = ? AND shopping_item_id = ?",
-                        new Object[]{now, barcode, listId, shoppingItemId});
+                        new Object[]{plannedItem.getLong(2), now, barcode,
+                                listId, shoppingItemId});
             }
             db.setTransactionSuccessful();
             return true;
@@ -57,10 +82,12 @@ public final class ShoppingListRepository {
     }
 
     private Cursor findPlannedItem(SQLiteDatabase db, String barcode) {
-        String fields = "SELECT s.id, s.name, s.price_cents, s.brand, s.category, s.unit " +
+        String fields = "SELECT s.id, s.name, " + EFFECTIVE_PRICE_SQL +
+                ", s.brand, s.category, s.unit " +
                 "FROM shopping_items s ";
         Cursor direct = db.rawQuery(fields +
-                        "WHERE s.internal_code = ? AND s.active = 1 LIMIT 1",
+                        "WHERE s.internal_code = ? AND s.active = 1 " +
+                        "AND s.printable = 1 LIMIT 1",
                 new String[]{barcode});
         if (direct.moveToFirst()) {
             direct.moveToPosition(-1);
@@ -75,7 +102,8 @@ public final class ShoppingListRepository {
                         "product_gtins code ON code.product_id = link.product_id " :
                         "product_local_codes code ON code.product_id = link.product_id ") +
                         "WHERE " + (isGtin ? "code.gtin" : "code.code") +
-                        " = ? AND s.active = 1 ORDER BY link.preference_order LIMIT 1",
+                        " = ? AND s.active = 1 AND s.printable = 1 " +
+                        "ORDER BY link.preference_order LIMIT 1",
                 new String[]{barcode});
     }
 
@@ -124,8 +152,10 @@ public final class ShoppingListRepository {
         try {
             long now = System.currentTimeMillis();
             long listId = getOrCreateOpenListId(db, now);
-            total = db.rawQuery("SELECT COALESCE(SUM(quantity * unit_price_cents), 0) " +
-                    "FROM shopping_list_items WHERE list_id = ?",
+            total = db.rawQuery("SELECT COALESCE(SUM(i.quantity * " +
+                            EFFECTIVE_PRICE_SQL + "), 0) " +
+                    "FROM shopping_list_items i JOIN shopping_items s " +
+                            "ON s.id = i.shopping_item_id WHERE i.list_id = ?",
                     new String[]{String.valueOf(listId)});
             total.moveToFirst();
             ContentValues closed = new ContentValues();
@@ -153,8 +183,10 @@ public final class ShoppingListRepository {
         long listId = getOrCreateOpenListIdSafely(db);
         Cursor header = db.rawQuery("SELECT l.opened_at, l.store_name, " +
                         "COALESCE(SUM(i.quantity), 0), " +
-                        "COALESCE(SUM(i.quantity * i.unit_price_cents), 0) " +
-                        "FROM shopping_lists l LEFT JOIN shopping_list_items i ON i.list_id = l.id " +
+                        "COALESCE(SUM(i.quantity * " + EFFECTIVE_PRICE_SQL + "), 0) " +
+                        "FROM shopping_lists l LEFT JOIN shopping_list_items i " +
+                        "ON i.list_id = l.id LEFT JOIN shopping_items s " +
+                        "ON s.id = i.shopping_item_id " +
                         "WHERE l.id = ? GROUP BY l.id, l.opened_at, l.store_name",
                 new String[]{String.valueOf(listId)});
         try {
@@ -170,7 +202,7 @@ public final class ShoppingListRepository {
     private List<CartItem> readItems(SQLiteDatabase db, long listId, int limit) {
         String limitSql = limit > 0 ? " LIMIT " + limit : "";
         Cursor cursor = db.rawQuery("SELECT i.scanned_code, i.item_name, i.quantity, " +
-                        "i.unit_price_cents, " +
+                        EFFECTIVE_PRICE_SQL + ", " +
                         "(SELECT link.product_id FROM shopping_item_products link " +
                         "WHERE link.shopping_item_id = i.shopping_item_id " +
                         "ORDER BY link.preference_order, link.product_id LIMIT 1), " +
@@ -179,6 +211,7 @@ public final class ShoppingListRepository {
                         "WHERE link.shopping_item_id = i.shopping_item_id " +
                         "ORDER BY link.preference_order, link.product_id LIMIT 1), " +
                         "i.last_added_at FROM shopping_list_items i " +
+                        "JOIN shopping_items s ON s.id = i.shopping_item_id " +
                         "WHERE i.list_id = ? ORDER BY i.last_added_at DESC, i.id DESC" + limitSql,
                 new String[]{String.valueOf(listId)});
         List<CartItem> items = new ArrayList<CartItem>();

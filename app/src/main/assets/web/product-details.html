@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#164e2c">
     <title>Detalhes do produto</title>
-    <link rel="stylesheet" href="/assets/app.css?v=20260727-10">
-    <script src="/assets/product-details.js?v=20260727-1" defer></script>
+    <link rel="stylesheet" href="/assets/app.css?v=20260731-1">
+    <script src="/assets/category-combobox.js?v=20260730-1" defer></script>
+    <script src="/assets/product-details.js?v=20260730-3" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -21,7 +22,7 @@
                 <a href="/compras">Compras</a>
                 <a href="/relatorios">Relatórios</a>
                 <a href="/produtos-comprados">Produtos comprados</a>
-                <a class="active" href="/produtos" aria-current="page">Produtos</a>
+                <a href="/categorias">Categorias</a>
                 <a class="settings-nav-link" href="/configuracoes"
                    aria-label="Configurações" title="Configurações">
                     <span aria-hidden="true">&#9881;</span>
@@ -87,10 +88,52 @@
                     </article>
                 </div>
                 <p class="planned-price-note">
-                    A previsão usada no carrinho pertence ao item impresso. Este valor é uma
+                    A previsão usada no carrinho pertence à categoria. Este valor é uma
                     referência do produto concreto; os preços pagos vêm dos snapshots das NFC-e.
                 </p>
             </div>
+        </section>
+
+        <section class="catalog-editor product-details-editor"
+                 aria-labelledby="productEditTitle">
+            <div class="catalog-editor-heading">
+                <div>
+                    <p class="eyebrow dark">Cadastro do produto real</p>
+                    <h2 id="productEditTitle">Editar produto associado</h2>
+                </div>
+                <p class="last-update">Não altera os snapshots das NFC-e</p>
+            </div>
+            <form id="productDetailsForm" class="catalog-product-form">
+                <label class="wide-field">
+                    <span>Nome *</span>
+                    <input id="productEditName" required maxlength="160">
+                </label>
+                <label>
+                    <span>Marca</span>
+                    <input id="productEditBrand" maxlength="100">
+                </label>
+                <div class="category-field">
+                    <span>Categoria</span>
+                    <div id="productEditCategory"></div>
+                </div>
+                <label>
+                    <span>Unidade padrão *</span>
+                    <input id="productEditUnit" required maxlength="20">
+                </label>
+                <label>
+                    <span>Preço de referência</span>
+                    <input id="productEditPrice" inputmode="decimal">
+                </label>
+                <p class="catalog-form-note">
+                    A unidade padrão identifica o cadastro atual. As unidades informadas
+                    nas notas permanecem preservadas exatamente como foram importadas.
+                </p>
+                <button id="saveProductDetails" class="primary-action" type="submit">
+                    Salvar alterações
+                </button>
+                <div id="productEditFeedback" class="inline-feedback wide-field"
+                     role="status" aria-live="polite" hidden></div>
+            </form>
         </section>
 
         <section class="product-identifiers" aria-labelledby="identifiersTitle">
@@ -149,6 +192,22 @@
                 <p>O histórico aparecerá quando uma NFC-e estiver ligada a este produto.</p>
             </div>
             <ol id="priceHistoryList" class="price-history-list"></ol>
+        </section>
+
+        <section id="productDeletionPanel" class="product-deletion-panel"
+                 aria-labelledby="productDeletionTitle">
+            <div class="product-deletion-copy">
+                <p class="eyebrow dark">Administração do catálogo</p>
+                <h2 id="productDeletionTitle">Desfazer criação</h2>
+                <p id="productDeletionDescription"></p>
+                <p id="productDeletionOrigin" class="product-deletion-origin"></p>
+            </div>
+            <button id="deleteProductButton" class="danger-action" type="button">
+                Desfazer criação
+            </button>
+            <div id="productDeletionImpact" class="product-deletion-impact"></div>
+            <div id="productDeletionFeedback" class="inline-feedback"
+                 role="status" aria-live="polite" hidden></div>
         </section>
     </div>
 
