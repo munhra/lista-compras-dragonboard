@@ -10,8 +10,8 @@ android {
         applicationId 'br.com.dragonboard.listacompras'
         minSdk 22
         targetSdk 22
-        versionCode 7
-        versionName '0.7.0'
+        versionCode 8
+        versionName '0.8.0'
     }
 
     buildTypes {

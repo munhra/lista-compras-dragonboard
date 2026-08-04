@@ -28,6 +28,10 @@ Android/JobScheduler -> DatabaseBackupManager -> DocumentsProvider
   somente quando o total da NFC-e não está disponível.
 - `LocalHttpServerService` mantém o NanoHTTPD ativo independentemente da recriação da Activity.
 - `LocalHttpServer` aceita apenas rotas e métodos explicitamente definidos.
+- `WebAuthenticationService` verifica a credencial importada do `.env` com PBKDF2, limita
+  tentativas e emite sessões HMAC persistentes usando uma chave privada por instalação.
+- `HttpsSettings` cifra separadamente o token DuckDNS e o material derivado da credencial web
+  usando chaves RSA não exportáveis do Android Keystore; nenhum segredo é empacotado no APK.
 - `NfceImportService` valida o QR Code, consulta o DANFE público da SEFAZ-SP e grava
   cabeçalho e itens em uma única transação.
 - `NetworkAddressResolver` descobre o IPv4 da interface Wi-Fi ou Ethernet para exibição na tela.
@@ -36,24 +40,35 @@ Android/JobScheduler -> DatabaseBackupManager -> DocumentsProvider
 
 O helper SQLite é compartilhado dentro do processo. Alterações são transacionais e as requisições HTTP usam as threads do NanoHTTPD, sem acessar views ou estado da Activity.
 
-## Servidor HTTP
+## Servidores HTTP e HTTPS
 
 - Implementação: `org.nanohttpd:nanohttpd:2.3.1`, módulo core.
-- Porta fixa: `8080`.
-- Bind: interfaces locais disponíveis; a acessibilidade externa continua sujeita ao roteamento da rede e não deve haver port forwarding.
+- Porta HTTP interna `8080`: somente `/health` e redirecionamento absoluto para HTTPS; não
+  precisa ser publicada no roteador.
+- Porta HTTPS interna `8443`: painel, autenticação e APIs. O roteador publica a porta externa
+  TCP `10443`, escolhida porque a entrada TCP `443` é bloqueada na conexão Vivo testada.
+- Hostname: configurado por `.env` e mantido pela API do DuckDNS; a instalação inicial usa
+  `munhra-compras.duckdns.org`.
 - Runtime: todos os recursos visuais estão dentro do APK. A única conexão de saída do
-  importador é HTTPS para `nfce.fazenda.sp.gov.br`.
+  importador é HTTPS para `nfce.fazenda.sp.gov.br`; o gerenciador TLS acessa a API ACME da
+  Let's Encrypt somente para emissão e renovação.
 - Ciclo de vida: Android `Service` não exportado e `START_STICKY`.
 - API de leitura: `GET`/`HEAD` em `/`, `/assets/app.css`, `/assets/app.js`, `/health`
   e `/api/v1/dashboard`.
 - API NFC-e: `POST /api/v1/nfce/decode-qr` e `POST /api/v1/nfce/import`.
 - Relatórios: `GET /relatorios`, `GET /api/v1/reports/summary` e
   `GET /api/v1/reports/products/{id}/prices`.
-- Segurança: rotas fechadas por padrão, CSP, `nosniff`, limite de upload, allowlist HTTPS
-  da SEFAZ-SP e cabeçalho customizado nas mutações para bloquear formulários cross-site.
+- Segurança: rotas fechadas por padrão, autenticação obrigatória, cookie persistente
+  `Secure`/`HttpOnly`/`SameSite=Strict`, HSTS, limitação de tentativas, CSP, `nosniff`, limite de upload,
+  allowlist HTTPS da SEFAZ-SP e cabeçalho customizado nas mutações para bloquear formulários
+  cross-site.
 
-O painel continua destinado somente à rede local. Antes de expor a porta fora dessa rede,
-deverá ser adicionado um mecanismo de autenticação.
+As chaves RSA da conta ACME e do domínio são distintas, geradas na DragonBoard e armazenadas em
+`noBackupFilesDir/https`. O cliente implementa ACME v2 conforme RFC 8555, publica o desafio
+DNS-01 pela API TXT do DuckDNS, confirma a propagação por consulta DNS, instala a cadeia PEM e
+tenta renovar quando faltam 15 dias. O token entra uma única vez por arquivo privado, é cifrado
+com chave não exportável do Android Keystore e não é incluído no APK. A raiz pública ISRG Root
+X1 permite que o Android 5.1 valide as conexões modernas usadas na emissão e no DDNS.
 
 ## Backup
 
@@ -67,7 +82,7 @@ e têm retenção de 14 arquivos. O trabalho diário exige rede não medida. A r
 manual, aceita schemas a partir da versão 10, cria uma cópia de emergência e interrompe o
 servidor HTTP durante a substituição atômica do arquivo.
 
-## SQLite versão 12
+## SQLite versão 16
 
 Produtos usam identidade interna e seus códigos ficam em `product_gtins`,
 `product_local_codes` e `merchant_product_codes`. Compras realizadas são armazenadas em
@@ -104,6 +119,21 @@ Quando um produto já tem GTINs, o menor código em ordem textual é escolhido c
 inicial. Um GTIN válido informado por uma NFC-e pode ser associado ao produto confirmado e
 torna-se principal somente quando esse produto ainda não possui um principal; ele nunca
 substitui silenciosamente uma escolha existente.
+
+A migração 10 → 11 acrescenta o arquivamento reversível das compras e seu índice. A
+migração 11 → 12 cria o armazenamento das imagens normalizadas no banco, sem alterar os
+arquivos de origem.
+
+A migração 12 → 13 adiciona `shopping_items.printable`, mantendo os itens existentes
+imprimíveis, e sincroniza a categoria textual dos produtos concretos com o item planejado ao
+qual pertencem. A migração 13 → 14 cria `product_creation_origins`, usada para distinguir
+produtos cadastrados manualmente daqueles criados durante uma associação de item comprado.
+
+A migração 14 → 15 normaliza as unidades de produtos e itens planejados (`UN0001` para `UN`
+e `KG0001` para `KG`). A migração 15 → 16 acrescenta
+`shopping_items.manual_price_cents`, permitindo um preço manual não negativo quando ainda não
+há histórico de compras associado. Todas essas migrações preservam os dados e validam a
+integridade das chaves estrangeiras.
 
 O comando `CMD:FINISH` continua fechando somente uma lista planejada. Apenas o importador
 NFC-e cria uma compra realizada.

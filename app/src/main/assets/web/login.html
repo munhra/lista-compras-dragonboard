@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164e2c">
+    <title>Entrar · Lista de Compras</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20260803-1">
+    <script src="/assets/login.js?v=20260803-1" defer></script>
+</head>
+<body class="login-page">
+<main class="login-shell">
+    <section class="login-card" aria-labelledby="loginTitle">
+        <div class="login-brand" aria-hidden="true">DB</div>
+        <p class="eyebrow dark">DragonBoard · acesso protegido</p>
+        <h1 id="loginTitle">Lista de Compras</h1>
+        <p class="login-intro">
+            Entre uma vez neste navegador. A sessão permanecerá ativa por até um ano.
+        </p>
+
+        <form id="loginForm" class="login-form">
+            <label for="username">Usuário</label>
+            <input id="username" name="username" type="text" value="munhra"
+                   autocomplete="username" autocapitalize="none" spellcheck="false" required>
+
+            <label for="password">Senha</label>
+            <input id="password" name="password" type="password"
+                   autocomplete="current-password" required autofocus>
+
+            <button id="loginButton" type="submit">Entrar</button>
+        </form>
+
+        <div id="loginStatus" class="login-status" role="alert" aria-live="polite" hidden></div>
+        <p class="login-note">
+            Use somente em um dispositivo pessoal. Limpar os dados do navegador exigirá
+            uma nova autenticação.
+        </p>
+    </section>
+</main>
+</body>
+</html>

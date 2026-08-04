@@ -68,9 +68,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.net.URLEncoder;
 
 public final class LocalHttpServer extends NanoHTTPD {
-    public static final int PORT = 8080;
+    public static final int PORT = HttpsConfiguration.HTTPS_PORT;
     private static final long MAX_IMAGE_BYTES = 12L * 1024L * 1024L;
     private static final String LOCAL_REQUEST_HEADER = "x-dragonboard-request";
 
@@ -87,6 +88,7 @@ public final class LocalHttpServer extends NanoHTTPD {
     private final QrImageDecoder qrImageDecoder;
     private final BackupPreferences backupPreferences;
     private final DatabaseBackupManager databaseBackupManager;
+    private final WebAuthenticationService webAuthenticationService;
 
     public LocalHttpServer(Context context, DashboardService dashboardService,
                            ProductDetailsService productDetailsService,
@@ -99,7 +101,8 @@ public final class LocalHttpServer extends NanoHTTPD {
                            NfceImportService nfceImportService,
                            QrImageDecoder qrImageDecoder,
                            BackupPreferences backupPreferences,
-                           DatabaseBackupManager databaseBackupManager) {
+                           DatabaseBackupManager databaseBackupManager,
+                           WebAuthenticationService webAuthenticationService) {
         super(PORT);
         appContext = context.getApplicationContext();
         this.dashboardService = dashboardService;
@@ -114,11 +117,51 @@ public final class LocalHttpServer extends NanoHTTPD {
         this.qrImageDecoder = qrImageDecoder;
         this.backupPreferences = backupPreferences;
         this.databaseBackupManager = databaseBackupManager;
+        this.webAuthenticationService = webAuthenticationService;
     }
 
     @Override public Response serve(IHTTPSession session) {
         String uri = session.getUri();
         try {
+            boolean readRequest = session.getMethod() == Method.GET ||
+                    session.getMethod() == Method.HEAD;
+            boolean authenticated = webAuthenticationService.isAuthenticated(
+                    session.getCookies().read(WebAuthenticationService.COOKIE_NAME),
+                    System.currentTimeMillis());
+
+            if (readRequest && "/health".equals(uri)) {
+                return secure(health());
+            }
+            if (readRequest && "/assets/app.css".equals(uri)) {
+                return secure(asset("web/app.css", "text/css; charset=utf-8", true));
+            }
+            if (readRequest && "/assets/login.js".equals(uri)) {
+                return secure(asset("web/login.js",
+                        "application/javascript; charset=utf-8", true));
+            }
+            if (readRequest && "/login".equals(uri)) {
+                return secure(authenticated ? redirectTo("/") :
+                        asset("web/login.html", "text/html; charset=utf-8", false));
+            }
+            if (session.getMethod() == Method.POST &&
+                    "/api/v1/auth/login".equals(uri)) {
+                if (!"1".equals(session.getHeaders().get(LOCAL_REQUEST_HEADER))) {
+                    return secure(jsonError(Response.Status.FORBIDDEN,
+                            "Requisição de autenticação não autorizada"));
+                }
+                return secure(login(session));
+            }
+            if (session.getMethod() == Method.POST &&
+                    "/api/v1/auth/logout".equals(uri)) {
+                if (!"1".equals(session.getHeaders().get(LOCAL_REQUEST_HEADER))) {
+                    return secure(jsonError(Response.Status.FORBIDDEN,
+                            "Requisição local não autorizada"));
+                }
+                return secure(logout());
+            }
+            if (!authenticated) {
+                return secure(authenticationRequired(uri));
+            }
             if (session.getMethod() == Method.GET || session.getMethod() == Method.HEAD) {
                 return secure(serveReadRoute(session, uri));
             }
@@ -279,6 +322,63 @@ public final class LocalHttpServer extends NanoHTTPD {
             return secure(jsonError(Response.Status.INTERNAL_ERROR,
                     "Não foi possível processar a requisição"));
         }
+    }
+
+    private Response login(IHTTPSession session)
+            throws IOException, ResponseException, JSONException {
+        session.parseBody(new HashMap<String, String>());
+        WebAuthenticationService.LoginResult result = webAuthenticationService.login(
+                session.getParms().get("username"),
+                session.getParms().get("password"),
+                session.getRemoteIpAddress(),
+                System.currentTimeMillis());
+        if (result.retryAfterMillis > 0L) {
+            long retryAfterSeconds = Math.max(1L,
+                    (result.retryAfterMillis + 999L) / 1000L);
+            Response response = jsonError(Response.Status.TOO_MANY_REQUESTS,
+                    "Muitas tentativas. Aguarde antes de tentar novamente.");
+            response.addHeader("Retry-After", String.valueOf(retryAfterSeconds));
+            return response;
+        }
+        if (!result.authenticated) {
+            return jsonError(Response.Status.UNAUTHORIZED, "Usuário ou senha inválidos");
+        }
+        JSONObject body = new JSONObject();
+        body.put("authenticated", true);
+        body.put("username", webAuthenticationService.username());
+        Response response = json(Response.Status.OK, body);
+        response.addHeader("Set-Cookie", sessionCookie(result.token));
+        return response;
+    }
+
+    private Response logout() throws JSONException {
+        JSONObject body = new JSONObject();
+        body.put("authenticated", false);
+        Response response = json(Response.Status.OK, body);
+        response.addHeader("Set-Cookie", WebAuthenticationService.COOKIE_NAME +
+                "=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict");
+        return response;
+    }
+
+    private Response authenticationRequired(String uri) throws IOException {
+        if (uri.startsWith("/api/")) {
+            return jsonError(Response.Status.UNAUTHORIZED, "Autenticação necessária");
+        }
+        return redirectTo("/login?next=" + URLEncoder.encode(uri, "UTF-8"));
+    }
+
+    private Response redirectTo(String location) {
+        Response response = newFixedLengthResponse(Response.Status.TEMPORARY_REDIRECT,
+                "text/plain; charset=utf-8", "");
+        response.addHeader("Location", location);
+        response.addHeader("Cache-Control", "no-store");
+        return response;
+    }
+
+    private String sessionCookie(String token) {
+        return WebAuthenticationService.COOKIE_NAME + "=" + token +
+                "; Path=/; Max-Age=" + WebAuthenticationService.SESSION_MAX_AGE_SECONDS +
+                "; Secure; HttpOnly; SameSite=Strict";
     }
 
     private Response serveReadRoute(IHTTPSession session, String uri)
@@ -1467,6 +1567,7 @@ public final class LocalHttpServer extends NanoHTTPD {
     }
 
     private Response secure(Response response) {
+        response.addHeader("Strict-Transport-Security", "max-age=31536000");
         response.addHeader("X-Content-Type-Options", "nosniff");
         response.addHeader("Referrer-Policy", "no-referrer");
         response.addHeader("X-Frame-Options", "DENY");

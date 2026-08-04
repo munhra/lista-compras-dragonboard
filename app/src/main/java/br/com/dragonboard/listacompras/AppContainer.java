@@ -23,6 +23,8 @@ import br.com.dragonboard.listacompras.nfce.NfceSpParser;
 import br.com.dragonboard.listacompras.nfce.QrImageDecoder;
 import br.com.dragonboard.listacompras.backup.BackupPreferences;
 import br.com.dragonboard.listacompras.backup.DatabaseBackupManager;
+import br.com.dragonboard.listacompras.server.WebAuthenticationService;
+import br.com.dragonboard.listacompras.server.HttpsSettings;
 
 public final class AppContainer {
     public final ShoppingDb database;
@@ -46,6 +48,8 @@ public final class AppContainer {
     public final ServerStatus serverStatus;
     public final BackupPreferences backupPreferences;
     public final DatabaseBackupManager databaseBackupManager;
+    public final WebAuthenticationService webAuthenticationService;
+    public final HttpsSettings httpsSettings;
 
     public AppContainer(Context context) {
         database = new ShoppingDb(context.getApplicationContext());
@@ -72,5 +76,7 @@ public final class AppContainer {
         backupPreferences = new BackupPreferences(context);
         databaseBackupManager = new DatabaseBackupManager(
                 context, database, backupPreferences);
+        httpsSettings = new HttpsSettings(context);
+        webAuthenticationService = new WebAuthenticationService(context, httpsSettings);
     }
 }

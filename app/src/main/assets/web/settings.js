@@ -8,6 +8,7 @@
     var backupNow = document.getElementById("backupNow");
     var selectRestore = document.getElementById("selectRestore");
     var forgetFolder = document.getElementById("forgetFolder");
+    var logoutButton = document.getElementById("logoutButton");
     var latestStatus = null;
 
     function responseJson(response) {
@@ -141,6 +142,20 @@
         }).catch(function (error) {
             setFeedback("error", "Não foi possível desconectar", error.message);
         }).then(function () { forgetFolder.disabled = false; });
+    });
+
+    logoutButton.addEventListener("click", function () {
+        logoutButton.disabled = true;
+        fetch("/api/v1/auth/logout", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "X-DragonBoard-Request": "1" }
+        }).then(function () {
+            window.location.replace("/login");
+        }).catch(function () {
+            logoutButton.disabled = false;
+            setFeedback("error", "Não foi possível sair", "Tente novamente.");
+        });
     });
 
     loadStatus();

@@ -27,6 +27,8 @@ import br.com.dragonboard.listacompras.backup.DatabaseBackupManager;
 import br.com.dragonboard.listacompras.network.NetworkAddressResolver;
 import br.com.dragonboard.listacompras.server.LocalHttpServer;
 import br.com.dragonboard.listacompras.server.LocalHttpServerService;
+import br.com.dragonboard.listacompras.server.HttpsConfiguration;
+import br.com.dragonboard.listacompras.server.HttpsSettings;
 import br.com.dragonboard.listacompras.service.ShoppingListService;
 
 public final class MainActivity extends Activity {
@@ -44,6 +46,7 @@ public final class MainActivity extends Activity {
     private DatabaseBackupManager backupManager;
     private BackupPreferences backupPreferences;
     private ServerStatus serverStatus;
+    private HttpsSettings httpsSettings;
     private CartAdapter adapter;
     private TextView status;
     private TextView total;
@@ -67,6 +70,7 @@ public final class MainActivity extends Activity {
         backupManager = container.databaseBackupManager;
         backupPreferences = container.backupPreferences;
         serverStatus = container.serverStatus;
+        httpsSettings = container.httpsSettings;
         startService(new Intent(this, LocalHttpServerService.class));
         adapter = new CartAdapter(this);
         status = (TextView) findViewById(R.id.scanStatus);
@@ -366,9 +370,13 @@ public final class MainActivity extends Activity {
         String address = NetworkAddressResolver.findLocalIpv4Address();
         if (address == null) {
             serverAddress.setText(R.string.panel_waiting_network);
+        } else if (!httpsSettings.isConfigured()) {
+            serverAddress.setText(R.string.panel_https_configure);
         } else if (serverStatus.isRunning()) {
-            serverAddress.setText(getString(R.string.panel_address_format, address,
-                    LocalHttpServer.PORT));
+            serverAddress.setText(getString(R.string.panel_address_format,
+                    HttpsConfiguration.publicBaseUrl(httpsSettings.hostname())));
+        } else if (serverStatus.isProvisioning()) {
+            serverAddress.setText(R.string.panel_https_provisioning);
         } else if (serverStatus.getError() != null) {
             serverAddress.setText(R.string.panel_unavailable);
         } else {

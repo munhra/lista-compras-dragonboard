@@ -2,7 +2,9 @@
 
 Aplicativo Android offline, em Java/XML, para Android 5.1.1 (API 22). O leitor USB é tratado como teclado HID: o app acumula os caracteres e processa o código quando recebe `Enter`.
 
-Além da interface Android nativa, o aplicativo serve um painel HTTP de consulta na porta `8080`. Celulares e computadores conectados à mesma rede local podem acompanhar a lista aberta sem instalar outro aplicativo e sem acesso à internet.
+Além da interface Android nativa, o aplicativo serve um painel HTTPS autenticado em
+`https://munhra-compras.duckdns.org`. A própria DragonBoard emite e renova automaticamente o
+certificado Let's Encrypt; não há túnel ou proxy em nuvem.
 
 ## Versão mínima
 
@@ -55,14 +57,19 @@ Para abrir pelo ADB:
 adb shell am start -n br.com.dragonboard.listacompras/.MainActivity
 ```
 
-## Painel web local
+## Painel web HTTPS
 
-O endereço aparece no rodapé da tela Android no formato `http://192.168.x.x:8080`. Abra esse endereço em outro aparelho conectado ao mesmo Wi-Fi. Não é necessário, nem recomendado, criar encaminhamento da porta 8080 no roteador.
+O endereço aparece no rodapé da tela Android como `https://munhra-compras.duckdns.org:10443`. A própria
+DragonBoard atualiza o IPv4 no DuckDNS e o roteador encaminha TCP `10443` para
+`192.168.15.6:8443`. A porta HTTP interna `8080` só fornece diagnóstico e redireciona para HTTPS;
+o painel e sua autenticação não são servidos em HTTP. As portas externas 80 e 443 não são
+necessárias; a porta alta evita o bloqueio de entrada observado na conexão Vivo.
 
 Rotas disponíveis nesta fase:
 
 | Rota | Conteúdo |
 |---|---|
+| `/login` | Autenticação persistente do único usuário do painel |
 | `/` | Resumo responsivo da lista aberta |
 | `/compras` | Histórico e administração das compras importadas |
 | `/compras/{id}` | Detalhes e itens de uma compra |
@@ -79,9 +86,44 @@ Rotas disponíveis nesta fase:
 | `/api/v1/shopping-items` | Gestão dos itens planejados e associações |
 | `/api/v1/reports/summary` | Indicadores de compras por período |
 | `/api/v1/reports/products/{id}/prices` | Evolução do preço de um produto |
+| `/api/v1/auth/login` | Cria a sessão persistente do navegador |
+| `/api/v1/auth/logout` | Encerra a sessão neste navegador |
 | `/health` | Estado básico do servidor |
 
 HTML, CSS e JavaScript são empacotados no APK. O painel não usa CDN, fontes remotas, telemetria ou APIs externas. Se o Wi-Fi ainda não tiver recebido um endereço, o aplicativo mostrará que está aguardando a rede.
+
+### Autenticação do painel
+
+Todas as páginas e APIs, exceto a verificação mínima em `/health`, exigem autenticação.
+Existe inicialmente um único usuário configurado localmente pelo `.env`. Usuário e senha não
+entram no código nem no Git. Durante a importação, a senha é transformada com PBKDF2 e salt
+aleatório; o material resultante é cifrado pelo Android Keystore. O navegador recebe um cookie
+de sessão assinado, `Secure`, `HttpOnly` e
+`SameSite=Strict`,
+válido por até 365 dias. A chave que assina a sessão é gerada na primeira execução e fica
+somente no armazenamento privado da instalação. Limpar os dados do navegador, reinstalar o
+aplicativo ou usar **Sair** exige uma nova autenticação.
+
+Cinco credenciais incorretas no mesmo intervalo bloqueiam temporariamente novas tentativas
+daquele endereço. O servidor HTTPS também envia HSTS, CSP, `nosniff`, proteção contra frames e
+política de referência restrita.
+
+### Certificado e renovação
+
+Copie `.env.example` para `.env`, preencha `DUCKDNS_SUBDOMAIN`, `DUCKDNS_TOKEN`, `WEB_USERNAME`
+e `WEB_PASSWORD` localmente e
+importe o arquivo uma única vez por ADB. O `.env` é ignorado pelo Git, nunca entra no APK e não
+deve ser compartilhado. Na importação, o token e as credenciais derivadas são cifrados com
+chaves RSA não exportáveis do Android Keystore e o arquivo temporário da DragonBoard é removido.
+
+Na primeira inicialização configurada, o serviço cria dois pares RSA independentes no
+armazenamento privado e excluído do backup: uma chave de conta ACME e uma chave exclusiva do
+domínio. O desafio DNS-01 é publicado pela API TXT do DuckDNS e confirmado em resolvedores DNS
+públicos antes da validação. Após a emissão, o TXT temporário é removido e o certificado é
+instalado no servidor TLS da porta `8443`. A validade é verificada a cada 30
+minutos e a renovação começa quando restam 15 dias. O certificado raiz ISRG Root X1 oficial é
+empacotado somente para permitir que o Android 5.1 valide as conexões HTTPS modernas usadas
+pela API ACME e pelo DuckDNS.
 
 A arquitetura, o schema SQLite e os limites da primeira fase estão detalhados em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
