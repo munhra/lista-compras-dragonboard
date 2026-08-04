@@ -13,10 +13,12 @@
     <string name="panel_https_configure">Painel HTTPS: configuração DuckDNS pendente</string>
     <string name="backup">Backup</string>
     <string name="restore">Restaurar</string>
-    <string name="backup_not_configured">Backup automático: pasta não configurada</string>
+    <string name="backup_not_configured">Backup automático: destino não configurado</string>
     <string name="backup_configured_waiting">Backup automático diário configurado</string>
+    <string name="backup_cloud_configured_waiting">Backup em nuvem configurado · aguardando primeiro envio</string>
     <string name="backup_running">Backup: criando cópia segura…</string>
     <string name="backup_last_success">Último backup: %1$s · automático diário</string>
+    <string name="backup_cloud_last_success">Último backup na nuvem: %1$s · retenção de 14 cópias</string>
     <string name="backup_last_error">Backup pendente: %1$s</string>
     <string name="restore_running">Restauração: validando e recuperando banco…</string>
     <string name="restore_confirm_title">Restaurar banco de dados?</string>

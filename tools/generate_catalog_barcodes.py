@@ -22,6 +22,7 @@ COMMANDS = [
     ("Finalizar compra", "900000000003"),
     ("Pagina acima", "900000000004"),
     ("Pagina abaixo", "900000000005"),
+    ("Backup em nuvem", "900000000006"),
 ]
 MAX_PRINTED_ITEMS = 50
 

@@ -487,14 +487,18 @@ public final class LocalHttpServer extends NanoHTTPD {
 
     private Response backupStatus() throws JSONException {
         JSONObject body = new JSONObject();
-        body.put("configured", backupPreferences.isConfigured());
-        body.put("automatic", backupPreferences.isConfigured());
+        body.put("configured", databaseBackupManager.isConfigured());
+        body.put("automatic", databaseBackupManager.isConfigured());
+        body.put("localConfigured", backupPreferences.isConfigured());
+        body.put("cloudConfigured", databaseBackupManager.isCloudConfigured());
         body.put("intervalHours", 24);
         body.put("retentionCount", BackupFilePolicy.MAX_REMOTE_BACKUPS);
         body.put("lastSuccessAt", backupPreferences.getLastSuccessAt() == 0L ?
                 JSONObject.NULL : backupPreferences.getLastSuccessAt());
         body.put("lastFileName", nullableJson(backupPreferences.getLastFileName()));
         body.put("lastError", nullableJson(backupPreferences.getLastError()));
+        body.put("lastCloudSuccessAt", backupPreferences.getLastCloudSuccessAt() == 0L ?
+                JSONObject.NULL : backupPreferences.getLastCloudSuccessAt());
         body.put("databaseVersion", ShoppingDb.DB_VERSION);
         return json(Response.Status.OK, body);
     }
@@ -636,11 +640,14 @@ public final class LocalHttpServer extends NanoHTTPD {
     }
 
     private Response runBackupNow() throws IOException, JSONException {
-        BackupResult result = databaseBackupManager.backupToConfiguredFolder();
+        BackupResult result = databaseBackupManager.backupToConfiguredDestinations();
         JSONObject body = new JSONObject();
         body.put("fileName", result.fileName);
         body.put("createdAt", result.createdAt);
         body.put("sizeBytes", result.sizeBytes);
+        body.put("localSaved", result.localSaved);
+        body.put("cloudSaved", result.cloudSaved);
+        body.put("sha256", nullableJson(result.sha256));
         return json(Response.Status.OK, body);
     }
 
@@ -655,9 +662,11 @@ public final class LocalHttpServer extends NanoHTTPD {
             }
         }
         backupPreferences.clearFolder();
-        BackupScheduler.cancel(appContext);
+        BackupScheduler.scheduleIfConfigured(appContext);
         JSONObject body = new JSONObject();
-        body.put("configured", false);
+        body.put("configured", databaseBackupManager.isConfigured());
+        body.put("localConfigured", false);
+        body.put("cloudConfigured", databaseBackupManager.isCloudConfigured());
         return json(Response.Status.OK, body);
     }
 

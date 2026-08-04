@@ -87,7 +87,7 @@ public final class MainActivity extends Activity {
         });
         backupButton.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
-                if (backupPreferences.isConfigured()) runBackupNow();
+                if (backupManager.isConfigured()) runBackupNow();
                 else selectBackupFolder();
             }
         });
@@ -188,6 +188,19 @@ public final class MainActivity extends Activity {
         if ("CMD:FINISH".equalsIgnoreCase(barcode) || "900000000003".equals(barcode)) {
             shoppingList.finish(); refresh("Lista planejada finalizada e salva"); return;
         }
+        if ("CMD:BACKUP".equalsIgnoreCase(barcode) || "900000000006".equals(barcode)) {
+            if (!backupButton.isEnabled()) {
+                status.setText("Backup já está em andamento");
+            } else if (backupManager.isConfigured()) {
+                status.setText("Comando: iniciando backup em nuvem");
+                runBackupNow();
+            } else {
+                status.setText("Backup em nuvem ainda não configurado");
+                Toast.makeText(this, "Destino de backup não configurado",
+                        Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         if ("CMD:UP".equalsIgnoreCase(barcode) || "900000000004".equals(barcode)) {
             scrollCart(-1); return;
         }
@@ -264,7 +277,8 @@ public final class MainActivity extends Activity {
         new Thread(new Runnable() {
             @Override public void run() {
                 try {
-                    final BackupResult result = backupManager.backupToConfiguredFolder();
+                    final BackupResult result =
+                            backupManager.backupToConfiguredDestinations();
                     handler.post(new Runnable() {
                         @Override public void run() {
                             setBackupControlsEnabled(true);
@@ -339,7 +353,7 @@ public final class MainActivity extends Activity {
     }
 
     private void refreshBackupStatus() {
-        if (!backupPreferences.isConfigured()) {
+        if (!backupManager.isConfigured()) {
             backupStatus.setText(R.string.backup_not_configured);
             return;
         }
@@ -348,11 +362,15 @@ public final class MainActivity extends Activity {
         if (error != null) {
             backupStatus.setText(getString(R.string.backup_last_error, error));
         } else if (lastSuccess == 0L) {
-            backupStatus.setText(R.string.backup_configured_waiting);
+            backupStatus.setText(backupManager.isCloudConfigured() ?
+                    R.string.backup_cloud_configured_waiting :
+                    R.string.backup_configured_waiting);
         } else {
             SimpleDateFormat format =
                     new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
-            backupStatus.setText(getString(R.string.backup_last_success,
+            backupStatus.setText(getString(backupManager.isCloudConfigured() ?
+                            R.string.backup_cloud_last_success :
+                            R.string.backup_last_success,
                     format.format(new Date(lastSuccess))));
         }
     }

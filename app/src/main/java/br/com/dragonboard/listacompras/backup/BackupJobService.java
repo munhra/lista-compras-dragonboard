@@ -20,7 +20,8 @@ public final class BackupJobService extends JobService {
                 try {
                     if (!stopped) {
                         BackupResult result =
-                                container.databaseBackupManager.backupToConfiguredFolder();
+                                container.databaseBackupManager
+                                        .backupToConfiguredDestinations();
                         Log.i(TAG, "Backup automático criado: " + result.fileName);
                     }
                 } catch (Exception error) {

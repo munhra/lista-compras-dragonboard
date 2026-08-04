@@ -40,8 +40,8 @@
             <p class="eyebrow dark">Proteção dos dados</p>
             <h2>Backup seguro do SQLite</h2>
             <p>
-                A pasta é autorizada pelo seletor do próprio Android. O aplicativo não guarda
-                senha, token do Google ou chave privada.
+                Cada cópia consistente é enviada por HTTPS ao bucket privado Cloudflare R2.
+                Uma pasta local ou USB pode ser mantida como segundo destino opcional.
             </p>
         </div>
         <span class="security-badge">Sem credenciais no APK</span>
@@ -52,6 +52,11 @@
             <span>Pasta de destino</span>
             <strong id="folderStatus">Consultando…</strong>
             <p id="folderDetail">Aguardando a DragonBoard.</p>
+        </article>
+        <article class="settings-card">
+            <span>Destino em nuvem</span>
+            <strong id="cloudStatus">Consultando…</strong>
+            <p id="cloudDetail">Aguardando a DragonBoard.</p>
         </article>
         <article class="settings-card">
             <span>Último backup</span>
@@ -69,8 +74,8 @@
         <div>
             <h2>Operações</h2>
             <p>
-                A seleção da pasta e a confirmação da restauração aparecerão fisicamente na
-                tela conectada à DragonBoard.
+                A pasta local é opcional. A confirmação da restauração continuará aparecendo
+                fisicamente na tela conectada à DragonBoard.
             </p>
         </div>
         <div class="settings-actions">
@@ -92,16 +97,16 @@
     </section>
 
     <section class="settings-note">
-        <h3>Como escolher o destino</h3>
+        <h3>Como funciona</h3>
         <ol>
-            <li>Clique em “Escolher pasta” e conclua a escolha na tela da placa.</li>
-            <li>Escolha uma pasta exclusiva no armazenamento local, USB ou em um provedor compatível.</li>
-            <li>O primeiro backup será criado imediatamente e os seguintes serão diários.</li>
+            <li>O banco é copiado e validado dentro do armazenamento privado da DragonBoard.</li>
+            <li>A cópia é enviada por HTTPS autenticado ao bucket privado Cloudflare R2.</li>
+            <li>Opcionalmente, escolha uma pasta local ou USB para manter uma segunda cópia.</li>
+            <li>Os backups seguintes são executados diariamente quando há Wi-Fi sem medição.</li>
         </ol>
         <p>
-            O provedor oficial do Google Drive não está disponível nesta DragonBoard com Android
-            5.1.1. Para enviar os backups automaticamente ao Drive com segurança, será necessária
-            uma ponte externa; não instale uma versão antiga e sem suporte do aplicativo.
+            O token da API é importado pelo arquivo privado, cifrado pelo Android Keystore e nunca
+            é incluído no APK, no painel web ou no repositório Git.
         </p>
         <p>
             São mantidas as 14 cópias mais recentes. A restauração nunca é automática e sempre
@@ -111,7 +116,7 @@
 
     <footer>
         <span>Banco local · SQLite versão <span id="databaseVersion">—</span></span>
-        <span>Backup via provedor de documentos do Android</span>
+        <span>Backup via Cloudflare R2 · pasta local opcional</span>
     </footer>
 </main>
 </body>

@@ -6,6 +6,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.util.Log;
 
+import br.com.dragonboard.listacompras.server.HttpsSettings;
+
 public final class BackupScheduler {
     private static final String TAG = "BackupScheduler";
     private static final int JOB_ID = 41022;
@@ -16,7 +18,12 @@ public final class BackupScheduler {
 
     public static void scheduleIfConfigured(Context context) {
         Context appContext = context.getApplicationContext();
-        if (!new BackupPreferences(appContext).isConfigured()) return;
+        boolean localConfigured = new BackupPreferences(appContext).isConfigured();
+        boolean cloudConfigured = new HttpsSettings(appContext).isBackupConfigured();
+        if (!localConfigured && !cloudConfigured) {
+            cancel(appContext);
+            return;
+        }
         JobScheduler scheduler =
                 (JobScheduler) appContext.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (scheduler == null) {

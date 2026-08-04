@@ -10,6 +10,7 @@ public final class BackupPreferences {
     private static final String KEY_LAST_SUCCESS_AT = "last_success_at";
     private static final String KEY_LAST_FILE_NAME = "last_file_name";
     private static final String KEY_LAST_ERROR = "last_error";
+    private static final String KEY_LAST_CLOUD_SUCCESS_AT = "last_cloud_success_at";
 
     private final SharedPreferences preferences;
 
@@ -50,12 +51,17 @@ public final class BackupPreferences {
         return preferences.getString(KEY_LAST_ERROR, null);
     }
 
-    public void recordSuccess(long timestamp, String fileName) {
-        preferences.edit()
+    public long getLastCloudSuccessAt() {
+        return preferences.getLong(KEY_LAST_CLOUD_SUCCESS_AT, 0L);
+    }
+
+    public void recordSuccess(long timestamp, String fileName, boolean cloudSaved) {
+        SharedPreferences.Editor editor = preferences.edit()
                 .putLong(KEY_LAST_SUCCESS_AT, timestamp)
                 .putString(KEY_LAST_FILE_NAME, fileName)
-                .remove(KEY_LAST_ERROR)
-                .apply();
+                .remove(KEY_LAST_ERROR);
+        if (cloudSaved) editor.putLong(KEY_LAST_CLOUD_SUCCESS_AT, timestamp);
+        editor.apply();
     }
 
     public void recordError(String message) {

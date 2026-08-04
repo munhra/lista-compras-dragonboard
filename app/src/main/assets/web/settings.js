@@ -61,10 +61,17 @@
     function render(status) {
         latestStatus = status;
         document.getElementById("folderStatus").textContent =
-            status.configured ? "Pasta autorizada" : "Não configurada";
-        document.getElementById("folderDetail").textContent = status.configured ?
+            status.localConfigured ? "Pasta autorizada" : "Opcional · não configurada";
+        document.getElementById("folderDetail").textContent = status.localConfigured ?
             "A DragonBoard possui acesso persistente somente à pasta escolhida." :
-            "Escolha uma pasta uma única vez na tela da DragonBoard.";
+            "A nuvem funciona sem pasta; escolha uma para manter também uma cópia local.";
+        document.getElementById("cloudStatus").textContent = status.cloudConfigured ?
+            "Cloudflare R2 conectado" : "Não configurado";
+        document.getElementById("cloudDetail").textContent = status.cloudConfigured ?
+            (status.lastCloudSuccessAt ?
+                "Último envio: " + dateTime(status.lastCloudSuccessAt) :
+                "Aguardando o primeiro envio autenticado.") :
+            "Importe BACKUP_API_URL e BACKUP_API_TOKEN pelo arquivo privado.";
         document.getElementById("lastBackup").textContent =
             dateTime(status.lastSuccessAt);
         document.getElementById("lastBackupFile").textContent =
@@ -77,7 +84,7 @@
         document.getElementById("databaseVersion").textContent =
             String(status.databaseVersion);
         backupNow.disabled = !status.configured;
-        forgetFolder.disabled = !status.configured;
+        forgetFolder.disabled = !status.localConfigured;
         connection.classList.remove("offline");
         connectionText.textContent = "Conectado";
     }
@@ -106,7 +113,7 @@
         if (!latestStatus || !latestStatus.configured) return;
         backupNow.disabled = true;
         setFeedback("pending", "Criando backup",
-            "Aguarde enquanto o banco é validado e enviado ao provedor.");
+            "Aguarde enquanto o banco é validado e enviado à nuvem e à pasta opcional.");
         post("/api/v1/backup/run").then(function (result) {
             setFeedback("success", "Backup concluído",
                 result.fileName + " · " + fileSize(result.sizeBytes));
@@ -130,10 +137,10 @@
     });
 
     forgetFolder.addEventListener("click", function () {
-        if (!latestStatus || !latestStatus.configured) return;
+        if (!latestStatus || !latestStatus.localConfigured) return;
         if (!window.confirm(
                 "Desconectar a pasta? Os arquivos existentes não serão apagados, mas os " +
-                "backups automáticos serão interrompidos.")) return;
+                "a cópia em nuvem continuará funcionando.")) return;
         forgetFolder.disabled = true;
         post("/api/v1/backup/forget-folder").then(function () {
             setFeedback("success", "Pasta desconectada",

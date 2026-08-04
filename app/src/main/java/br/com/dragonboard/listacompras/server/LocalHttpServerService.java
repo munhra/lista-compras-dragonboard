@@ -7,6 +7,7 @@ import android.util.Log;
 
 import br.com.dragonboard.listacompras.AppContainer;
 import br.com.dragonboard.listacompras.ShoppingApplication;
+import br.com.dragonboard.listacompras.backup.BackupScheduler;
 
 import fi.iki.elonen.NanoHTTPD;
 
@@ -46,6 +47,7 @@ public final class LocalHttpServerService extends Service {
             container.serverStatus.markError("Configuração DuckDNS inválida");
             Log.e(TAG, "Não foi possível importar a configuração DuckDNS", error);
         }
+        BackupScheduler.scheduleIfConfigured(this);
         startHttpServerIfNeeded();
         if (certificateStore == null) {
             try {

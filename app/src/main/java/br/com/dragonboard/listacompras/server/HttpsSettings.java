@@ -18,6 +18,7 @@ import java.security.PublicKey;
 import java.security.SecureRandom;
 import java.util.Calendar;
 import java.util.Locale;
+import java.net.URL;
 
 import javax.crypto.Cipher;
 import javax.security.auth.x500.X500Principal;
@@ -28,8 +29,11 @@ public final class HttpsSettings {
     private static final String SUBDOMAIN = "duckdns_subdomain";
     private static final String ENCRYPTED_TOKEN = "duckdns_token_encrypted";
     private static final String ENCRYPTED_WEB_CREDENTIALS = "web_credentials_encrypted";
+    private static final String BACKUP_API_URL = "backup_api_url";
+    private static final String ENCRYPTED_BACKUP_API_TOKEN = "backup_api_token_encrypted";
     private static final String TOKEN_KEY_ALIAS = "lista_compras_duckdns_token";
     private static final String AUTH_KEY_ALIAS = "lista_compras_web_credentials";
+    private static final String BACKUP_KEY_ALIAS = "lista_compras_backup_api_token";
 
     private final Context appContext;
     private final SharedPreferences preferences;
@@ -52,6 +56,8 @@ public final class HttpsSettings {
         String token = null;
         String webUsername = null;
         String webPassword = null;
+        String backupApiUrl = null;
+        String backupApiToken = null;
         String[] lines = new String(content, "UTF-8").split("\\r?\\n");
         for (String line : lines) {
             String trimmed = line.trim();
@@ -64,9 +70,14 @@ public final class HttpsSettings {
             if ("DUCKDNS_TOKEN".equals(name)) token = value;
             if ("WEB_USERNAME".equals(name)) webUsername = value;
             if ("WEB_PASSWORD".equals(name)) webPassword = value;
+            if ("BACKUP_API_URL".equals(name)) backupApiUrl = value;
+            if ("BACKUP_API_TOKEN".equals(name)) backupApiToken = value;
         }
         save(subdomain == null ? DEFAULT_SUBDOMAIN : subdomain, token,
                 webUsername, webPassword);
+        if (backupApiUrl != null || backupApiToken != null) {
+            saveBackup(backupApiUrl, backupApiToken);
+        }
         if (!source.delete()) {
             throw new IOException("Não foi possível remover a importação HTTPS privada");
         }
@@ -84,6 +95,18 @@ public final class HttpsSettings {
 
     public synchronized String token() {
         return decryptPreference(ENCRYPTED_TOKEN, TOKEN_KEY_ALIAS);
+    }
+
+    public synchronized boolean isBackupConfigured() {
+        return backupApiUrl() != null && backupApiToken() != null;
+    }
+
+    public synchronized String backupApiUrl() {
+        return normalizeBackupApiUrl(preferences.getString(BACKUP_API_URL, null));
+    }
+
+    public synchronized String backupApiToken() {
+        return decryptPreference(ENCRYPTED_BACKUP_API_TOKEN, BACKUP_KEY_ALIAS);
     }
 
     public synchronized String webUsername() {
@@ -130,6 +153,27 @@ public final class HttpsSettings {
                 .putString(ENCRYPTED_TOKEN, encryptedToken)
                 .putString(ENCRYPTED_WEB_CREDENTIALS, encryptedCredentials).commit()) {
             throw new IllegalStateException("Não foi possível guardar a configuração privada");
+        }
+    }
+
+    public synchronized void saveBackup(String apiUrl, String apiToken)
+            throws GeneralSecurityException {
+        String normalizedUrl = normalizeBackupApiUrl(apiUrl);
+        String normalizedToken = apiToken == null ? "" : apiToken.trim();
+        if (normalizedUrl == null) {
+            throw new IllegalArgumentException("URL da API de backup inválida");
+        }
+        if (!normalizedToken.matches("[A-Za-z0-9_-]{48,128}")) {
+            throw new IllegalArgumentException("Token da API de backup inválido");
+        }
+        String encryptedToken = encrypt(normalizedToken, BACKUP_KEY_ALIAS,
+                "CN=Lista Compras Backup API", BigInteger.valueOf(3L));
+        if (!preferences.edit()
+                .putString(BACKUP_API_URL, normalizedUrl)
+                .putString(ENCRYPTED_BACKUP_API_TOKEN, encryptedToken)
+                .commit()) {
+            throw new IllegalStateException(
+                    "Não foi possível guardar a configuração privada do backup");
         }
     }
 
@@ -224,6 +268,27 @@ public final class HttpsSettings {
         if (value == null) return null;
         String normalized = value.trim();
         return normalized.matches("[A-Za-z0-9._@-]{1,64}") ? normalized : null;
+    }
+
+    private String normalizeBackupApiUrl(String value) {
+        if (value == null) return null;
+        try {
+            URL url = new URL(value.trim());
+            String host = url.getHost() == null ? "" :
+                    url.getHost().toLowerCase(Locale.US);
+            int port = url.getPort();
+            String path = url.getPath();
+            boolean valid = "https".equalsIgnoreCase(url.getProtocol()) &&
+                    host.matches("[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?" +
+                            "(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\\.workers\\.dev") &&
+                    (port == -1 || port == 443) &&
+                    (path == null || path.length() == 0 || "/".equals(path)) &&
+                    url.getQuery() == null && url.getRef() == null &&
+                    url.getUserInfo() == null;
+            return valid ? "https://" + host : null;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private byte[] bytes(String value) {

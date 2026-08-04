@@ -34,28 +34,74 @@ public final class DatabaseBackupManager {
     private final Context context;
     private final ShoppingDb database;
     private final BackupPreferences preferences;
+    private final CloudBackupClient cloudClient;
 
     public DatabaseBackupManager(Context context, ShoppingDb database,
-                                 BackupPreferences preferences) {
+                                 BackupPreferences preferences,
+                                 CloudBackupClient cloudClient) {
         this.context = context.getApplicationContext();
         this.database = database;
         this.preferences = preferences;
+        this.cloudClient = cloudClient;
     }
 
+    @Deprecated
     public synchronized BackupResult backupToConfiguredFolder() throws IOException {
+        return backupToConfiguredDestinations();
+    }
+
+    public boolean isConfigured() {
+        return preferences.isConfigured() || cloudClient.isConfigured();
+    }
+
+    public boolean isCloudConfigured() {
+        return cloudClient.isConfigured();
+    }
+
+    public synchronized BackupResult backupToConfiguredDestinations() throws IOException {
         Uri folderUri = preferences.getFolderUri();
-        if (folderUri == null) {
-            throw new IllegalStateException("A pasta de backup ainda não foi configurada");
+        boolean cloudConfigured = cloudClient.isConfigured();
+        if (folderUri == null && !cloudConfigured) {
+            throw new IllegalStateException("Nenhum destino de backup foi configurado");
         }
         long now = System.currentTimeMillis();
         String fileName = BackupFilePolicy.fileName(now);
         File localCopy = new File(context.getCacheDir(), "backup-upload.sqlite");
         try {
             createConsistentCopy(localCopy);
-            writeToFolder(folderUri, fileName, localCopy);
-            preferences.recordSuccess(now, fileName);
-            pruneOldBackups(folderUri);
-            return new BackupResult(fileName, now, localCopy.length());
+            boolean localSaved = false;
+            boolean cloudSaved = false;
+            String sha256 = null;
+            IOException failure = null;
+
+            if (cloudConfigured) {
+                try {
+                    CloudBackupReceipt receipt = cloudClient.upload(localCopy, fileName);
+                    cloudSaved = true;
+                    sha256 = receipt.sha256;
+                } catch (IOException error) {
+                    failure = error;
+                }
+            }
+            if (folderUri != null) {
+                try {
+                    writeToFolder(folderUri, fileName, localCopy);
+                    localSaved = true;
+                    pruneOldBackups(folderUri);
+                } catch (IOException error) {
+                    if (failure == null) failure = error;
+                    else failure.addSuppressed(error);
+                }
+            }
+            if (failure != null) {
+                String completed = cloudSaved ? " (cópia na nuvem concluída)" :
+                        localSaved ? " (cópia local concluída)" : "";
+                throw new IOException(failure.getMessage() + completed, failure);
+            }
+
+            preferences.recordSuccess(now, fileName, cloudSaved);
+            return new BackupResult(fileName, now, localCopy.length(),
+                    localSaved, cloudSaved, sha256);
         } catch (IOException error) {
             preferences.recordError(error.getMessage());
             throw error;

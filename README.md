@@ -27,6 +27,7 @@ Comandos especiais (também podem ser digitados e finalizados com Enter):
 | `900000000003` | `CMD:FINISH` | Sinaliza a finalização e mantém os dados locais |
 | `900000000004` | `CMD:UP` | Rola a lista uma página para cima |
 | `900000000005` | `CMD:DOWN` | Rola a lista uma página para baixo |
+| `900000000006` | `CMD:BACKUP` | Cria o backup e o envia aos destinos configurados |
 
 ## Compilar o APK
 
@@ -110,11 +111,16 @@ política de referência restrita.
 
 ### Certificado e renovação
 
-Copie `.env.example` para `.env`, preencha `DUCKDNS_SUBDOMAIN`, `DUCKDNS_TOKEN`, `WEB_USERNAME`
-e `WEB_PASSWORD` localmente e
+Copie `.env.example` para `.env`, preencha `DUCKDNS_SUBDOMAIN`, `DUCKDNS_TOKEN`, `WEB_USERNAME`,
+`WEB_PASSWORD`, `BACKUP_API_URL` e `BACKUP_API_TOKEN` localmente e
 importe o arquivo uma única vez por ADB. O `.env` é ignorado pelo Git, nunca entra no APK e não
 deve ser compartilhado. Na importação, o token e as credenciais derivadas são cifrados com
 chaves RSA não exportáveis do Android Keystore e o arquivo temporário da DragonBoard é removido.
+
+O backup diário cria uma cópia SQLite consistente, valida o banco localmente e envia o arquivo
+por HTTPS ao Worker `dragonboard-backup-api`. O Worker confirma o SHA-256, grava no bucket privado
+R2 e mantém somente as 14 cópias mais recentes. Uma pasta escolhida pelo seletor do Android pode
+ser usada como segundo destino, mas não é obrigatória para o envio em nuvem.
 
 Na primeira inicialização configurada, o serviço cria dois pares RSA independentes no
 armazenamento privado e excluído do backup: uma chave de conta ACME e uma chave exclusiva do
@@ -196,7 +202,9 @@ associações ou histórico. Nenhuma busca automática por GTIN ou integração 
 
 ## Códigos de barras para teste
 
-A folha A4 do catálogo completo está em [`output/pdf/codigos_barras_catalogo_completo.pdf`](output/pdf/codigos_barras_catalogo_completo.pdf). Ela reúne 38 códigos internos `SHOP:nnn` e 5 comandos em uma única página. Cada código representa uma intenção da lista e pode aceitar vários produtos concretos. Imprima em tamanho real (100%), sem ajustar à página.
+A folha A4 do catálogo completo está em [`output/pdf/codigos_barras_catalogo_completo.pdf`](output/pdf/codigos_barras_catalogo_completo.pdf). Ela reúne 38 códigos internos `SHOP:nnn` e 6 comandos. Cada código representa uma intenção da lista e pode aceitar vários produtos concretos. Imprima em tamanho real (100%), sem ajustar à página.
+
+O comando de backup também está disponível isoladamente em [`output/barcodes/comando_backup_900000000006.png`](output/barcodes/comando_backup_900000000006.png). O leitor deve estar configurado para enviar `Enter`/`CR` após a leitura.
 
 A folha reduzida de testes continua disponível em [`output/pdf/codigos_barras_teste.pdf`](output/pdf/codigos_barras_teste.pdf).
 

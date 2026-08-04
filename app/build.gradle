@@ -10,8 +10,8 @@ android {
         applicationId 'br.com.dragonboard.listacompras'
         minSdk 22
         targetSdk 22
-        versionCode 8
-        versionName '0.8.0'
+        versionCode 9
+        versionName '0.9.0'
     }
 
     buildTypes {
@@ -43,4 +43,5 @@ dependencies {
     implementation 'org.jsoup:jsoup:1.18.3'
     implementation 'com.google.zxing:core:3.5.3'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }
