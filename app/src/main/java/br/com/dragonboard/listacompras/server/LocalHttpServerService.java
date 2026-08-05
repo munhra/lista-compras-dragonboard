@@ -13,12 +13,12 @@ import fi.iki.elonen.NanoHTTPD;
 
 import java.io.IOException;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 public final class LocalHttpServerService extends Service {
     private static final String TAG = "LocalHttpServer";
-    private static final long CERTIFICATE_CHECK_SECONDS = 30L * 60L;
     private LocalHttpServer httpsServer;
     private HttpRedirectServer httpServer;
     private AppContainer container;
@@ -58,9 +58,12 @@ public final class LocalHttpServerService extends Service {
                 return;
             }
         }
+        long now = System.currentTimeMillis();
         if (!httpsSettings.isConfigured()) {
             container.serverStatus.markProvisioning("DuckDNS ainda não configurado");
-        } else if (certificateStore.hasUsableCertificate(System.currentTimeMillis(),
+        } else if (!HttpsStartupPolicy.hasSynchronizedClock(now)) {
+            container.serverStatus.markProvisioning("Aguardando sincronização do relógio");
+        } else if (certificateStore.hasUsableCertificate(now,
                 httpsSettings.hostname())) {
             startHttpsServer();
         } else {
@@ -68,11 +71,26 @@ public final class LocalHttpServerService extends Service {
         }
         if (certificateExecutor == null) {
             certificateExecutor = Executors.newSingleThreadScheduledExecutor();
-            certificateExecutor.scheduleWithFixedDelay(new Runnable() {
+            scheduleCertificateCheck(HttpsStartupPolicy.INITIAL_CHECK_SECONDS);
+        }
+    }
+
+    private synchronized void scheduleCertificateCheck(long delaySeconds) {
+        if (certificateExecutor == null || certificateExecutor.isShutdown()) return;
+        try {
+            certificateExecutor.schedule(new Runnable() {
                 @Override public void run() {
                     ensureCertificate();
+                    boolean configured = httpsSettings != null && httpsSettings.isConfigured();
+                    boolean clockReady = HttpsStartupPolicy.hasSynchronizedClock(
+                            System.currentTimeMillis());
+                    long nextDelay = HttpsStartupPolicy.nextCheckDelaySeconds(
+                            configured, clockReady, isHttpsServerRunning());
+                    scheduleCertificateCheck(nextDelay);
                 }
-            }, 2L, CERTIFICATE_CHECK_SECONDS, TimeUnit.SECONDS);
+            }, delaySeconds, TimeUnit.SECONDS);
+        } catch (RejectedExecutionException ignored) {
+            // O serviço foi encerrado entre a verificação e o agendamento.
         }
     }
 
@@ -114,14 +132,33 @@ public final class LocalHttpServerService extends Service {
         }
     }
 
+    private synchronized boolean isHttpsServerRunning() {
+        return httpsServer != null && httpsServer.isAlive();
+    }
+
     private void ensureCertificate() {
         if (certificateStore == null || httpsSettings == null ||
                 !httpsSettings.isConfigured()) return;
+        long now = System.currentTimeMillis();
+        if (!HttpsStartupPolicy.hasSynchronizedClock(now)) {
+            if (!isHttpsServerRunning()) {
+                container.serverStatus.markProvisioning(
+                        "Aguardando sincronização do relógio");
+            }
+            Log.i(TAG, "Relógio ainda não sincronizado; HTTPS será tentado novamente");
+            return;
+        }
         try {
+            boolean certificateUsable = certificateStore.hasUsableCertificate(
+                    now, httpsSettings.hostname());
+            if (HttpsStartupPolicy.shouldStartServer(certificateUsable,
+                    isHttpsServerRunning())) {
+                startHttpsServer();
+            }
             DuckDnsClient duckDns = new DuckDnsClient(httpsSettings,
                     certificateStore.acmeSocketFactory());
             duckDns.updateIp();
-            if (!certificateStore.needsRenewal(System.currentTimeMillis(),
+            if (!certificateStore.needsRenewal(now,
                     httpsSettings.hostname())) return;
             Log.i(TAG, "Iniciando emissão ou renovação ACME DNS-01 para " +
                     httpsSettings.hostname());
