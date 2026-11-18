@@ -4,6 +4,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
 import br.com.dragonboard.listacompras.MerchantSpending;
+import br.com.dragonboard.listacompras.CategorySpending;
 import br.com.dragonboard.listacompras.MonthlySpending;
 import br.com.dragonboard.listacompras.Product;
 import br.com.dragonboard.listacompras.ProductPricePoint;
@@ -13,6 +14,8 @@ import br.com.dragonboard.listacompras.ShoppingDb;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public final class ReportingRepository {
     private static final String EFFECTIVE_DATE =
@@ -176,6 +179,55 @@ public final class ReportingRepository {
             return points;
         } finally {
             cursor.close();
+        }
+    }
+
+    public List<CategorySpending> listCategorySpending(ReportPeriod period) {
+        // The unique product_id in shopping_item_products prevents duplicate item costs.
+        // LEFT JOINs retain unassociated items, inactive categories and receipts without items.
+        Cursor cursor = helper.getReadableDatabase().rawQuery(
+                "SELECT p.id, strftime('%Y-%m', (" + EFFECTIVE_DATE +
+                        " / 1000), 'unixepoch', 'localtime'), " + PURCHASE_TOTAL + ", " +
+                        "s.id, s.name, COALESCE(SUM(i.total_cents), 0) " +
+                        "FROM purchases p " +
+                        "LEFT JOIN purchase_items i ON i.purchase_id = p.id " +
+                        "LEFT JOIN shopping_item_products link ON link.product_id = i.product_id " +
+                        "LEFT JOIN shopping_items s ON s.id = link.shopping_item_id " +
+                        "WHERE p.archived_at IS NULL AND " + EFFECTIVE_DATE +
+                        " >= CAST(? AS INTEGER) AND " + EFFECTIVE_DATE + " < CAST(? AS INTEGER) " +
+                        "GROUP BY p.id, s.id ORDER BY p.id, s.id", periodArguments(period));
+        try {
+            Map<String, CategorySpending> totals = new LinkedHashMap<String, CategorySpending>();
+            List<CategorySpending> purchase = new ArrayList<CategorySpending>();
+            long purchaseId = -1;
+            long paid = 0;
+            String month = null;
+            while (cursor.moveToNext()) {
+                if (purchaseId != cursor.getLong(0)) {
+                    if (purchaseId != -1) addCategoryPurchase(totals, month, paid, purchase);
+                    purchase.clear();
+                    purchaseId = cursor.getLong(0);
+                    month = cursor.getString(1);
+                    paid = cursor.getLong(2);
+                }
+                purchase.add(new CategorySpending(month,
+                        cursor.isNull(3) ? null : cursor.getLong(3),
+                        cursor.getString(4), cursor.getLong(5)));
+            }
+            if (purchaseId != -1) addCategoryPurchase(totals, month, paid, purchase);
+            return new ArrayList<CategorySpending>(totals.values());
+        } finally {
+            cursor.close();
+        }
+    }
+
+    private void addCategoryPurchase(Map<String, CategorySpending> totals, String month,
+                                     long paid, List<CategorySpending> purchase) {
+        for (CategorySpending category : CategorySpending.allocatePurchase(month, paid, purchase)) {
+            String key = month + ":" + category.categoryId;
+            CategorySpending previous = totals.get(key);
+            totals.put(key, new CategorySpending(month, category.categoryId, category.categoryName,
+                    category.totalCents + (previous == null ? 0 : previous.totalCents)));
         }
     }
 

@@ -32,6 +32,7 @@ import br.com.dragonboard.listacompras.ProductPriceReport;
 import br.com.dragonboard.listacompras.ProductPriceSeries;
 import br.com.dragonboard.listacompras.ReportPeriod;
 import br.com.dragonboard.listacompras.SpendingReport;
+import br.com.dragonboard.listacompras.CategorySpending;
 import br.com.dragonboard.listacompras.ShoppingItem;
 import br.com.dragonboard.listacompras.ShoppingItemCode;
 import br.com.dragonboard.listacompras.nfce.NfceAccessKeyInfo;
@@ -534,6 +535,16 @@ public final class LocalHttpServer extends NanoHTTPD {
             merchants.put(item);
         }
         body.put("merchants", merchants);
+        JSONArray categories = new JSONArray();
+        for (CategorySpending category : report.categorySpending) {
+            JSONObject item = new JSONObject();
+            item.put("month", category.month);
+            item.put("categoryId", category.categoryId == null ? JSONObject.NULL : category.categoryId);
+            item.put("categoryName", category.categoryName);
+            item.put("totalCents", category.totalCents);
+            categories.put(item);
+        }
+        body.put("categorySpending", categories);
         body.put("generatedAt", System.currentTimeMillis());
         return json(Response.Status.OK, body);
     }

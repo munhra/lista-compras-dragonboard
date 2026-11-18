@@ -16,6 +16,109 @@
     var productPriceEmpty = document.getElementById("productPriceEmpty");
     var productPriceContent = document.getElementById("productPriceContent");
     var SVG_NS = "http://www.w3.org/2000/svg";
+    var categoryReport = null;
+    var categoryMonth = document.getElementById("categoryCostMonth");
+
+    function categoryColor(categoryId) {
+        return categoryId === null ? "category-color-none" :
+            "category-color-" + (Number(categoryId) % 10);
+    }
+
+    function categoryMonthLabel(value) {
+        var parts = value.split("-");
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, 1)
+            .toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    }
+
+    function renderCategoryMonth() {
+        if (!categoryReport) return;
+        var selected = categoryMonth.value;
+        var month = categoryReport.months.filter(function (item) {
+            return item.month === selected;
+        })[0];
+        var categories = categoryReport.categorySpending.filter(function (item) {
+            return item.month === selected && item.totalCents > 0;
+        }).sort(function (a, b) {
+            return b.totalCents - a.totalCents || a.categoryName.localeCompare(b.categoryName, "pt-BR");
+        });
+        var total = categories.reduce(function (sum, item) { return sum + item.totalCents; }, 0);
+        var slices = document.getElementById("categoryCostSlices");
+        var list = document.getElementById("categoryCostList");
+        slices.textContent = "";
+        list.textContent = "";
+        document.getElementById("categoryCostScroll").scrollTop = 0;
+        document.getElementById("categoryCostCount").textContent = categories.length +
+            (categories.length === 1 ? " categoria" : " categorias");
+        document.getElementById("categoryCostScrollHint").textContent = categories.length > 6 ?
+            "6 visíveis por vez · role para ver todas as categorias ↓" :
+            "Todas as categorias estão visíveis";
+        document.getElementById("categoryCostBody").hidden = total === 0;
+        document.getElementById("categoryCostEmpty").hidden = total !== 0;
+        document.getElementById("categoryCostEmptyTitle").textContent = month && month.purchaseCount > 0 ?
+            "Nenhum custo registrado neste mês" : "Nenhuma compra neste mês";
+        document.getElementById("categoryCostTotal").textContent = money(total);
+        var label = selected ? categoryMonthLabel(selected) : "Nenhum mês disponível";
+        document.getElementById("categoryCostChartTitle").textContent =
+            "Custos por categoria em " + label + ". Total pago: " + money(total) +
+            ". Valores e percentuais na lista ao lado.";
+        document.getElementById("categoryCostSummary").textContent = label + " · " +
+            money(total) + " · " + categories.length +
+            (categories.length === 1 ? " categoria" : " categorias");
+        var start = selected + "-01";
+        var date = dateFromIso(start);
+        var next = isoDate(new Date(date.getFullYear(), date.getMonth() + 1, 1));
+        document.getElementById("categoryCostPeriodNote").hidden =
+            !(categoryReport.period.from > start || categoryReport.period.toExclusive < next);
+        var circumference = 2 * Math.PI * 78;
+        var offset = 0;
+        categories.forEach(function (item) {
+            var percentage = item.totalCents / total;
+            var share = (percentage * 100).toLocaleString("pt-BR", {
+                minimumFractionDigits: 1, maximumFractionDigits: 1
+            }) + "%";
+            var color = categoryColor(item.categoryId);
+            var circle = svgNode("circle", {
+                cx: 100, cy: 100, r: 78, "class": "category-donut-slice " + color,
+                "stroke-dasharray": (percentage * circumference) + " " + circumference,
+                "stroke-dashoffset": -offset, transform: "rotate(-90 100 100)"
+            });
+            var title = svgNode("title", {});
+            title.textContent = item.categoryName + ": " + money(item.totalCents) + " · " + share;
+            circle.appendChild(title);
+            slices.appendChild(circle);
+            offset += percentage * circumference;
+            var row = element("li", "");
+            var dot = element("span", "category-cost-swatch " + color);
+            dot.setAttribute("aria-hidden", "true");
+            row.appendChild(dot);
+            var name = element("span", "category-cost-name", item.categoryName);
+            name.title = item.categoryName;
+            row.appendChild(name);
+            var amount = element("div", "category-cost-amount");
+            amount.appendChild(element("strong", "", money(item.totalCents)));
+            amount.appendChild(element("span", "", share));
+            row.appendChild(amount);
+            list.appendChild(row);
+        });
+    }
+
+    function renderCategoryCosts(data) {
+        var previous = categoryMonth.value;
+        categoryReport = data;
+        categoryMonth.textContent = "";
+        data.months.slice().reverse().forEach(function (month) {
+            var option = element("option", "", categoryMonthLabel(month.month));
+            option.value = month.month;
+            categoryMonth.appendChild(option);
+        });
+        if (data.months.some(function (month) { return month.month === previous; })) {
+            categoryMonth.value = previous;
+        }
+        categoryMonth.disabled = data.months.length === 0;
+        renderCategoryMonth();
+    }
+
+    categoryMonth.addEventListener("change", renderCategoryMonth);
 
     document.getElementById("productPriceTitle").textContent =
         "Evolu\u00e7\u00e3o do pre\u00e7o por categoria";
@@ -220,6 +323,7 @@
             "De " + fullDate(dateFromIso(data.period.from).getTime()) + " até " +
             fullDate(dateFromIso(endInclusive).getTime()) + ".";
         renderMonthly(data);
+        renderCategoryCosts(data);
         renderMerchants(data);
         reportStatus.hidden = true;
         reportContent.hidden = false;

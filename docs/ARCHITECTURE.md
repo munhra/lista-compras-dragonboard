@@ -159,3 +159,13 @@ o item é resolvido apenas por associações previamente confirmadas por CNPJ.
 Os mesmos repositórios poderão suportar exportação CSV/JSON e previsão simples.
 Os relatórios atuais calculam totais e intervalos diretamente a partir de `purchases`
 e `purchase_items`, excluindo compras arquivadas e preservando os snapshots de preço.
+
+O resumo de relatórios também retorna `categorySpending`, com mês, ID/nome da categoria
+e custo em centavos. Cada compra distribui o valor efetivamente pago proporcionalmente
+aos totais dos seus itens, conciliando descontos e acréscimos sem descontar duas vezes.
+O arredondamento cumulativo em centavos mantém a soma das categorias igual à da compra.
+Itens sem produto ou categoria e compras sem custos de itens ficam em “Sem categoria”.
+As associações atuais em `shopping_item_products` definem a classificação, incluindo
+categorias inativas com histórico. O seletor do card usa os meses do período compartilhado;
+meses parcialmente abrangidos pelo filtro mostram apenas os dias incluídos, com aviso.
+O gráfico SVG e seus estilos são locais, compatíveis com a CSP e sem dependências externas.

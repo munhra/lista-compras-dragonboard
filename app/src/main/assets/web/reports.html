@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#164e2c">
     <title>Relatórios e indicadores</title>
-    <link rel="stylesheet" href="/assets/app.css?v=20260731-1">
-    <script src="/assets/reports.js?v=20260731-2" defer></script>
+    <link rel="stylesheet" href="/assets/app.css?v=20261118-2">
+    <script src="/assets/reports.js?v=20261118-2" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -105,6 +105,60 @@
             <div id="monthlyChart" class="monthly-chart" role="img"
                  aria-label="Gráfico do total comprado por mês"></div>
             <ol id="monthlyList" class="report-value-list"></ol>
+        </section>
+
+        <section class="report-panel category-cost-panel" aria-labelledby="categoryCostTitle">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow dark">Custos por categoria</p>
+                    <h2 id="categoryCostTitle">Para onde foi o dinheiro?</h2>
+                    <p class="category-cost-description">Participação de cada categoria no custo do mês</p>
+                </div>
+                <label class="category-month-picker" for="categoryCostMonth">
+                    Mês de referência
+                    <select id="categoryCostMonth"></select>
+                </label>
+            </div>
+            <div id="categoryCostEmpty" class="empty-state" hidden>
+                <div class="empty-icon">R$</div>
+                <h3 id="categoryCostEmptyTitle">Nenhuma compra neste mês</h3>
+                <p>Selecione outro mês ou importe novas NFC-e para consultar as categorias.</p>
+            </div>
+            <div id="categoryCostBody" class="category-cost-body">
+                <div class="category-donut-wrap">
+                    <svg id="categoryCostChart" class="category-donut" viewBox="0 0 200 200"
+                         role="img" aria-labelledby="categoryCostChartTitle">
+                        <title id="categoryCostChartTitle">Participação dos custos por categoria</title>
+                        <g id="categoryCostSlices"></g>
+                    </svg>
+                    <div class="category-donut-center" aria-hidden="true">
+                        <strong id="categoryCostTotal">R$ 0,00</strong>
+                        <span>Total pago</span>
+                    </div>
+                </div>
+                <div class="category-cost-breakdown">
+                    <div class="category-cost-ranking-heading">
+                        <strong>Maiores gastos primeiro</strong>
+                        <span id="categoryCostCount"></span>
+                    </div>
+                    <div class="category-cost-list-heading" aria-hidden="true">
+                        <span>Categoria</span><span>Valor</span><span>%</span>
+                    </div>
+                    <div id="categoryCostScroll" class="category-cost-scroll" tabindex="0"
+                         role="region" aria-label="Categorias por gasto, lista com rolagem"
+                         aria-describedby="categoryCostScrollHint">
+                        <ol id="categoryCostList" class="category-cost-list"
+                            aria-label="Valores e percentuais por categoria"></ol>
+                    </div>
+                    <p id="categoryCostScrollHint" class="category-cost-scroll-hint"></p>
+                </div>
+            </div>
+            <div class="category-cost-footer">
+                <p id="categoryCostSummary" role="status" aria-live="polite"></p>
+                <p>Descontos e acréscimos da nota distribuídos proporcionalmente entre as categorias.
+                    Itens sem associação entram em “Sem categoria”.</p>
+                <p id="categoryCostPeriodNote" hidden>Este mês considera apenas os dias incluídos no período selecionado.</p>
+            </div>
         </section>
 
         <section class="report-panel" aria-labelledby="merchantReportTitle">

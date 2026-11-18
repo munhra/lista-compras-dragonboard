@@ -1,6 +1,7 @@
 package br.com.dragonboard.listacompras;
 
 import java.util.List;
+import java.util.Collections;
 
 public final class SpendingReport {
     public final ReportPeriod period;
@@ -10,9 +11,17 @@ public final class SpendingReport {
     public final long averagePurchaseCents;
     public final List<MonthlySpending> months;
     public final List<MerchantSpending> merchants;
+    public final List<CategorySpending> categorySpending;
 
     public SpendingReport(ReportPeriod period, long totalCents, int purchaseCount,
                           List<MonthlySpending> months, List<MerchantSpending> merchants) {
+        this(period, totalCents, purchaseCount, months, merchants,
+                Collections.<CategorySpending>emptyList());
+    }
+
+    public SpendingReport(ReportPeriod period, long totalCents, int purchaseCount,
+                          List<MonthlySpending> months, List<MerchantSpending> merchants,
+                          List<CategorySpending> categorySpending) {
         this.period = period;
         this.totalCents = totalCents;
         this.purchaseCount = purchaseCount;
@@ -21,5 +30,6 @@ public final class SpendingReport {
                 (double) totalCents / purchaseCount);
         this.months = months;
         this.merchants = merchants;
+        this.categorySpending = categorySpending;
     }
 }
