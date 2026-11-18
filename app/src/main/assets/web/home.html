@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#164e2c">
+    <title>Lista de Compras · DragonBoard</title>
+    <link rel="stylesheet" href="/assets/app.css?v=20261118-2">
+    <link rel="stylesheet" href="/assets/home.css?v=20261118-1">
+    <script src="/assets/home.js?v=20261118-1" defer></script>
+</head>
+<body class="public-home">
+<main class="rh-page">
+    <header class="rh-nav">
+        <a class="rh-brand" href="/" aria-label="Lista de Compras, apresentação">
+            <span class="rh-logo" aria-hidden="true">DB</span>
+            <span><strong>Lista de Compras</strong><span>DragonBoard</span></span>
+        </a>
+        <a class="rh-login" href="/login">Entrar <span aria-hidden="true">↗</span></a>
+    </header>
+    <section class="rh-hero" aria-labelledby="homeTitle">
+        <p class="rh-eyebrow">Do planejamento ao que foi pago</p>
+        <h1 id="homeTitle">Suas compras,<br>com mais clareza.</h1>
+        <p>Organize a lista, importe suas notas fiscais e acompanhe como os gastos se distribuem ao longo dos meses.</p>
+        <span class="rh-live">Conheça o aplicativo com dados reais</span>
+    </section>
+    <div id="homeStatus" class="history-status" role="status" aria-live="polite">Carregando os dados reais das compras…</div>
+    <button id="homeRetry" class="secondary-action" type="button" hidden>Tentar novamente</button>
+    <div id="homeContent" hidden>
+        <div class="rh-period">
+            <div><h2>Um olhar sobre as compras</h2><p>Resumo das NFC-e registradas no aplicativo</p></div>
+            <label for="homeMonth">Mês de referência<select id="homeMonth"></select></label>
+        </div>
+        <section class="rh-metrics" aria-label="Resumo do mês" aria-live="polite">
+            <article><span>Total gasto</span><strong id="homeTotal"></strong><small id="homeMonthNote"></small></article>
+            <article><span>Compras realizadas</span><strong id="homeCount"></strong><small>Notas fiscais não arquivadas</small></article>
+            <article><span>Ticket médio</span><strong id="homeAverage"></strong><small>Valor médio por compra</small></article>
+        </section>
+        <section class="rh-panel" aria-labelledby="homeCategoryTitle">
+            <div class="rh-heading"><div><p class="rh-eyebrow">Custos por categoria</p><h2 id="homeCategoryTitle">Para onde foi o dinheiro?</h2></div><span id="homeCategoryCount"></span></div>
+            <div id="homeCategoryBody" class="rh-category-body">
+                <div class="rh-ring">
+                    <svg id="homeDonut" viewBox="0 0 200 200" role="img" aria-labelledby="homeDonutTitle"><title id="homeDonutTitle">Custos por categoria</title><g id="homeSlices"></g></svg>
+                    <div class="rh-ring-center" aria-hidden="true"><strong id="homeDonutTotal"></strong><span>Total pago</span></div>
+                </div>
+                <div class="rh-ranking">
+                    <div class="rh-rank-heading"><strong>Maiores gastos primeiro</strong><span>Valor · % do mês</span></div>
+                    <div id="homeCategoryScroll" class="rh-scroll" tabindex="0" role="region" aria-label="Categorias por gasto, lista com rolagem" aria-describedby="homeScrollNote"><ol id="homeCategoryList" aria-label="Valores e percentuais por categoria"></ol></div>
+                    <p id="homeScrollNote" class="rh-scroll-note"></p>
+                </div>
+            </div>
+            <div id="homeCategoryEmpty" class="empty-state" hidden><h3 id="homeEmptyTitle">Nenhuma compra registrada neste mês</h3><p>Selecione outro mês para consultar o histórico.</p></div>
+            <div class="rh-panel-foot">Todas as categorias entram no total. Descontos e acréscimos são distribuídos proporcionalmente.</div>
+        </section>
+        <section class="rh-panel" aria-labelledby="homeHistoryTitle">
+            <div class="rh-heading"><div><p class="rh-eyebrow">Últimos 12 meses</p><h2 id="homeHistoryTitle">As compras ao longo dos meses</h2></div><span>Valores em reais</span></div>
+            <div class="rh-history"><svg id="homeHistoryChart" viewBox="0 0 760 250" role="img" aria-labelledby="homeHistoryChartTitle"><title id="homeHistoryChartTitle">Total comprado por mês</title><g id="homeHistoryMarks"></g></svg></div>
+            <p class="rh-scroll-note">No celular, deslize o gráfico para consultar todos os meses.</p>
+        </section>
+        <p id="homeUpdated" class="rh-updated"></p>
+    </div>
+    <section class="rh-features" aria-label="O que o aplicativo oferece">
+        <div><h3>Planeje a próxima compra</h3><p>Produtos, quantidades e custo estimado em uma lista.</p></div>
+        <div><h3>Guarde suas notas</h3><p>Importe NFC-e e reúna suas compras em um só lugar.</p></div>
+        <div><h3>Acompanhe os preços</h3><p>Consulte o histórico dos produtos e das categorias.</p></div>
+    </section>
+    <footer class="rh-footer"><span>Dados reais · consulta pública somente de leitura</span><span>Lista de Compras · DragonBoard</span></footer>
+</main>
+</body>
+</html>

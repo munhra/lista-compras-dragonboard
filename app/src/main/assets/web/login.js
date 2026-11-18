@@ -8,8 +8,9 @@
     var status = document.getElementById("loginStatus");
 
     function destination() {
-        var value = new URLSearchParams(window.location.search).get("next") || "/";
-        if (value.charAt(0) !== "/" || value.indexOf("//") === 0) return "/";
+        var value = new URLSearchParams(window.location.search).get("next") || "/painel";
+        if (value === "/" || value.charAt(0) !== "/" || value.indexOf("//") === 0 ||
+                value.indexOf("\\") !== -1) return "/painel";
         return value;
     }
 

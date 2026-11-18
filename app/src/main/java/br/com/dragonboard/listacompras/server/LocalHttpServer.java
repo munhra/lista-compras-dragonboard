@@ -133,6 +133,20 @@ public final class LocalHttpServer extends NanoHTTPD {
             if (readRequest && "/health".equals(uri)) {
                 return secure(health());
             }
+            if (readRequest && "/".equals(uri)) {
+                return secure(asset("web/home.html", "text/html; charset=utf-8", false));
+            }
+            if (readRequest && "/assets/home.css".equals(uri)) {
+                return secure(asset("web/home.css", "text/css; charset=utf-8", true));
+            }
+            if (readRequest && "/assets/home.js".equals(uri)) {
+                return secure(asset("web/home.js", "application/javascript; charset=utf-8", true));
+            }
+            if (readRequest && "/api/v1/public/summary".equals(uri)) {
+                // Fixed server-controlled period; query parameters cannot expand public history.
+                return secure(json(Response.Status.OK, PublicReportJson.from(
+                        reportingService.getSpendingReport(null, null), System.currentTimeMillis())));
+            }
             if (readRequest && "/assets/app.css".equals(uri)) {
                 return secure(asset("web/app.css", "text/css; charset=utf-8", true));
             }
@@ -141,7 +155,7 @@ public final class LocalHttpServer extends NanoHTTPD {
                         "application/javascript; charset=utf-8", true));
             }
             if (readRequest && "/login".equals(uri)) {
-                return secure(authenticated ? redirectTo("/") :
+                return secure(authenticated ? redirectTo("/painel") :
                         asset("web/login.html", "text/html; charset=utf-8", false));
             }
             if (session.getMethod() == Method.POST &&
@@ -384,7 +398,7 @@ public final class LocalHttpServer extends NanoHTTPD {
 
     private Response serveReadRoute(IHTTPSession session, String uri)
             throws IOException, JSONException {
-        if ("/".equals(uri)) return asset("web/index.html", "text/html; charset=utf-8", false);
+        if ("/painel".equals(uri)) return asset("web/index.html", "text/html; charset=utf-8", false);
         if ("/compras".equals(uri)) {
             return asset("web/purchases.html", "text/html; charset=utf-8", false);
         }

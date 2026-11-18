@@ -71,7 +71,9 @@ Rotas disponíveis nesta fase:
 | Rota | Conteúdo |
 |---|---|
 | `/login` | Autenticação persistente do único usuário do painel |
-| `/` | Resumo responsivo da lista aberta |
+| `/painel` | Lista de compras e importação NFC-e, após o login |
+| `/api/v1/public/summary` | Resumo público dos últimos 12 meses, com totais e categorias |
+| `/` | Apresentação pública com gráficos e dados reais consolidados |
 | `/compras` | Histórico e administração das compras importadas |
 | `/compras/{id}` | Detalhes e itens de uma compra |
 | `/relatorios` | Totais mensais, gastos por estabelecimento e evolução de preços |
@@ -95,7 +97,14 @@ HTML, CSS e JavaScript são empacotados no APK. O painel não usa CDN, fontes re
 
 ### Autenticação do painel
 
-Todas as páginas e APIs, exceto a verificação mínima em `/health`, exigem autenticação.
+A página inicial `/` apresenta o aplicativo com dados reais consolidados: gastos mensais,
+quantidade de compras, ticket médio e participação das categorias. O resumo público cobre
+os últimos 12 meses, incluindo o atual, e exclui compras arquivadas. O botão **Entrar** leva
+ao login e, após autenticar, ao painel em `/painel`.
+
+Somente a apresentação, seus estilos/scripts, a API `/api/v1/public/summary`, o login e a
+verificação mínima em `/health` ficam disponíveis sem autenticação. Os detalhes das notas,
+produtos, estabelecimentos e todas as operações de alteração continuam protegidos.
 Existe inicialmente um único usuário configurado localmente pelo `.env`. Usuário e senha não
 entram no código nem no Git. Durante a importação, a senha é transformada com PBKDF2 e salt
 aleatório; o material resultante é cifrado pelo Android Keystore. O navegador recebe um cookie
