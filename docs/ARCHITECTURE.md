@@ -147,6 +147,13 @@ NFC-e cria uma compra realizada.
 5. A DragonBoard consulta o DANFE público, valida chave e CNPJ e extrai os snapshots.
 6. O repositório impede duplicação pela chave e grava a compra atomicamente.
 
+A consulta usa Conscrypt empacotado no APK para oferecer TLS moderno no Android 5.1,
+restrito ao cliente NFC-e e mantendo a validação de certificados e nome do servidor.
+Falhas transitórias de conexão recebem uma única nova tentativa por endereço; falhas
+de validação TLS não são repetidas. Redirecionamentos continuam limitados a HTTPS
+nos domínios oficiais. Erros de transporte apresentam orientação em português,
+preservando a exceção original como causa para diagnóstico.
+
 O DANFE resumido paulista normalmente exibe apenas o código do estabelecimento (`cProd`).
 O importador nunca presume que esse código seja GTIN. Quando a própria resposta identifica
 explicitamente um GTIN válido, ele é preservado em `reported_gtin` e também pode resolver um

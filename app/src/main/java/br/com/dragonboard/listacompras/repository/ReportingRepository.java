@@ -77,6 +77,19 @@ public final class ReportingRepository {
         }
     }
 
+    public long totalDiscountCents(ReportPeriod period) {
+        Cursor cursor = helper.getReadableDatabase().rawQuery(
+                "SELECT COALESCE(SUM(p.discount_cents), 0) FROM purchases p " +
+                        "WHERE p.archived_at IS NULL AND " + EFFECTIVE_DATE +
+                        " >= CAST(? AS INTEGER) AND " + EFFECTIVE_DATE +
+                        " < CAST(? AS INTEGER)", periodArguments(period));
+        try {
+            return cursor.moveToFirst() ? cursor.getLong(0) : 0;
+        } finally {
+            cursor.close();
+        }
+    }
+
     public Product findProduct(long productId) {
         Cursor cursor = helper.getReadableDatabase().rawQuery(
                 "SELECT id, name, price_cents, brand, category, unit " +

@@ -15,7 +15,7 @@ public final class PublicReportJsonTest {
     @Test public void exposesOnlyMonthlyTotalsAndCategoryCosts() throws Exception {
         SpendingReport report = new SpendingReport(
                 new ReportPeriod(1, 2, "2026-11-01", "2026-12-01", "America/Sao_Paulo"),
-                900, 2,
+                900, 100, 2,
                 Collections.singletonList(new MonthlySpending("2026-11", 900, 2)),
                 Collections.singletonList(new MerchantSpending(123, "12345678000199", "PRIVATE MERCHANT", 900, 2)),
                 Arrays.asList(new CategorySpending("2026-11", 14L, "Arroz", 700),
@@ -36,7 +36,7 @@ public final class PublicReportJsonTest {
     @Test public void retainsEmptyMonthsWithoutInventingCosts() throws Exception {
         SpendingReport report = new SpendingReport(
                 new ReportPeriod(1, 2, "2026-11-01", "2026-12-01", "UTC"),
-                0, 0, Collections.singletonList(new MonthlySpending("2026-11", 0, 0)),
+                0, 0, 0, Collections.singletonList(new MonthlySpending("2026-11", 0, 0)),
                 Collections.<MerchantSpending>emptyList());
         JSONObject body = PublicReportJson.from(report, 500);
         assertEquals(0, body.getJSONArray("months").getJSONObject(0).getLong("totalCents"));

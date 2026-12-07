@@ -311,6 +311,7 @@
     }
 
     function renderSummary(data) {
+        document.getElementById("reportDiscounts").textContent = money(data.discountCents);
         document.getElementById("reportTotal").textContent = money(data.totalCents);
         document.getElementById("reportPurchases").textContent =
             String(data.purchaseCount);

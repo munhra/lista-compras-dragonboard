@@ -50,8 +50,8 @@ public final class ReportingService {
             purchaseCount += month.purchaseCount;
         }
         return new SpendingReport(
-                period, totalCents, purchaseCount, months, merchants,
-                repository.listCategorySpending(period));
+                period, totalCents, repository.totalDiscountCents(period),
+                purchaseCount, months, merchants, repository.listCategorySpending(period));
     }
 
     public ProductPriceReport getProductPriceReport(long productId, String fromDate,

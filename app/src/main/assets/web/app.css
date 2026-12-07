@@ -1810,13 +1810,13 @@ h2 { margin-bottom: 0; font-size: clamp(1.35rem, 4vw, 2rem); letter-spacing: -.0
 .report-period-form .primary-small { justify-self: end; }
 .report-summary {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 12px;
     margin: 18px 0;
 }
 .report-summary-card {
     min-width: 0;
-    padding: 21px;
+    padding: 18px;
     border: 1px solid var(--line);
     border-radius: 20px;
     background: white;
@@ -1835,7 +1835,7 @@ h2 { margin-bottom: 0; font-size: clamp(1.35rem, 4vw, 2rem); letter-spacing: -.0
 .report-summary-card strong {
     display: block;
     overflow-wrap: anywhere;
-    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-size: clamp(1.2rem, 2.4vw, 1.65rem);
     letter-spacing: -.04em;
 }
 .report-panel {
@@ -2194,6 +2194,10 @@ h2 { margin-bottom: 0; font-size: clamp(1.35rem, 4vw, 2rem); letter-spacing: -.0
 .price-report-points span { margin-top: 3px; color: var(--muted); font-size: .63rem; }
 .price-report-points a > div:last-child { min-width: 120px; text-align: right; }
 footer { padding: 20px 4px 0; color: var(--muted); text-align: center; font-size: .76rem; }
+
+@media (min-width: 721px) and (max-width: 960px) {
+    .report-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 @media (max-width: 720px) {
     .shell { padding: 14px; }

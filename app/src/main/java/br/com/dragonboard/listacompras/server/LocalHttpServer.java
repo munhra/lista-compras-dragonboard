@@ -2,6 +2,7 @@ package br.com.dragonboard.listacompras.server;
 
 import android.content.Context;
 import android.content.Intent;
+import android.util.Log;
 
 import br.com.dragonboard.listacompras.MainActivity;
 import br.com.dragonboard.listacompras.ShoppingDb;
@@ -327,6 +328,7 @@ public final class LocalHttpServer extends NanoHTTPD {
         } catch (IllegalArgumentException error) {
             return secure(jsonError(Response.Status.BAD_REQUEST, error.getMessage()));
         } catch (IOException error) {
+            Log.w("LocalHttpServer", "Falha de I/O na requisição " + session.getUri(), error);
             return secure(jsonError(Response.Status.SERVICE_UNAVAILABLE,
                     error.getMessage() == null ? "Falha ao consultar a SEFAZ-SP" :
                             error.getMessage()));
@@ -525,6 +527,7 @@ public final class LocalHttpServer extends NanoHTTPD {
         body.put("period", reportPeriodJson(report.period));
         body.put("totalCents", report.totalCents);
         body.put("purchaseCount", report.purchaseCount);
+        body.put("discountCents", report.discountCents);
         body.put("merchantCount", report.merchantCount);
         body.put("averagePurchaseCents", report.averagePurchaseCents);
 
